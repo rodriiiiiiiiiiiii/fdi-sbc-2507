@@ -13,7 +13,6 @@ def main():
     while True:
         consulta = input("Ingrediente: ").strip().lower()
         if consulta in {"salir", "exit", "quit"}:
-            print("Adiós")
             break
         if consulta in ingredientes:
             print("Sí")
