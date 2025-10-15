@@ -1,6 +1,2 @@
 Tomate
 Cebolla
-Patata
-Ajo
-Aceite
-Sal
