@@ -1,27 +1,33 @@
 from pathlib import Path
 
+
+def sacar_ingredientes():
+    # Construir la ruta al archivo
+    kb = Path("KB") / "Ingredientes.txt"
+    # Leer el contenido y separar por líneas
+    lineas = kb.read_text(encoding="utf-8").splitlines()
+    lineas = [linea.strip().lower() for linea in lineas]
+    print(lineas)
+    return lineas
+
+
+def esta_en_bd(tripleta, bd):
+    # Comprueba si la tripleta está en la base de datos
+    return tripleta in bd
+
+
 def main():
-    # Ruta al archivo de ingredientes (va una carpeta arriba)
-    #ruta_kb = Path(__file__).resolve().parents[1] / "kb" / "ingredientes.txt"
-    kb = Path("kb/Ingredientes.txt")
-    lineas = kb.read_text().split("\n")
+    ingredientes = sacar_ingredientes()
 
-    # Leer los ingredientes
-    #with ruta_kb.open("r", encoding="utf-8") as f:
-     #   ingredientes = [linea.strip().lower() for linea in f if linea.strip()]
-    ingredientes = [i.strip().lower() for i in lineas if i.strip()]
-
-    # Bucle de preguntas
-    print("Sistema experto de cocina (escribe 'salir' para terminar)")
     while True:
-        consulta = input("Ingrediente: ").strip().lower()
-
-        if consulta in {"salir", "exit", "quit"}:
+        tripleta = input("Ingrese la relación: ").strip().lower()
+        if tripleta.lower() == "salir":
             break
-        if consulta in ingredientes:
-            print("Sí")
+        if esta_en_bd(tripleta, ingredientes):
+            print("SI.")
         else:
-            print("No")
+            print("NO.")
+
 
 if __name__ == "__main__":
     main()
