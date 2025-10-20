@@ -6,27 +6,45 @@ def sacar_ingredientes():
     kb = Path("KB") / "Ingredientes.txt"
     # Leer el contenido y separar por líneas
     lineas = kb.read_text(encoding="utf-8").splitlines()
+    # Preprocesar: quitar espacios, pasar a minúsculas
     lineas = [linea.strip().lower() for linea in lineas]
-    print(lineas)
-    return lineas
+    # Construir diccionario: clave = (ingr, relacion), valor = (objeto)
+    dicc_bd = {}
+    for linea in lineas:
+        partes = linea.split()
+        ingr = partes[0]
+        rel = partes[1]
+        obj = partes[2]
+        dicc_bd[(ingr, rel)] = obj
+    
+    return dicc_bd
 
 
-def esta_en_bd(tripleta, bd):
+def tupla_en_bd(tupla, bd):
     # Comprueba si la tripleta está en la base de datos
-    return tripleta in bd
+    return bd.get(tupla, None)
 
 
 def main():
     ingredientes = sacar_ingredientes()
 
     while True:
-        tripleta = input("Ingrese la relación: ").strip().lower()
-        if tripleta.lower() == "salir":
+        entr = input("Ingrese la relación, para obtener el objeto: ").strip().lower()
+        if entr.lower() == "salir":
             break
-        if esta_en_bd(tripleta, ingredientes):
-            print("SI.")
+           
         else:
-            print("NO.")
+            partes = entr.split()
+            if len(partes) < 2:
+                continue
+            
+            tupla = (partes[0], partes[1])
+            obj = tupla_en_bd(tupla, ingredientes)
+            if obj:
+                print(ingredientes[tupla])
+            else:
+                print("NO.")
+            
 
 
 if __name__ == "__main__":
