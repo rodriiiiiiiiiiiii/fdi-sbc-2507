@@ -2,7 +2,8 @@ from pathlib import Path
 
 def sacar_ingredientes():
     # Construir la ruta al archivo
-    kb = Path("KB") / "Ingredientes.txt"
+    base_dir = Path(__file__).resolve().parent.parent  # sube desde /sbc a la raíz del proyecto
+    kb = base_dir / "kb" / "Ingredientes.txt"
     # Leer el contenido y separar por líneas
     lineas = kb.read_text(encoding="utf-8").splitlines()
     # Preprocesar: quitar espacios, pasar a minúsculas
