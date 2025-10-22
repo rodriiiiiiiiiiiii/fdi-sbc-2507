@@ -1,63 +1,52 @@
-# archivo: buscar_ingrediente.py
 from pathlib import Path
 
-def cargar_ingredientes(nombre_archivo):
-    """Lee el archivo y devuelve una lista de listas con tres palabras por línea."""
-    ruta = Path("kb/Ingredientes.txt")
-    if not ruta.exists():
-        print(f"No se encontró el archivo '{nombre_archivo}'.")
-        return []
+def sacar_ingredientes():
+    # Construir la ruta al archivo
+    kb = Path("KB") / "Ingredientes.txt"
+    # Leer el contenido y separar por líneas
+    lineas = kb.read_text(encoding="utf-8").splitlines()
+    # Preprocesar: quitar espacios, pasar a minúsculas
+    lineas = [linea.strip().lower() for linea in lineas]
+    # Construir diccionario: clave = (ingr, relacion), valor = (objeto)
+    dicc_bd = {}
+    for linea in lineas:
+        partes = linea.split()
+        ingr = partes[0]
+        rel = partes[1]
+        obj = partes[2]
+        dicc_bd[(ingr, rel)] = obj
+    
+    return dicc_bd
 
-    contenido = ruta.read_text(encoding='utf-8')
-    ingredientes = []
-    for linea in contenido.splitlines():
-        partes = linea.strip().lower().split()
-        if len(partes) == 3:
-            ingredientes.append(partes)
-        elif linea.strip():
-            print(f"Línea ignorada (no tiene 3 elementos): {linea}")
-    return ingredientes
 
-
-def buscar_linea(ingredientes, consulta):
-    """Busca si la combinación exacta (ignorando espacios y mayúsculas) está en la lista."""
-    partes = consulta.strip().lower().split()
-    if len(partes) != 3:
-        print("La consulta debe tener tres palabras (por ejemplo: 'tomate cantidad muchos').")
-        return False
-
-    return partes in ingredientes
+def tupla_en_bd(tupla, bd):
+    # Comprueba si la tripleta está en la base de datos
+    return bd.get(tupla, None)
 
 
 def main():
-    """Lee el archivo y devuelve una lista de listas con tres palabras por línea."""
-    ruta = Path("kb/Ingredientes.txt")
-    if not ruta.exists():
-        print(f"No se encontró el archivo '{"kb/Ingredientes.txt"}'.")
-        return []
-
-    contenido = ruta.read_text(encoding='utf-8')
-    ingredientes = []
-    for linea in contenido.splitlines():
-        partes = linea.strip().lower().split()
-        if len(partes) == 3:
-            ingredientes.append(partes)
-        elif linea.strip():
-            print(f"Línea ignorada (no tiene 3 elementos): {linea}")
-
-    if not ingredientes:
-        return
+    ingredientes = sacar_ingredientes()
+    lista = []
 
     while True:
-        consulta = input("\nIngresa una línea (o 'salir' para terminar): ")
-        if consulta.strip().lower() == 'salir':
-            print("Saliendo...")
+        entr = input("Ingrese la relación, para obtener el objeto: ").strip().lower()
+        if entr.lower() == "salir":
+            print(lista)
             break
-
-        if buscar_linea(ingredientes, consulta):
-            print("Sí, esa combinación está en el archivo.")
+           
         else:
-            print("No, esa combinación no aparece en el archivo.")
+            partes = entr.split()
+            if len(partes) < 2:
+                continue
+            
+            tupla = (partes[0], partes[1])
+            obj = tupla_en_bd(tupla, ingredientes)
+            if obj:
+                lista.append(ingredientes[tupla])
+            else:
+                lista.append("-No encontrado-")
+            
+
 
 if __name__ == "__main__":
     main()
