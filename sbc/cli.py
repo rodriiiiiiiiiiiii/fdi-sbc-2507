@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 def sacar_ingredientes():
     # Construir la ruta al archivo
     kb = Path("KB") / "Ingredientes.txt"
@@ -27,10 +26,12 @@ def tupla_en_bd(tupla, bd):
 
 def main():
     ingredientes = sacar_ingredientes()
+    lista = []
 
     while True:
         entr = input("Ingrese la relación, para obtener el objeto: ").strip().lower()
         if entr.lower() == "salir":
+            print(lista)
             break
            
         else:
@@ -41,9 +42,9 @@ def main():
             tupla = (partes[0], partes[1])
             obj = tupla_en_bd(tupla, ingredientes)
             if obj:
-                print(ingredientes[tupla])
+                lista.append(ingredientes[tupla])
             else:
-                print("NO.")
+                lista.append("-No encontrado-")
             
 
 
