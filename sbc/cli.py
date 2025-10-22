@@ -1,51 +1,104 @@
 from pathlib import Path
-
-def sacar_ingredientes():
-    # Construir la ruta al archivo
-    kb = Path("KB") / "Ingredientes.txt"
-    # Leer el contenido y separar por líneas
-    lineas = kb.read_text(encoding="utf-8").splitlines()
-    # Preprocesar: quitar espacios, pasar a minúsculas
-    lineas = [linea.strip().lower() for linea in lineas]
-    # Construir diccionario: clave = (ingr, relacion), valor = (objeto)
-    dicc_bd = {}
-    for linea in lineas:
-        partes = linea.split()
-        ingr = partes[0]
-        rel = partes[1]
-        obj = partes[2]
-        dicc_bd[(ingr, rel)] = obj
-    
-    return dicc_bd
+from dataclasses import dataclass
+from typing import Iterator, List, Tuple, Dict
 
 
-def tupla_en_bd(tupla, bd):
-    # Comprueba si la tripleta está en la base de datos
-    return bd.get(tupla, None)
+# --- 1️⃣ Modelo de datos ---------------------------------------------------
+@dataclass
+class Tripleta:
+    ingrediente: str
+    accion: str
+    forma: str
 
 
+# --- 2️⃣ Lectura de la base de conocimiento --------------------------------
+def leer_tripletas() -> Iterator[Tripleta]:
+    """Lee el archivo y genera tripletas una a una (usando yield)."""
+    kb = Path("kb") / "Ingredientes.txt"
+    with kb.open(encoding="utf-8") as f:
+        for linea in f:
+            partes = linea.strip().lower().split()
+            if len(partes) == 3:
+                yield Tripleta(*partes)
+
+
+# --- 3️⃣ Construcción de diccionarios --------------------------------------
+def construir_indices(tripletas: Iterator[Tripleta]) -> Tuple[Dict[str, List[Tripleta]], Dict[Tuple[str, str], str]]:
+    """
+    Crea:
+    - Un índice por ingrediente: { 'tomate': [Tripleta(...), ...] }
+    - Un índice ingrediente+acción: { ('tomate', 'cortar'): 'rodajas' }
+    """
+    por_ingrediente = {}
+    por_accion = {}
+
+    for t in tripletas:
+        por_ingrediente.setdefault(t.ingrediente, []).append(t)
+        por_accion[(t.ingrediente, t.accion)] = t.forma
+
+    return por_ingrediente, por_accion
+
+
+# --- 4️⃣ Motor de consulta --------------------------------------------------
+def buscar(entrada: str, por_ingrediente: Dict[str, List[Tripleta]], por_accion: Dict[Tuple[str, str], str]) -> str:
+    """Responde según la cantidad de palabras en la entrada del usuario."""
+    partes = entrada.strip().lower().split()
+
+    match len(partes):
+        case 0:
+            # Entrada vacía → mostrar la primera tripleta como ayuda
+            primer = next(leer_tripletas())
+            return f"{primer.ingrediente} {primer.accion} {primer.forma}"
+
+        case 1:
+            # Solo ingrediente
+            ingr = partes[0]
+            if ingr in por_ingrediente:
+                t = por_ingrediente[ingr][0]
+                return f"{t.ingrediente} {t.accion} {t.forma}"
+            else:
+                return "No encontrado"
+
+        case 2:
+            # Ingrediente + acción
+            ingr, acc = partes
+            if (ingr, acc) in por_accion:
+                return por_accion[(ingr, acc)]
+            else:
+                return "No encontrado"
+
+        case 3:
+            # Tripleta completa
+            ingr, acc, forma = partes
+            if (ingr, acc) in por_accion and por_accion[(ingr, acc)] == forma:
+                return f"{ingr} {acc} {forma}"
+            else:
+                return "No encontrado"
+
+        case _:
+            return "No encontrado"
+
+
+# --- 5️⃣ Programa principal -------------------------------------------------
 def main():
-    ingredientes = sacar_ingredientes()
-    lista = []
+    print("=== Sistema experto de cocina ===")
+    print("Ejemplos:")
+    print("  tomate              → tomate cortar rodajas")
+    print("  tomate cortar       → rodajas")
+    print("  tomate cortar rodajas → tomate cortar rodajas")
+    print("  alimento accion como  → No encontrado")
+    print("  (entrada vacía)       → primera tripleta de la base\n")
+
+    tripletas = list(leer_tripletas())
+    por_ingrediente, por_accion = construir_indices(tripletas)
 
     while True:
-        entr = input("Ingrese la relación, para obtener el objeto: ").strip().lower()
-        if entr.lower() == "salir":
-            print(lista)
+        entrada = input("Consulta: ").strip().lower()
+        if entrada == "salir":
             break
-           
-        else:
-            partes = entr.split()
-            if len(partes) < 2:
-                continue
-            
-            tupla = (partes[0], partes[1])
-            obj = tupla_en_bd(tupla, ingredientes)
-            if obj:
-                lista.append(ingredientes[tupla])
-            else:
-                lista.append("-No encontrado-")
-            
+
+        respuesta = buscar(entrada, por_ingrediente, por_accion)
+        print(respuesta)
 
 
 if __name__ == "__main__":
