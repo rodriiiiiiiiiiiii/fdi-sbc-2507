@@ -33,37 +33,55 @@ def parsear_input(entrada):
             raise ValueError("La entrada debe tener exactamente 3 palabras.")
     return s, r, o
 
+def flags_comodin(s_in, r_in, o_in, vocab):
+    """
+    Regla en cascada:
+      - si S es comodín => R y O también lo son
+      - si S NO es comodín y R sí => O también lo es
+      - solo si S y R NO son comodín, evaluamos O palabra a palabra
+    """
+    s_wc = es_comodin(s_in, vocab)
+    if s_wc:
+        return True, True, True
+
+    r_wc = es_comodin(r_in, vocab)
+    if r_wc:
+        return False, True, True  # S fijo, R y O comodín
+
+    # Llegados aquí, S y R están en la KB ⇒ decidir O
+    o_wc = any(es_comodin(t, vocab) for t in o_in.split()) if o_in else False
+    return False, False, o_wc
+
 def coincide(inp, bd, vocab):
     s_in, r_in, o_in = inp
     s_bd, r_bd, o_bd = bd
 
-    if not es_comodin(s_in, vocab) and s_in != s_bd:
-        return False
-    if not es_comodin(r_in, vocab) and r_in != r_bd:
-        return False
+    s_wc, r_wc, o_wc = flags_comodin(s_in, r_in, o_in, vocab)
 
-    # Objeto: si alguna palabra del objeto de entrada no está en vocab => el objeto entero es comodín
-    obj_tokens = o_in.split()
-    obj_es_comodin = any(es_comodin(t, vocab) for t in obj_tokens)
-    if not obj_es_comodin and o_in != o_bd:
+    if not s_wc and s_in != s_bd:
+        return False
+    if not r_wc and r_in != r_bd:
+        return False
+    if not o_wc and o_in != o_bd:
         return False
     return True
 
 def salida(inp, bd, vocab):
-    s_in, _, _ = inp
+    s_in, r_in, o_in = inp
     s_bd, r_bd, o_bd = bd
-    if es_comodin(s_in, vocab):
-        return f"{s_bd} {r_bd} {o_bd}"
-    return f"{s_bd}: {r_bd} {o_bd}"
+    s_wc, _, _ = flags_comodin(s_in, r_in, o_in, vocab)
+    # Si el sujeto fue comodín ⇒ muestra la línea completa. Si no ⇒ "sujeto: relación objeto"
+    return f"{s_bd} {r_bd} {o_bd}" if s_wc else f"{s_bd}: {r_bd} {o_bd}"
 
 # ---- Generador: clave = comodines (tupla), valor = salida ----
 def consultar_3palabras(entrada, kb, vocab):
     s_in, r_in, o_in = parsear_input(entrada)
 
+    s_wc, r_wc, o_wc = flags_comodin(s_in, r_in, o_in, vocab)
     comodines = []
-    if es_comodin(s_in, vocab): comodines.append(s_in)
-    if es_comodin(r_in, vocab): comodines.append(r_in)
-    if any(es_comodin(t, vocab) for t in o_in.split()): comodines.append(o_in)
+    if s_wc: comodines.append(s_in)
+    if r_wc: comodines.append(r_in)
+    if o_wc and o_in: comodines.append(o_in)
 
     for item in kb:
         s_bd, r_bd, o_bd = item["orig"]
@@ -81,14 +99,13 @@ def main():
             break
         try:
             gen = consultar_3palabras(q, kb, vocab)
-            res = next(gen)  # usa yield
+            res = next(gen) 
             for k, v in res.items():
-                print(f"→ {k} => {v}")
+                print(f"{k}: {v}")
         except ValueError as e:
             print(f"Error: {e}")
         except StopIteration:
-            print("→ No se encontró ninguna coincidencia.")
+            print("No se encontró ninguna coincidencia.")
 
 if __name__ == "__main__":
     main()
-
