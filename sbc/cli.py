@@ -18,6 +18,7 @@ def cargar_kb():
         r = partes[1]
         o = " ".join(partes[2:])
         tripletas.append((s, r, o))
+
     return tripletas
 
 
@@ -47,12 +48,14 @@ def comparar_tripleta_input(tripleta_input, bd):
                     diferentes = [elementos_bd[j] for j in range(3) if elementos_bd[j] != elementos_input[j]]
                     resultados.append(diferentes)
                     break  # Ya encontramos la diferencia para esta tripleta BD, pasar a siguiente
+
     return resultados if resultados else None
 
 
 
 def main():
     bd = cargar_kb()
+
     while True:
         entrada = input("Introduce una tripleta para encontrar en la bd: ").strip().lower()
         if entrada == "salir":
