@@ -3,17 +3,18 @@ from dataclasses import dataclass
 from typing import Iterator, List, Tuple, Dict
 
 
-# --- 1️⃣ Modelo de datos ---------------------------------------------------
+# --- 1️⃣ MODELO DE DATOS ---------------------------------------------------
 @dataclass
 class Tripleta:
-    ingrediente: str
-    accion: str
-    forma: str
+    """Representa una línea de la base de conocimiento."""
+    a: str  # ingrediente
+    b: str  # acción
+    c: str  # resultado
 
 
-# --- 2️⃣ Lectura de la base de conocimiento --------------------------------
+# --- 2️⃣ LECTURA DE LA BASE DE CONOCIMIENTO -------------------------------
 def leer_tripletas() -> Iterator[Tripleta]:
-    """Lee el archivo y genera tripletas una a una (usando yield)."""
+    """Lee el archivo de conocimiento y devuelve tripletas una a una usando yield."""
     kb = Path("kb") / "Ingredientes.txt"
     with kb.open(encoding="utf-8") as f:
         for linea in f:
@@ -22,83 +23,100 @@ def leer_tripletas() -> Iterator[Tripleta]:
                 yield Tripleta(*partes)
 
 
-# --- 3️⃣ Construcción de diccionarios --------------------------------------
-def construir_indices(tripletas: Iterator[Tripleta]) -> Tuple[Dict[str, List[Tripleta]], Dict[Tuple[str, str], str]]:
+# --- 3️⃣ CONSTRUCCIÓN DE ÍNDICES ------------------------------------------
+def construir_indices(tripletas: Iterator[Tripleta]) -> Dict[Tuple[str, str], Tripleta]:
     """
-    Crea:
-    - Un índice por ingrediente: { 'tomate': [Tripleta(...), ...] }
-    - Un índice ingrediente+acción: { ('tomate', 'cortar'): 'rodajas' }
+    Devuelve un diccionario con clave (a, b) y valor Tripleta.
+    Esto permite búsquedas rápidas por ingrediente y acción.
     """
-    por_ingrediente = {}
-    por_accion = {}
-
+    indice = {}
     for t in tripletas:
-        por_ingrediente.setdefault(t.ingrediente, []).append(t)
-        por_accion[(t.ingrediente, t.accion)] = t.forma
-
-    return por_ingrediente, por_accion
+        indice[(t.a, t.b)] = t
+    return indice
 
 
-# --- 4️⃣ Motor de consulta --------------------------------------------------
-def buscar(entrada: str, por_ingrediente: Dict[str, List[Tripleta]], por_accion: Dict[Tuple[str, str], str]) -> str:
-    """Responde según la cantidad de palabras en la entrada del usuario."""
+# --- 4️⃣ MOTOR DE CONSULTA -------------------------------------------------
+def buscar(entrada: str, indice: Dict[Tuple[str, str], Tripleta]) -> str:
+    """
+    Aplica las reglas del comportamiento esperado:
+    - Si la entrada está vacía → devuelve la primera tripleta.
+    - Si solo tiene 'a' → devuelve la primera tripleta que empiece por ese ingrediente.
+    - Si tiene 'a' y 'b' → devuelve la tripleta completa correspondiente si existe.
+    - Si tiene 'a', 'b', 'c':
+        - Si coincide con una tripleta válida → la devuelve tal cual.
+        - Si el ingrediente existe pero (b, c) no son válidos → devuelve la primera tripleta.
+    - Si el ingrediente no existe → devuelve 'No encontrado'.
+    """
     partes = entrada.strip().lower().split()
 
+    # Leer una vez todas las tripletas (para buscar y devolver la primera si hace falta)
+    todas = list(leer_tripletas())
+    if not todas:
+        return "No hay base de conocimiento cargada"
+
     match len(partes):
+        # 0️⃣ Entrada vacía
         case 0:
-            # Entrada vacía → mostrar la primera tripleta como ayuda
-            primer = next(leer_tripletas())
-            return f"{primer.ingrediente} {primer.accion} {primer.forma}"
+            primera = todas[0]
+            return f"{primera.a} {primera.b} {primera.c}"
 
+        # 1️⃣ Solo ingrediente
         case 1:
-            # Solo ingrediente
-            ingr = partes[0]
-            if ingr in por_ingrediente:
-                t = por_ingrediente[ingr][0]
-                return f"{t.ingrediente} {t.accion} {t.forma}"
-            else:
-                return "No encontrado"
+            a = partes[0]
+            for t in todas:
+                if t.a == a:
+                    return f"{t.a} {t.b} {t.c}"
+            return "No encontrado"
 
+        # 2️⃣ Ingrediente + acción
         case 2:
-            # Ingrediente + acción
-            ingr, acc = partes
-            if (ingr, acc) in por_accion:
-                return por_accion[(ingr, acc)]
+            a, b = partes
+            if (a, b) in indice:
+                t = indice[(a, b)]
+                return f"{t.a} {t.b} {t.c}"
+            # Si el ingrediente existe pero acción no coincide → primera tripleta
+            elif any(t.a == a for t in todas):
+                primera = todas[0]
+                return f"{primera.a} {primera.b} {primera.c}"
             else:
                 return "No encontrado"
 
+        # 3️⃣ Ingrediente + acción + resultado
         case 3:
-            # Tripleta completa
-            ingr, acc, forma = partes
-            if (ingr, acc) in por_accion and por_accion[(ingr, acc)] == forma:
-                return f"{ingr} {acc} {forma}"
+            a, b, c = partes
+            if (a, b) in indice and indice[(a, b)].c == c:
+                return f"{a} {b} {c}"
+            elif any(t.a == a for t in todas):
+                primera = todas[0]
+                return f"{primera.a} {primera.b} {primera.c}"
             else:
                 return "No encontrado"
 
+        # Cualquier otro caso
         case _:
             return "No encontrado"
 
 
-# --- 5️⃣ Programa principal -------------------------------------------------
+# --- 5️⃣ PROGRAMA PRINCIPAL -----------------------------------------------
 def main():
-    print("=== Sistema experto de cocina ===")
+    print("=== Sistema experto de cocina (versión final) ===")
     print("Ejemplos:")
-    print("  tomate              → tomate cortar rodajas")
-    print("  tomate cortar       → rodajas")
-    print("  tomate cortar rodajas → tomate cortar rodajas")
-    print("  alimento accion como  → No encontrado")
-    print("  (entrada vacía)       → primera tripleta de la base\n")
+    print("  tomate              → primera tripleta con 'tomate'")
+    print("  tomate cortar       → devuelve la tripleta de 'tomate cortar'")
+    print("  tomate cortar rodajas → devuelve la misma tripleta")
+    print("  tomate cortar xyz     → devuelve la primera tripleta")
+    print("  pepino cortar         → 'No encontrado'")
+    print("  (vacío)               → primera tripleta\n")
 
     tripletas = list(leer_tripletas())
-    por_ingrediente, por_accion = construir_indices(tripletas)
+    indice = construir_indices(tripletas)
 
     while True:
         entrada = input("Consulta: ").strip().lower()
         if entrada == "salir":
             break
 
-        respuesta = buscar(entrada, por_ingrediente, por_accion)
-        print(respuesta)
+        print(buscar(entrada, indice))
 
 
 if __name__ == "__main__":
