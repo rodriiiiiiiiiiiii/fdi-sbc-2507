@@ -1,3 +1,9 @@
+Usuario alergico alimento
+Usuario es celiaco
+Usuario evitar alcohol
+Celiaco alérgico gluten
+Usuario prohibido cerdo
+
 Tomate cortar rodajas
 Cebolla cortar juliana
 Patata pelar no
@@ -33,7 +39,6 @@ Lechuga lavar agua
 Lechuga cortar trozos
 Espinaca hervir agua
 Espinaca freír sartén
-Tomate pelar agua caliente
 Tomate salpicar aceite
 Cebolla sofreír sartén
 Cebolla caramelizar sartén
@@ -48,7 +53,7 @@ Aceite verter ensalada
 Vinagre añadir ensalada
 Azúcar espolvorear pastel
 Azúcar disolver agua
-Chocolate fundir baño María
+Chocolate fundir calor
 Chocolate rallar rallador
 Café moler molinillo
 Café infusionar cafetera
@@ -152,9 +157,449 @@ Canela espolvorear postre
 Orégano picar mortero
 Orégano añadir pizza
 Albahaca cortar tijeras
-Albahaca decorar plato
+Albahaca decorar
 Pan remojar leche
 Pan rebozar alimentos
 Cerveza enfriar nevera
 Cerveza marinar carne
-Vino reducir sartén 
+Vino reducir sartén
+
+
+Todos poder tomate
+Todos poder patata
+Todos poder ajo
+Todos poder aguacate
+Todos poder pollo
+Todos poder aceitunas
+Todos poder zanahoria
+Todos poder pepino
+Todos poder limón
+
+Salchicha lleva lactosa
+Leche tiene lactosa
+Mantequilla tiene lactosa
+Queso tiene lactosa
+Celiacos poder queso
+Celiacos poder leche
+Celiacos poder mantequilla
+
+Salchicha tiene cerdo
+
+Pan tiene gluten
+Harina tiene gluten
+
+Vino tiene alcohol
+
+Huevos tiene huevos
+
+
+
+Pepino cortar tiras
+
+
+
+
+Pimiento cortar cuadrados
+Todos poder pimiento
+
+Pimiento asar horno
+Todos poder pimiento
+
+Champiñones limpiar paño
+Todos poder champiñones
+
+Champiñones saltear sartén
+Todos poder champiñones
+
+Lechuga lavar agua
+Todos poder lechuga
+
+Lechuga cortar trozos
+Todos poder lechuga
+
+Espinaca hervir agua
+Todos poder espinaca
+
+Espinaca freír sartén
+Todos poder espinaca
+
+Tomate salpicar aceite
+Todos poder tomate
+
+Cebolla sofreír sartén
+Todos poder cebolla
+
+Cebolla caramelizar sartén
+Todos poder cebolla
+
+Ajo picar cuchillo
+Todos poder ajo
+
+Ajo freír sartén
+Todos poder ajo
+
+Patata cocer olla
+Todos poder patata
+
+Patata freír sartén
+Todos poder patata
+
+Sal salar plato
+Todos poder sal
+
+Pimienta moler mortero
+Todos poder pimineta
+
+Aceite calentar sartén
+Todos poder aceite
+
+Aceite verter ensalada
+Todos poder aceite
+
+Vinagre añadir ensalada
+Todos poder vinagre
+
+Azúcar espolvorear pastel
+Todos poder azúcar
+
+Azúcar disolver agua
+Todos poder azúcar
+Todos poder agua
+
+Chocolate fundir calor
+Chocolate tiene lactosa
+Chocolate tiene gluten
+
+Chocolate rallar rallador
+Chocolate tiene lactosa
+Chocolate tiene gluten
+
+Café moler molinillo
+Todos poder café
+
+Café infusionar cafetera
+Todos poder café
+
+Té infusionar tetera
+Todos poder té
+
+Té endulzar azúcar
+Todos poder té
+Todos poder azúcar
+
+Pan cortar cuchillo
+Pan tiene gluten
+
+Pan rellenar sandwich
+Pan tiene gluten
+
+Pan hornear horno
+Pan tiene gluten
+
+Pollo marinar bol
+Todos poder pollo
+
+Pollo asar parrilla
+Todos poder pollo
+
+Pollo desmenuzar manos
+Todos poder pollo
+
+Salchicha cortar rodajas
+Salchicha tiene lactosa
+Salchicha tiene cerdo
+
+Salchicha freír sartén
+Salchicha tiene lactosa
+Salchicha tiene cerdo
+
+Jamón enrollar bandeja
+Jamón tiene cerdo
+
+Jamón freír sartén
+Jamón tiene cerdo
+
+Bacon tostar sartén
+Bacon tiene cerdo
+
+Bacon enrollar tortilla
+Bacon tiene cerdo
+
+Pasta hervir olla
+Pasta tiene gluten
+
+Pasta mezclar salsa
+Pasta tiene gluten
+
+Arroz cocer olla
+Todos poder arroz
+
+Arroz sofreír sartén
+Todos poder arroz
+
+Lentejas cocer olla
+Todos poder lentejas
+
+Lentejas escurrir colador
+Todos poder lentejas
+
+Garbanzos remojar agua
+Todos poder garbanzos
+
+Garbanzos cocer olla
+Todos poder garbanzos
+
+Atún abrir lata
+Atún tiene pescado
+
+Atún escurrir colador
+Atún tiene pescado
+
+Salmón hornear horno
+Salmón tiene pescado
+
+Salmón marinar bol
+Salmón tiene pescado
+
+Merluza freír sartén
+Merluza tiene pescado
+
+Merluza hervir olla
+Merluza tiene pescado
+
+Gambas pelar manos
+Gambas tiene pescado
+
+Gambas saltear sartén
+Gambas tiene pescado
+
+Mejillones cocer olla
+Mejillones tiene pescado
+
+Mejillones limpiar agua
+Mejillones tiene pescado
+
+Nata batir varilla
+Nata tiene lactosa
+
+Nata añadir postre
+Nata tiene lactosa
+
+Miel verter cucharilla
+Todos poder miel
+
+Miel calentar microondas
+Todos poder miel
+
+Mostaza untar pan
+Todos poder mostaza
+Pan lleva gluten
+
+Mostaza mezclar ensalada
+Todos poder mostaza
+
+Yogur batir bol
+Yogur tiene lactosa
+
+Yogur endulzar azúcar
+
+Frambuesas lavar agua
+Frambuesas tiene fruta
+
+Frambuesas aplastar mortero
+Frambuesas tiene fruta
+
+Fresas cortar rodajas
+Fresas tiene fruta
+
+Fresas mezclar ensalada
+Fresas tiene fruta
+
+Plátano pelar manos
+Plátano tiene fruta
+
+Plátano cortar rodajas
+Plátano tiene fruta
+
+Manzana pelar cuchillo
+Manzana tiene fruta
+
+Manzana cortar cubos
+Manzana tiene fruta
+
+Naranja exprimir exprimidor
+Naranja tiene fruta
+
+Naranja pelar manos
+Naranja tiene fruta
+
+Melón cortar cubos
+Melón tiene fruta
+
+Melón servir bol
+Melón tiene fruta
+
+Sandía cortar triángulos
+Sandía tiene fruta
+
+Sandía enfriar nevera
+Sandía tiene fruta
+
+Piña pelar cuchillo
+Sandía tiene fruta
+
+Piña cortar rodajas
+Sandía tiene fruta
+
+Coco rallar rallador
+Sandía tiene fruta
+
+Uvas lavar agua
+Sandía tiene fruta
+
+Uvas congelar nevera
+Sandía tiene fruta
+
+Kiwi pelar cuchillo
+Sandía tiene fruta
+
+Kiwi cortar rodajas
+Sandía tiene fruta
+
+Mango pelar cuchillo
+Sandía tiene fruta
+
+Mango cortar cubos
+Sandía tiene fruta
+
+Pera cortar cuartos
+Sandía tiene fruta
+
+Pera cocer olla
+Sandía tiene fruta
+
+Brócoli cortar ramitos
+Todos poder mostaza
+
+Brócoli cocer vapor
+Todos poder mostaza
+
+Coliflor separar ramitos
+Todos poder mostaza
+
+Coliflor gratinar horno
+Todos poder mostaza
+
+Calabacín cortar rodajas
+Todos poder mostaza
+
+Calabacín saltear sartén
+Todos poder mostaza
+
+Berenjena cortar cubos
+Todos poder mostaza
+
+Berenjena asar horno
+Todos poder mostaza
+
+Espárragos cocer olla
+Todos poder mostaza
+
+Espárragos saltear sartén
+Todos poder mostaza
+
+Ternera marinar bol
+Todos poder mostaza
+
+Ternera asar parrilla
+Todos poder mostaza
+
+Cerdo adobar nevera
+Cerdo tiene cerdo
+
+Cerdo guisar olla
+Cerdo tiene cerdo
+
+Cordero trocear tabla
+Todos poder mostaza
+
+Cordero hornear horno
+Todos poder mostaza
+
+Bacalao desalar agua
+Bacalao tiene pescado
+
+Bacalao cocer vapor
+Bacalao tiene pescado
+
+Sardinas eviscerar manos
+Bacalao tiene pescado
+
+Sardinas grillar parrilla
+Bacalao tiene pescado
+
+Calamares limpiar agua
+Bacalao tiene pescado
+
+Calamares freír sartén
+Bacalao tiene pescado
+
+Almejas lavar agua
+Bacalao tiene pescado
+
+Almejas cocer olla
+Bacalao tiene pescado
+
+Queso cortar cuñas
+Queso tiene lactosa
+
+Queso gratinar horno
+Queso tiene lactosa
+
+Huevos escalfar agua
+Huevos tiene huevos
+
+Huevos revolver sartén
+Huevos tiene huevos
+
+Yogur colar paño
+Yogur tiene lactosa
+
+Yogur congelar molde
+Yogur tiene lactosa
+
+Canela moler molinillo
+Todos poner canela
+
+Canela espolvorear postre
+Todos poner canela
+
+Orégano picar mortero
+Todos poner canela
+
+Orégano añadir pizza
+Todos poner canela
+Pizza tiene gluten
+Pizza tiene lactosa
+
+Albahaca cortar tijeras
+Todos poner canela
+
+Albahaca decorar plato
+Todos poner canela
+
+Pan remojar leche
+Pan tiene gluten
+Leche tiene lactosa
+
+Pan rebozar alimentos
+Pan tiene gluten
+
+Cerveza enfriar nevera
+Cerveza tiene gluten
+
+Cerveza marinar carne
+Cerveza tiene gluten
+
+Vino reducir sartén
+Vino tiene alcohol
