@@ -27,8 +27,91 @@ def existe_en_posicion(valor, tripletas, posicion):
 
 
 
+def obtener_restricciones(persona, bd):
+    """Obtiene alergias, intolerancias, prohibiciones y condiciones heredadas."""
+    restricciones = set()
+
+    # Directas
+    for s, r, o in bd:
+        if s == persona:
+            if r in ("intolerante", "alergico", "evitar", "prohibido"):
+                restricciones.add(o)
+            elif r == "es":
+                # Hereda restricciones de la condición
+                restricciones |= set(obtener_restricciones(o, bd))
+
+    return list(restricciones)
+
+
+def obtener_componentes(alimento, bd):
+    return [t[2] for t in bd if t[0] == alimento and t[1] == "contiene"]
+
+
+
+def contiene_sustancia(ingrediente, sustancia, bd, visitados=None):
+    if visitados is None:
+        visitados = set()
+    if ingrediente in visitados:
+        return False
+    visitados.add(ingrediente)
+
+    for t in bd:
+        if t[0] == ingrediente and t[1] == "contiene":
+            if t[2] == sustancia:
+                return True
+            if contiene_sustancia(t[2], sustancia, bd, visitados):
+                return True
+    return False
+
+
+
+def puede_comer(persona, alimento, bd):
+    restricciones = obtener_restricciones(persona, bd)
+    if not restricciones:
+        return True  # No tiene alergias ni intolerancias
+    
+    if alimento in restricciones:
+        return False  # Alimento prohibido directamente
+
+    componentes = obtener_componentes(alimento, bd)
+    if not componentes:
+        return True  # No se sabe qué contiene
+
+    # Revisar si algún componente contiene algo a lo que la persona es intolerante
+    for comp in componentes:
+        for restriccion in restricciones:
+            if comp == restriccion or contiene_sustancia(comp, restriccion, bd):
+                return False
+    return True
+
+
+
 def comparar_tripleta_input(tripleta_input, bd):
     s_in, r_in, o_in = tripleta_input
+
+    relaciones_especiales = {"intolerante", "alergico", "es", "evitar", "prohibido"}
+    if r_in in relaciones_especiales:
+        if tripleta_input in bd:
+            return [[f"Sí existe"]]
+        else:
+            return [[f"No existe"]]
+
+    #----------------Lógica para comprobar alergias o intolerancias-----------------#
+    if r_in == "comer":
+        if not existe_en_posicion(s_in, bd, 0):
+            # Persona no registrada
+            return [["persona no registrada"]]
+        if not existe_en_posicion(o_in, bd, 0):
+            # Alimento no registrado
+            return [["alimento no registrado"]]
+
+        puede = puede_comer(s_in, o_in, bd)
+        if puede:
+            return [[f"{s_in} puede comer {o_in}"]]
+        else:
+            return [[f"{s_in} no puede comer {o_in}"]]
+
+    #----Lógica para comparar la tripleta de entrada con las de la base de datos----#
     resultados = []  # Lista de todas las diferencias encontradas
 
     for trip_bd in bd:
