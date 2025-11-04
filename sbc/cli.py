@@ -1,81 +1,141 @@
+from __future__ import annotations
+
 from pathlib import Path
+import sys
+
+from .engine import KnowledgeBase, _split_triplet_line
+
+KB_DIR = Path("kb")
+FACTS_FILE = KB_DIR / "Ingredientes.txt"
+RULES_FILE = KB_DIR / "Reglas.txt"
 
 
+def parse_command(raw: str):
+    """
+    Detecta el tipo de comando por su terminación:
+      - Hecho que termina en '.'           -> ('assert', tripleta)
+      - 'no ' + hecho que termina en '.'   -> ('retract', tripleta)
+      - Consulta que termina en '?'        -> ('query', tripleta)
+      - 'descubrir!'                       -> ('forward', None)
+      - 'cargar!'                          -> ('reload', None)
+      - 'salir'                            -> ('exit', None)
+    Devuelve (cmd, payload) o (None, None) si no se pudo parsear.
+    """
+    s = raw.strip()
+    if not s:
+        return None, None
+    low = s.lower()
 
-def cargar_kb():
-    ruta = Path("KB") / "Ingredientes.txt"
-    tripletas = []
-    for linea in ruta.read_text(encoding="utf-8").splitlines():
-        linea = linea.strip().lower()
-        if not linea:
+    if low == "salir":
+        return "exit", None
+    if low == "descubrir!":
+        return "forward", None
+    if low == "cargar!":
+        return "reload", None
+
+    # Hecho: "... ."
+    if low.endswith("."):
+        core = s[:-1].strip()
+        if core.lower().startswith("no "):
+            trip = _split_triplet_line(core[3:].strip())
+            return ("retract", trip) if trip else (None, None)
+        trip = _split_triplet_line(core)
+        return ("assert", trip) if trip else (None, None)
+
+    # Consulta: "... ?"
+    if low.endswith("?"):
+        core = s[:-1].strip()
+        trip = _split_triplet_line(core)
+        return ("query", trip) if trip else (None, None)
+
+    return None, None
+
+
+def load_kb() -> KnowledgeBase:
+    kb = KnowledgeBase()
+    added = kb.load_facts_file(FACTS_FILE)
+    rules = kb.load_rules_file(RULES_FILE)
+    kb.load_defaults_when_missing()
+    print(f"KB cargada: {added} hechos, {rules if rules else 0} reglas "
+          f"({'por defecto' if rules == 0 else 'desde fichero'}).")
+    return kb
+
+
+def print_substs(substs):
+    if not substs:
+        print("No.")
+        return
+    # ¿Consulta sin variables? Si el patrón exacto existía, recibimos al menos un {}.
+    only_empty = all(len(d) == 0 for d in substs)
+    if only_empty:
+        print("Sí.")
+        return
+    # Mostrar sustituciones en forma amigable
+    for i, theta in enumerate(substs, 1):
+        asignaciones = ", ".join(f"{k} = {v}" for k, v in theta.items())
+        print(f"{i}) {asignaciones}")
+
+
+def repl():
+    kb = load_kb()
+    while True:
+        try:
+            line = input("> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+
+        cmd, payload = parse_command(line)
+        if cmd is None:
+            print("Comandos: HECHO., no HECHO., CONSULTA?, descubrir!, cargar!, salir")
             continue
 
-        partes = linea.split()
-        if len(partes) < 3:
+        if cmd == "exit":
+            break
+
+        if cmd == "reload":
+            kb = load_kb()
             continue
-        
-        s = partes[0]
-        r = partes[1]
-        o = " ".join(partes[2:])
-        tripletas.append((s, r, o))
 
-    return tripletas
+        if cmd == "forward":
+            n = kb.forward_chain()
+            print(f"Derivados {n} hechos nuevos.")
+            continue
 
+        if cmd == "assert":
+            trip = payload
+            if trip is None:
+                print("Formato de hecho inválido.")
+                continue
+            added = kb.assert_fact(trip)
+            print("Añadido." if added else "Ya existía.")
+            continue
 
+        if cmd == "retract":
+            trip = payload
+            if trip is None:
+                print("Formato de hecho inválido.")
+                continue
+            ok = kb.retract_fact(trip)
+            print("Eliminado." if ok else "No existía.")
+            continue
 
-def existe_en_posicion(valor, tripletas, posicion):
-    return any(trip[posicion] == valor for trip in tripletas)
-
-
-
-def comparar_tripleta_input(tripleta_input, bd):
-    s_in, r_in, o_in = tripleta_input
-    resultados = []  # Lista de todas las diferencias encontradas
-
-    for trip_bd in bd:
-        elementos_bd = list(trip_bd)
-        elementos_input = [s_in, r_in, o_in]
-
-        for i in range(3):
-            if elementos_input[i] == elementos_bd[i]:
-                continue  # Coincide → siguiente elemento
-            else:
-                # No coincide → comprobar si el valor del input existe en la BD en esa posición
-                if existe_en_posicion(elementos_input[i], bd, i):
-                    break  # Elemento existe → pasar a siguiente tripleta BD
-                else:
-                    # No existe → devolver solo los elementos diferentes
-                    diferentes = [elementos_bd[j] for j in range(3) if elementos_bd[j] != elementos_input[j]]
-                    resultados.append(diferentes)
-                    break  # Ya encontramos la diferencia para esta tripleta BD, pasar a siguiente
-
-    return resultados if resultados else None
-
+        if cmd == "query":
+            trip = payload
+            if trip is None:
+                print("Formato de consulta inválido.")
+                continue
+            substs = kb.query(trip)
+            print_substs(substs)
+            continue
 
 
 def main():
-    bd = cargar_kb()
-
-    while True:
-        entrada = input("Introduce una tripleta para encontrar en la bd: ").strip().lower()
-        if entrada == "salir":
-            break
-
-        partes = entrada.split()
-        if len(partes) < 3:
-            continue
-
-        tripleta_input = (partes[0], partes[1], " ".join(partes[2:]))
-        entrada_formato = " ".join(tripleta_input)
-
-        resultados = comparar_tripleta_input(tripleta_input, bd)
-        if resultados:
-            for resultado in resultados:
-                bd_formato = " ".join(resultado)
-                print(entrada_formato, ":", bd_formato)
-        else:
-            print("→ No se encontró ninguna sustitución.")
-
+    # Permite: uv run -m sbc.cli
+    if not KB_DIR.exists():
+        print(f"ERROR: No existe el directorio {KB_DIR}/", file=sys.stderr)
+        sys.exit(1)
+    repl()
 
 
 if __name__ == "__main__":
