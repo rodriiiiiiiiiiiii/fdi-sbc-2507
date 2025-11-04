@@ -33,7 +33,7 @@ Lechuga lavar agua
 Lechuga cortar trozos
 Espinaca hervir agua
 Espinaca freír sartén
-Tomate pelar agua caliente
+Tomate pelar agua_caliente
 Tomate salpicar aceite
 Cebolla sofreír sartén
 Cebolla caramelizar sartén
@@ -48,7 +48,7 @@ Aceite verter ensalada
 Vinagre añadir ensalada
 Azúcar espolvorear pastel
 Azúcar disolver agua
-Chocolate fundir baño María
+Chocolate fundir baño_María
 Chocolate rallar rallador
 Café moler molinillo
 Café infusionar cafetera
@@ -158,3 +158,17 @@ Pan rebozar alimentos
 Cerveza enfriar nevera
 Cerveza marinar carne
 Vino reducir sartén 
+Usuario intolerante gluten
+Usuario intolerante bacon
+Usuario intolerante lactosa
+Usuario alergico alimento
+Usuario es celiaco
+Usuario evitar alcohol
+Usuario prohibido cerdo
+Celiaco alérgico gluten
+Pizza contiene salsa
+Pizza contiene pan
+Pizza contiene bacon
+Pizza contiene queso
+Pan contiene gluten
+Queso contiene lactosa
