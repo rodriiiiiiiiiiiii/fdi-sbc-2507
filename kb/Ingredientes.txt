@@ -158,17 +158,116 @@ Pan rebozar alimentos
 Cerveza enfriar nevera
 Cerveza marinar carne
 Vino reducir sartén 
+
 Usuario intolerante gluten
 Usuario intolerante bacon
 Usuario intolerante lactosa
-Usuario alergico alimento
-Usuario es celiaco
+Usuario alergico frutos secos
+Usuario es Celiaco
+Usuario es Vegetariano
 Usuario evitar alcohol
 Usuario prohibido cerdo
+Usuario intolerante soja
+Usuario evitar picante
+Usuario evitar yodo
+
 Celiaco alérgico gluten
+Vegetariano evitar pescado
+
+Pan contiene harina
+Queso contiene leche
+Salchicha contiene cerdo
+Bechamel contiene leche
+Leche contiene lactosa
+Mantequilla contiene lactosa
+Salsa_soja contiene soja
+Tarta contiene harina
+Harina contiene gluten
+Chocolate contiene cacao
+Chocolate contiene leche
+Pistacho contiene frutos secos
+Nuez contiene frutos secos
+Almendra contiene frutos secos
+Marisco contiene yodo
+Cerveza contiene alcohol
+Vino contiene alcohol
+Chorizo contiene cerdo
+
 Pizza contiene salsa
 Pizza contiene pan
 Pizza contiene bacon
 Pizza contiene queso
-Pan contiene gluten
-Queso contiene lactosa
+
+Lasaña contiene carne
+Lasaña contiene bechamel
+Lasaña contiene queso
+Lasaña contiene pasta
+Pasta contiene harina
+
+Hamburguesa contiene pan
+Hamburguesa contiene carne
+Hamburguesa contiene queso
+Hamburguesa contiene bacon
+
+Tarta_de_chocolate contiene tarta
+Tarta_de_chocolate contiene chocolate
+Tarta_de_chocolate contiene mantequilla
+
+Sushi contiene arroz
+Sushi contiene pescado
+Sushi contiene salsa_soja
+Sushi contiene algas
+
+Cerveza_sin_alcohol contiene malta
+Cerveza_sin_alcohol contiene agua
+Malta contiene gluten
+
+Gazpacho contiene tomate
+Gazpacho contiene aceite
+Gazpacho contiene pepino
+Gazpacho contiene ajo
+
+Paella contiene arroz
+Paella contiene marisco
+Paella contiene pollo
+
+Ensalada_cesar contiene lechuga
+Ensalada_cesar contiene pollo
+Ensalada_cesar contiene queso
+Ensalada_cesar contiene salsa_cesar
+Salsa_cesar contiene huevo
+Salsa_cesar contiene anchoa
+Anchoa contiene pescado
+
+Tostada contiene pan
+Tostada contiene mantequilla
+Tostada contiene mermelada
+Mermelada contiene fruta
+
+Batido_de_chocolate contiene leche
+Batido_de_chocolate contiene chocolate
+
+Tortilla_de_patatas contiene huevo
+Tortilla_de_patatas contiene patata
+Tortilla_de_patatas contiene aceite
+
+Croissant contiene harina
+Croissant contiene mantequilla
+Croissant contiene huevo
+
+Helado contiene leche
+Helado contiene azúcar
+Helado contiene cacao
+Helado contiene frutos secos
+
+Empanada contiene masa
+Empanada contiene atún
+Empanada contiene tomate
+Masa contiene harina
+Atún contiene pescado
+
+Quesadilla contiene tortilla
+Quesadilla contiene queso
+Quesadilla contiene pollo
+Tortilla contiene harina
+Tortilla contiene maiz

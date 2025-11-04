@@ -65,24 +65,24 @@ def contiene_sustancia(ingrediente, sustancia, bd, visitados=None):
 
 
 
-def puede_comer(persona, alimento, bd):
+def puede(persona, alimento, bd):
     restricciones = obtener_restricciones(persona, bd)
     if not restricciones:
-        return True  # No tiene alergias ni intolerancias
+        return "puede"  # No tiene alergias ni intolerancias
     
     if alimento in restricciones:
-        return False  # Alimento prohibido directamente
+        return f"{alimento} prohibido"  # Alimento prohibido directamente
 
     componentes = obtener_componentes(alimento, bd)
     if not componentes:
-        return True  # No se sabe qué contiene
+        return "puede"  # No se sabe qué contiene
 
     # Revisar si algún componente contiene algo a lo que la persona es intolerante
     for comp in componentes:
         for restriccion in restricciones:
             if comp == restriccion or contiene_sustancia(comp, restriccion, bd):
-                return False
-    return True
+                return f"{alimento} {restriccion}" # No puede por esta restricción
+    return "puede"
 
 
 
@@ -97,7 +97,7 @@ def comparar_tripleta_input(tripleta_input, bd):
             return [[f"No existe"]]
 
     #----------------Lógica para comprobar alergias o intolerancias-----------------#
-    if r_in == "comer":
+    if r_in in ["comer", "poder", "beber", "tomar", "consumir", "ingerir"]:
         if not existe_en_posicion(s_in, bd, 0):
             # Persona no registrada
             return [["persona no registrada"]]
@@ -105,11 +105,11 @@ def comparar_tripleta_input(tripleta_input, bd):
             # Alimento no registrado
             return [["alimento no registrado"]]
 
-        puede = puede_comer(s_in, o_in, bd)
-        if puede:
-            return [[f"{s_in} puede comer {o_in}"]]
+        p = puede(s_in, o_in, bd)
+        if p == "puede":
+            return [[p]]
         else:
-            return [[f"{s_in} no puede comer {o_in}"]]
+            return [[f"no puede ({p})"]]
 
     #----Lógica para comparar la tripleta de entrada con las de la base de datos----#
     resultados = []  # Lista de todas las diferencias encontradas
