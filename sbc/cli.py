@@ -170,16 +170,16 @@ def print_sustituciones(substs):
         asignaciones = ", ".join(f"{k} = {v}" for k, v in theta.items())
         print(f"{i}) {asignaciones}")
 
-def _strip_quotes(tok: str) -> str:
-    return tok[1:-1] if _is_quoted(tok) else tok
+def quitar_comillas(token):
+    return token[1:-1] if comillas(token) else token
 
-def _lower_if_literal(tok: str) -> str:
+def literales_a_minusc(token):
     """Minúsculas para literales (no variables, no entrecomillados) para encajar con KB."""
-    if tok.startswith("?") or _is_quoted(tok):
-        return _strip_quotes(tok)
-    return tok.lower()
+    if token.startswith("?") or comillas(token):
+        return quitar_comillas(token)
+    return token.lower()
 
-def to_pattern_for_query(trip, kb: KnowledgeBase):
+def convierte_consulta_a_patron(trip, kb):
     """
     Convierte consulta en patrón:
       */_  ⇒ variable anónima
@@ -188,24 +188,24 @@ def to_pattern_for_query(trip, kb: KnowledgeBase):
       En OBJETO, si literal no está en vocab → variable
       Literales se minúsculizan para encajar con KB.
     """
-    s0, r0, o0 = trip
+    s, r, o = trip
 
-    def conv(tok: str, idx: int) -> str:
-        tok = tok.strip()
-        if tok in ("*", "_"):
+    def conv(token, idx):
+        token = token.strip()
+        if token in ("*", "_"):
             return f"?_{idx}"
-        if _uppercase_means_var(tok):
-            return f"?{tok}"
-        if tok.startswith("?"):
-            return tok
-        if _is_quoted(tok):
-            return _strip_quotes(tok)
-        lit = tok.lower()
+        if var_masyucula(token):
+            return f"?{token}"
+        if token.startswith("?"):
+            return token
+        if comillas(token):
+            return quitar_comillas(token)
+        lit = token.lower()
         if idx == 2 and lit not in kb.vocab:
-            return f"?{tok}"
+            return f"?{token}"
         return lit
 
-    return (conv(s0, 0), conv(r0, 1), conv(o0, 2))
+    return (conv(s, 0), conv(r, 1), conv(o, 2))
 
 
 def repl():
