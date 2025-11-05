@@ -48,6 +48,7 @@ Otros comandos:
 ──────────────────────────────────────────────────────────────────────────
 """
 
+
 def comillas(token):
     return (token.startswith('"') and token.endswith('"')) or (token.startswith("'") and token.endswith("'"))
 
@@ -94,6 +95,7 @@ def parsea_comandos(input):
     """
     comando = input.strip()
     if not comando:
+
         return None, None
     comando_low = comando.lower()
 
