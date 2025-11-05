@@ -18,17 +18,16 @@ CONSUME_RELATIONS = {
 HELP_TEXT = """
 ──────────────────────────  AYUDA RÁPIDA (SBC)  ──────────────────────────
 Hechos (añadir):
-  • s r o.                        ej:  juan es celiaco.
-  • Prefijo 'no ' para eliminar:  ej:  no juan es celiaco.
+  • s - r -> o.                        
+  • Usa “no ” delante para eliminar uno
 
 Consultas:
-  • Forma clásica con '?':        ej:  juan comer pizza?
-  • SIN '?' si hay variables por Mayúscula/?, */_ :
-       - Mayúscula ⇒ variable     ej:  tomate cortar X     → ?X
-       - ?x explícita             ej:  tomate cortar ?x
-       - comodines *  o  _        ej:  tomate cortar *
-  • Literales con mayúscula: ponlos entre comillas
-       ej:  "Juan" comer "Pizza"?
+  • Termina con “?” para preguntar
+  • Sin “?” si hay variables (Mayúscula, ?x, * o _)
+     - Mayúscula = variable
+     - ?x = variable explícita
+     - * o _ = variable anónima
+  • Literales con mayúscula entre comillas → "Juan" comer "Pizza"?
 
 Variables:
   • ?x (explícita)  |  Mayúscula (implícita: X, Persona, Alimento, …)
@@ -38,42 +37,48 @@ Sinónimos de consumo (tratados como “comer”):
   • poder, puede, beber, tomar, consumir, ingerir
 
 Política especial para consumo (sin variables):
-  • 'juan comer pizza?' responde Sí/No según hechos derivados de:
-       juan evitar pizza   |   juan prohibido pizza
+  • 'juan comer pizza?' responde Sí/No
 
 Otros comandos:
   • descubrir!   → encadenamiento hacia delante (derivar nuevos hechos)
   • cargar!      → recargar KB desde ficheros y derivar
-  • ayuda / help → mostrar esta ayuda
-  • salir        → terminar
+  • razona si    → encadenamiento hacia atrás (responde preguntas)
+  • ayuda / help → mostrar la ayuda
+  • salir        → salir del programa
 ──────────────────────────────────────────────────────────────────────────
 """
 
-def _is_quoted(tok: str) -> bool:
-    return (tok.startswith('"') and tok.endswith('"')) or (tok.startswith("'") and tok.endswith("'"))
+def comillas(token):
+    return (token.startswith('"') and token.endswith('"')) or (token.startswith("'") and token.endswith("'"))
 
-def _split_triplet_line_preserve(line: str):
+def convierte_lineas_tripletas(line):
     """Divide en (s, r, o) preservando mayúsculas y comillas (soporta objeto con espacios)."""
     try:
-        parts = shlex.split(line)
+        parts = shlex.split(line) # maneja comillas y espacios
     except ValueError:
         return None
+    
     if len(parts) < 3:
         return None
+    
     s = parts[0]
     r = parts[1]
     o = " ".join(parts[2:])
+
     return (s, r, o)
 
-def _uppercase_means_var(tok: str) -> bool:
+def var_masyucula(token):
     """Si NO está entre comillas, NO empieza por '?' y empieza por mayúscula ⇒ variable."""
-    if not tok:
+    if not token:
         return False
-    if tok.startswith("?"):
+    
+    if token.startswith("?"):
         return False
-    if _is_quoted(tok):
+    
+    if comillas(token):
         return False
-    return tok[0].isupper()
+    
+    return token[0].isupper()
 
 def parse_command(raw: str):
     """
@@ -210,58 +215,6 @@ def repl():
             print("Comandos: HECHO., no HECHO., CONSULTA(? o Mayúsculas), descubrir!, cargar!, ayuda, salir")
             continue
 
-        if cmd == "help" or cmd == "help":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
         if cmd == "help" or cmd == "ayuda":
             print(HELP_TEXT)
             continue
@@ -296,10 +249,6 @@ def repl():
             ok = kb.retract_fact(trip)
             kb.forward_chain()  # limpiar deducciones dependientes
             print("Eliminado." if ok else "No existía.")
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
             continue
 
         if cmd == "query":
