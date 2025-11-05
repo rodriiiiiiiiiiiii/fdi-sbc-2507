@@ -210,58 +210,6 @@ def repl():
             print("Comandos: HECHO., no HECHO., CONSULTA(? o Mayúsculas), descubrir!, cargar!, ayuda, salir")
             continue
 
-        if cmd == "help" or cmd == "help":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
-            continue
-
         if cmd == "help" or cmd == "ayuda":
             print(HELP_TEXT)
             continue
@@ -296,10 +244,6 @@ def repl():
             ok = kb.retract_fact(trip)
             kb.forward_chain()  # limpiar deducciones dependientes
             print("Eliminado." if ok else "No existía.")
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
             continue
 
         if cmd == "query":
