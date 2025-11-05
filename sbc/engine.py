@@ -1,251 +1,184 @@
-from __future__ import annotations
-
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import List, Optional, Set, Tuple
-
-from .unify import Triplet, Subst, unify_triplet, apply
 import unicodedata
 
-REL_CANON = {
-    # verbos de “consumo”
-    "comer": "comer",
-    "poder": "comer",
-    "puede": "comer",
-    "beber": "comer",
-    "tomar": "comer",
-    "consumir": "comer",
-    "ingerir": "comer",
-    # por si aparece “puede comer”
-    "puede_comer": "comer",
+verbos_comer = ["comer", "poder", "puede", "beber", "tomar", "consumir", "ingerir", "puede_comer"]
 
-    # otras relaciones equivalentes
-    "alergico": "alérgico",   # sin tilde → con tilde
-}
+def quitar_tildes(texto):
+    texto_norm = unicodedata.normalize("NFD", texto)
+    resultado = ""
+    for c in texto_norm:
+        if unicodedata.category(c) != "Mn":
+            resultado += c
+    return resultado
 
-def _strip_accents(s: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+def normalizar_palabra(palabra):
+    if palabra.startswith("?"):
+        return palabra
+    palabra = palabra.strip().lower()
+    return quitar_tildes(palabra)
 
-def _canon_rel(r: str) -> str:
-    r0 = _strip_accents(r.strip().lower())
-    r0 = r0.replace(" ", "_")  # “puede comer” → “puede_comer” si viniera así
-    return REL_CANON.get(r0, r.strip().lower())
+def normalizar_relacion(relacion):
+    r = quitar_tildes(relacion).strip().lower().replace(" ", "_")
+    if r in verbos_comer:
+        return "comer"
+    return r
 
-def _canon_token(tok: str) -> str:
-    # normaliza acentos PERO respeta variables ?x
-    if tok.startswith("?"):
-        return tok
-    return _strip_accents(tok.strip().lower())
-
-# Tipos
-Rule = Tuple[List[Triplet], Triplet]  # (premisas, conclusión)
-
-
-def _norm_token(tok: str) -> str:
-    return _canon_token(tok)
-
-
-def _split_triplet_line(line: str) -> Optional[Triplet]:
-    line = line.strip()
-    if not line or line.startswith("#"):
+def partir_tripleta(linea):
+    if linea is None:
         return None
-    parts = line.split()
-    if len(parts) < 3:
+    linea = linea.strip()
+    if linea == "":
         return None
-    s_raw, r_raw = parts[0], parts[1]
-    o_raw = " ".join(parts[2:])
-
-    s = _canon_token(s_raw)
-    r = _canon_rel(r_raw)          
-    o = _canon_token(o_raw)        
+    partes = linea.split()
+    if len(partes) < 3:
+        return None
+    s = normalizar_palabra(partes[0])
+    r = normalizar_relacion(partes[1])
+    o = normalizar_palabra(" ".join(partes[2:]))
     return (s, r, o)
 
+def extraer_grupos_parentesis(texto):
+    grupos = []
+    actual = ""
+    dentro = False
+    for ch in texto:
+        if ch == "(":
+            dentro = True
+            actual = ""
+        elif ch == ")":
+            if dentro:
+                grupos.append(actual.strip())
+                dentro = False
+        else:
+            if dentro:
+                actual += ch
+    return grupos
 
 
-def _parse_rule_line(line: str) -> Optional[Rule]:
-    """
-    Formato simple de reglas en kb/Reglas.txt (opcional):
-      (?a contiene ?b) (?b contiene ?c) -> (?a contiene ?c)
-    """
-    line = _norm_token(line)
-    if not line or line.startswith("#"):
+def parsear_regla(linea):
+    if linea is None:
         return None
-    if "->" not in line:
+    linea = linea.strip()
+    if linea == "":
         return None
-    left, right = [x.strip() for x in line.split("->", 1)]
-    if not left or not right:
+    if "->" not in linea:
         return None
 
-    def parse_trip_group(txt: str) -> List[Triplet]:
-        trips: List[Triplet] = []
-        buf = ""
-        depth = 0
-        for ch in txt:
-            if ch == "(":
-                depth += 1
-                if depth == 1:
-                    buf = ""
-                else:
-                    buf += ch
-            elif ch == ")":
-                depth -= 1
-                if depth == 0:
-                    parts = buf.strip().split()
-                    if len(parts) >= 3:
-                        trips.append((parts[0], parts[1], " ".join(parts[2:])))
-                else:
-                    buf += ch
-            else:
-                if depth >= 1:
-                    buf += ch
-        return trips
+    partes = linea.split("->", 1)
+    izquierda = partes[0].strip()
+    derecha = partes[1].strip()
 
-    premisas = parse_trip_group(left)
-    concls = parse_trip_group(right)
-    if not premisas or not concls:
+    grupos_izq = extraer_grupos_parentesis(izquierda)
+    grupos_der = extraer_grupos_parentesis(derecha)
+
+    premisas = []
+    for g in grupos_izq:
+        t = partir_tripleta(g)
+        if t is None:
+            return None
+        premisas.append(t)
+
+    if len(grupos_der) == 0:
         return None
-    return (premisas, concls[0])
+    conclusion = partir_tripleta(grupos_der[0])
+    if conclusion is None:
+        return None
 
+    return (premisas, conclusion)
 
-DEFAULT_RULES: List[Rule] = [
-    # Transitividad de 'contiene'
-    ([("?a", "contiene", "?b"), ("?b", "contiene", "?c")], ("?a", "contiene", "?c")),
-    # Alergia genérica por pertenencia a clase
-    ([("?u", "es", "?c"), ("?c", "alérgico", "?s"), ("?a", "contiene", "?s")], ("?u", "evitar", "?a")),
-    # Alergia directa del usuario
-    ([("?u", "alérgico", "?s"), ("?a", "contiene", "?s")], ("?u", "evitar", "?a")),
-]
+from .unify import unify_triplet, apply
 
+class BaseConocimiento:
+    def __init__(self):
+        self.hechos_base = set()
+        self.hechos = set()
+        self.reglas = []
+        self.archivos_hechos = []
 
-@dataclass
-class KnowledgeBase:
-    # Hechos base (lo que carga el usuario o añade con '.')
-    base_facts: Set[Triplet] = field(default_factory=set)
-    # Memoria actual = base_facts + derivados (se recalcula en forward_chain)
-    facts: Set[Triplet] = field(default_factory=set)
-    rules: List[Rule] = field(default_factory=list)
-    fact_files: List[Path] = field(default_factory=list)
-
-    # ---------- Carga ----------
-    def load_facts_file(self, path: Path) -> int:
-        """Carga hechos desde un fichero de texto (tripletas 's r o...' por línea)."""
-        added = 0
-        if not path.exists():
+    def cargar_hechos_archivo(self, ruta):
+        nuevos = 0
+        if not Path(ruta).exists():
             return 0
-        self.fact_files.append(path)
-        for raw in path.read_text(encoding="utf-8").splitlines():
-            t = _split_triplet_line(raw)
+        self.archivos_hechos.append(Path(ruta))
+        texto = Path(ruta).read_text(encoding="utf-8")
+        lineas = texto.splitlines()
+        for linea in lineas:
+            t = partir_tripleta(linea)
             if t is None:
                 continue
-            if t not in self.base_facts:
-                self.base_facts.add(t)
-                added += 1
-        # Sin derivar aún: reflejamos en facts para consultas triviales antes de encadenar
-        self.facts = set(self.base_facts)
-        return added
+            if t not in self.hechos_base:
+                self.hechos_base.add(t)
+                nuevos += 1
+        self.hechos = set(self.hechos_base)
+        return nuevos
 
-    def load_rules_file(self, path: Path) -> int:
-        """Carga reglas desde un fichero; si no existe, no falla."""
-        added = 0
-        if not path.exists():
+    def cargar_reglas_archivo(self, ruta):
+        nuevas = 0
+        if not Path(ruta).exists():
             return 0
-        for raw in path.read_text(encoding="utf-8").splitlines():
-            r = _parse_rule_line(raw)
+        texto = Path(ruta).read_text(encoding="utf-8")
+        lineas = texto.splitlines()
+        for linea in lineas:
+            r = parsear_regla(linea)
             if r is None:
                 continue
-            self.rules.append(r)
-            added += 1
-        return added
+            self.reglas.append(r)
+            nuevas += 1
+        return nuevas
 
-    def load_defaults_when_missing(self) -> None:
-        """Añade reglas por defecto si no hay ninguna cargada."""
-        if not self.rules:
-            self.rules.extend(DEFAULT_RULES)
-
-    @property
-    def vocab(self) -> Set[str]:
-        """
-        Vocabulario aproximado de la KB: tokens de sujeto, relación
-        y palabras del objeto (se separa por espacios). Se recalcula
-        desde los hechos *actuales* (incluye derivados).
-        """
-        v: Set[str] = set()
-        for s, r, o in self.facts:
-            v.add(s)
-            v.add(r)
-            for tok in o.split():
-                v.add(tok)
-        return v
-
-    # ---------- Operaciones básicas ----------
-    def assert_fact(self, trip: Triplet) -> bool:
-        """Añade un hecho base. Devuelve True si es nuevo."""
-        if trip in self.base_facts:
+    def afirmar_hecho(self, tripleta):
+        if tripleta in self.hechos_base:
             return False
-        self.base_facts.add(trip)
-        self.facts.add(trip)
+        self.hechos_base.add(tripleta)
+        self.hechos.add(tripleta)
         return True
 
-    def retract_fact(self, trip: Triplet) -> bool:
-        """Elimina un hecho base (si existe). Los derivados se recalcularán en forward_chain."""
-        if trip in self.base_facts:
-            self.base_facts.remove(trip)
-            # También lo quitamos de la vista actual; los derivados se limpiarán al encadenar
-            if trip in self.facts:
-                self.facts.remove(trip)
+    def eliminar_hecho(self, tripleta):
+        if tripleta in self.hechos_base:
+            self.hechos_base.remove(tripleta)
+            if tripleta in self.hechos:
+                self.hechos.remove(tripleta)
             return True
         return False
 
-    # ---------- Consultas ----------
-    def query(self, pattern: Triplet) -> List[Subst]:
-        """
-        Devuelve todas las sustituciones que hacen cierto el patrón frente a los hechos actuales.
-        Si el patrón no tiene variables y el hecho exacto existe, devolverá [{}] como 'sí'.
-        """
-        results: List[Subst] = []
-        for f in self.facts:
-            theta = unify_triplet(pattern, f)
-            if theta is not None:
-                results.append(theta)
-        return results
+    def consultar(self, patron):
+        resultados = []
+        for hecho in self.hechos:
+            sustitucion = unify_triplet(patron, hecho)
+            if sustitucion is not None:
+                resultados.append(sustitucion)
+        return resultados
 
-    # ---------- Encadenamiento hacia delante ----------
-    def forward_chain(self) -> int:
-        """
-        Recalcula la clausura desde *cero*:
-          - Resetea facts = base_facts
-          - Aplica reglas hasta punto fijo
-        Devuelve el número de hechos *nuevos derivados* añadidos respecto a base_facts.
-        """
-        # Reiniciar memoria actual con los hechos base
-        self.facts = set(self.base_facts)
+    def encadenar_adelante(self):
+        self.hechos = set(self.hechos_base)
+        hubo_cambio = True
+        while hubo_cambio:
+            hubo_cambio = False
+            for regla in self.reglas:
+                premisas = regla[0]
+                conclusion = regla[1]
+                nuevos = self._retroceso(0, premisas, conclusion)
+                if nuevos > 0:
+                    hubo_cambio = True
+        derivados = 0
+        for h in self.hechos:
+            if h not in self.hechos_base:
+                derivados += 1
+        return derivados
 
-        added_total = 0
-        changed = True
-        while changed:
-            changed = False
-            for premisas, concl in self.rules:
-                # backtracking sobre premisas
-                def backtrack(i: int, theta: Subst) -> int:
-                    if i == len(premisas):
-                        h = apply(theta, concl)
-                        if h not in self.facts:
-                            self.facts.add(h)
-                            return 1
-                        return 0
+    def _retroceso(self, indice, premisas, conclusion, sustitucion):
+        if indice == len(premisas):
+            hecho_nuevo = apply(sustitucion, conclusion)
+            if hecho_nuevo not in self.hechos:
+                self.hechos.add(hecho_nuevo)
+                return 1
+            return 0
 
-                    added_here = 0
-                    pat = premisas[i]
-                    for f in list(self.facts):
-                        theta2 = unify_triplet(pat, f, theta)
-                        if theta2 is not None:
-                            added_here += backtrack(i + 1, theta2)
-                    return added_here
-
-                n_new = backtrack(0, {})
-                if n_new > 0:
-                    added_total += n_new
-                    changed = True
-
-        # Solo cuenta como “derivados” lo que no está en base_facts
-        return sum(1 for f in self.facts if f not in self.base_facts)
+        total_añadidos = 0
+        patron = premisas[indice]
+        hechos_lista = list(self.hechos)
+        for hecho in hechos_lista:
+            nueva_sust = unify_triplet(patron, hecho, sustitucion)
+            if nueva_sust is not None:
+                total_añadidos += self._retroceso(indice + 1, premisas, conclusion, nueva_sust)
+        return total_añadidos
