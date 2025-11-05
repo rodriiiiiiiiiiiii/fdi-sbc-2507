@@ -37,15 +37,17 @@ Diseñar e implementar un **sistema experto en Python**, capaz de:
 ---
 
 ## 📂 Estructura del repositorio
-├── kb/# Base de conocimiento del dominio
-| ├── ingredientes.txt
-├── sbc/ # Motor del sistema experto (paquete Python)
-│ ├── cli.py # Interfaz CLI
-│ ├── engine.py # Encadenamiento hacia adelante y atrás
-| ├── __init__.py
-│ └── unify.py # Parser sintaxis EBNF
-├── doc/ # Documentación del proyecto
-├── test/ # Tests funcionales
-├── README.md # Descripción del proyecto (este archivo)
-└── pyproject.toml # Configuración de proyecto + uv
+```
+├── kb/                        # Base de conocimiento del dominio
+│   ├── ingredientes.txt
+├── sbc/                       # Motor del sistema experto (paquete Python)
+│   ├── cli.py                # Interfaz CLI
+│   ├── engine.py             # Encadenamiento hacia adelante y atrás
+│   ├── __init__.py
+│   └── unify.py              # Unificación / parser sintaxis EBNF
+├── doc/                      # Documentación del proyecto
+├── test/                     # Tests funcionales
+├── README.md                 # Descripción del proyecto
+└── pyproject.toml            # Configuración de proyecto + uv
+```
 
