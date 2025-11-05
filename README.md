@@ -1,4 +1,3 @@
-# fdi-sbc-2507
 # Sistema Experto – Proyecto SBC 2025/26
 
 Este repositorio contiene el desarrollo del proyecto de la asignatura **Sistemas Basados en Conocimiento** (curso 2025/26). El objetivo es construir:
@@ -16,7 +15,7 @@ Este repositorio contiene el desarrollo del proyecto de la asignatura **Sistemas
 | Rodrigo Jesús Portanet | rjesuspo@ucm.es | @RodriGh23 |
 | rodriiiiiiiiiiiii | — | @rodriiiiii |
 | Diego Alonso | diegal04@ucm.es | @diegal04 |
-| Pablo Sánchez | pablsa22@ucm.es |  @pablsa22 |
+| Pablo Sánchez | pablsa22@ucm.es | @pablsa22 |
 
 **Grupo:** 7  
 **Repositorio:** `fdi-sbc-2507`
@@ -33,6 +32,24 @@ Diseñar e implementar un **sistema experto en Python**, capaz de:
 - Permitir interacción mediante CLI (`uv run -m sbc.cli`)
 - Mantener memoria de trabajo de hechos
 - Gestionar reglas, consultas, negaciones y extensiones opcionales
+
+---
+
+## 🍽️ Dominio del proyecto: Culinario
+
+La base de conocimiento desarrollada se centra en el **dominio culinario**, permitiendo al sistema experto razonar sobre alimentos, ingredientes, dietas, recetas y alergias.
+
+Tareas abordadas dentro del dominio:
+
+- **Gestión de alérgenos y restricciones dietéticas**  
+- **Composición de ingredientes y recetas**
+
+El sistema será capaz de responder a consultas como:
+
+> *¿Un plato es apto para una persona celiaca?*  
+> *¿Qué ingredientes contiene una receta?*  
+
+Además, podrá generar nuevo conocimiento mediante reglas culinarias previamente definidas.
 
 ---
 
