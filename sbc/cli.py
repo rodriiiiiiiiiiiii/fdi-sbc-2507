@@ -80,7 +80,7 @@ def var_masyucula(token):
     
     return token[0].isupper()
 
-def parse_command(input):
+def parsea_comandos(input):
     """
     Detecta el tipo de comando:
       - Hecho que termina en '.'           -> ('assert', tripleta)
@@ -135,29 +135,37 @@ def parse_command(input):
 
     return None, None
 
-def load_kb() -> KnowledgeBase:
+
+def carga_kb():
     kb = KnowledgeBase()
-    added = kb.load_facts_file(FACTS_FILE)
+    hechos = kb.load_facts_file(FACTS_FILE)
     rules = kb.load_rules_file(RULES_FILE)
     kb.load_defaults_when_missing()
     kb.forward_chain()  # tener deducciones listas
+
     print(
-        f"KB cargada: {added} hechos, {rules if rules else 0} reglas "
+        f"KB cargada: {hechos} hechos, {rules if rules else 0} reglas "
         f"({'por defecto' if rules == 0 else 'desde fichero'}).\n"
     )
+
     # Banner de ayuda al iniciar
     print(HELP_TEXT)
     return kb
 
 
-def print_substs(substs):
+def print_sustituciones(substs):
+    # no hay sustituciones
     if not substs:
         print("No.")
         return
+    
+    # solo sustituciones vacías
     only_empty = all(len(d) == 0 for d in substs)
     if only_empty:
         print("Sí.")
         return
+    
+    # mostrar sustituciones
     for i, theta in enumerate(substs, 1):
         asignaciones = ", ".join(f"{k} = {v}" for k, v in theta.items())
         print(f"{i}) {asignaciones}")
