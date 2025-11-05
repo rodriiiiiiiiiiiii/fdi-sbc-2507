@@ -51,7 +51,7 @@ Otros comandos:
 def comillas(token):
     return (token.startswith('"') and token.endswith('"')) or (token.startswith("'") and token.endswith("'"))
 
-def convierte_lineas_tripletas(line):
+def convierte_lineas_tripletas_preserva(line):
     """Divide en (s, r, o) preservando mayúsculas y comillas (soporta objeto con espacios)."""
     try:
         parts = shlex.split(line) # maneja comillas y espacios
@@ -80,7 +80,7 @@ def var_masyucula(token):
     
     return token[0].isupper()
 
-def parse_command(raw: str):
+def parse_command(input):
     """
     Detecta el tipo de comando:
       - Hecho que termina en '.'           -> ('assert', tripleta)
@@ -92,49 +92,48 @@ def parse_command(raw: str):
       - 'ayuda'/'help'                     -> ('help', None)
       - 'salir'                            -> ('exit', None)
     """
-    s = raw.strip()
-    if not s:
+    comando = input.strip()
+    if not comando:
         return None, None
-    low = s.lower()
+    comando_low = comando.lower()
 
-    if low in ("salir",):
+    if comando_low in ("salir",):
         return "exit", None
-    if low in ("descubrir!",):
+    if comando_low in ("descubrir!",):
         return "forward", None
-    if low in ("cargar!",):
+    if comando_low in ("cargar!",):
         return "reload", None
-    if low in ("ayuda", "help"):
+    if comando_low in ("ayuda", "help"):
         return "help", None
 
     # Hecho: "... ."
-    if s.endswith("."):
-        core = s[:-1].strip()
-        if core.lower().startswith("no "):
-            trip = _split_triplet_line(core[3:].strip())
+    if comando.endswith("."):
+        com_sin_punto = comando[:-1].strip()
+        if com_sin_punto.lower().startswith("no "):
+            trip = _split_triplet_line(com_sin_punto[3:].strip())
             return ("retract", trip) if trip else (None, None)
-        trip = _split_triplet_line(core)
+        trip = _split_triplet_line(com_sin_punto)
         return ("assert", trip) if trip else (None, None)
 
     # Consulta explícita: "... ?"
-    if s.endswith("?"):
-        core = s[:-1].strip()
-        trip = _split_triplet_line_preserve(core)
+    if comando.endswith("?"):
+        com_sin_int = comando[:-1].strip()
+        trip = convierte_lineas_tripletas_preserva(com_sin_int)
         return ("query", trip) if trip else (None, None)
 
-    # Consulta implícita: presencia de variables sin '?'
-    trip = _split_triplet_line_preserve(s)
+    # Consulta implícita: presencia de variables sin '?' al final
+    trip = convierte_lineas_tripletas_preserva(comando)
     if trip:
-        s0, r0, o0 = trip
+        s, r, o = trip
         has_vars = (
-            s0 in ("*", "_") or r0 in ("*", "_") or o0 in ("*", "_") or
-            s0.startswith("?") or r0.startswith("?") or o0.startswith("?") or
-            _uppercase_means_var(s0) or _uppercase_means_var(r0) or _uppercase_means_var(o0)
+            s in ("*", "_") or r in ("*", "_") or o in ("*", "_") or
+            s.startswith("?") or r.startswith("?") or o.startswith("?") or
+            var_masyucula(s) or var_masyucula(r) or var_masyucula(o)
         )
         if has_vars:
             return ("query", trip)
 
     return None, None
-
 
 def load_kb() -> KnowledgeBase:
     kb = KnowledgeBase()
