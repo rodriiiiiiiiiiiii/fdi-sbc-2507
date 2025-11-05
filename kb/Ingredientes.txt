@@ -160,11 +160,11 @@ Cerveza marinar carne
 Vino reducir sartén 
 
 Usuario intolerante gluten
-Usuario intolerante bacon
 Usuario intolerante lactosa
 Usuario alergico frutos secos
 Usuario es Celiaco
 Usuario es Vegetariano
+Usuario es Diabetico
 Usuario evitar alcohol
 Usuario prohibido cerdo
 Usuario intolerante soja
@@ -173,6 +173,7 @@ Usuario evitar yodo
 
 Celiaco alérgico gluten
 Vegetariano evitar pescado
+Diabetico evitar azucar
 
 Pan contiene harina
 Queso contiene leche
@@ -203,6 +204,12 @@ Lasaña contiene bechamel
 Lasaña contiene queso
 Lasaña contiene pasta
 Pasta contiene harina
+
+Cangrejo contiene marisco
+percebe contiene marisco
+langosta contiene marisco
+necora contiene marisco
+cigala contiene marisco
 
 Hamburguesa contiene pan
 Hamburguesa contiene carne
@@ -270,4 +277,49 @@ Quesadilla contiene tortilla
 Quesadilla contiene queso
 Quesadilla contiene pollo
 Tortilla contiene harina
-Tortilla contiene maiz
+Tortilla contiene maíz
+
+Tacos contiene tortilla
+Tacos contiene carne
+Tacos contiene salsa
+Tacos contiene queso
+
+Bocadillo contiene pan
+Bocadillo contiene jamón
+Bocadillo contiene queso
+
+Sándwich contiene pan
+Sándwich contiene jamón
+Sándwich contiene queso
+Sándwich contiene lechuga
+
+Tarta_de_queso contiene tarta
+Tarta_de_queso contiene queso
+Tarta_de_queso contiene leche
+Tarta_de_queso contiene huevo
+
+Macedonia contiene manzana
+Macedonia contiene plátano
+Macedonia contiene fresa
+Macedonia contiene naranja
+
+Café_con_leche contiene café
+Café_con_leche contiene leche
+
+Chocolate_caliente contiene chocolate
+Chocolate_caliente contiene leche
+Chocolate_caliente contiene azúcar
+
+Paella_valenciana contiene arroz
+Paella_valenciana contiene pollo
+Paella_valenciana contiene tomate
+Paella_valenciana contiene aceite
+
+Boloñesa contiene carne
+Boloñesa contiene tomate
+Boloñesa contiene cebolla
+Boloñesa contiene ajo
+Boloñesa contiene vino
+
+Espaguetis_boloñesa contiene pasta
+Espaguetis_boloñesa contiene boloñesa
