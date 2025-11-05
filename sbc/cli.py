@@ -18,17 +18,16 @@ CONSUME_RELATIONS = {
 HELP_TEXT = """
 ──────────────────────────  AYUDA RÁPIDA (SBC)  ──────────────────────────
 Hechos (añadir):
-  • s r o.                        ej:  juan es celiaco.
-  • Prefijo 'no ' para eliminar:  ej:  no juan es celiaco.
+  • s - r -> o.                        
+  • Usa “no ” delante para eliminar uno
 
 Consultas:
-  • Forma clásica con '?':        ej:  juan comer pizza?
-  • SIN '?' si hay variables por Mayúscula/?, */_ :
-       - Mayúscula ⇒ variable     ej:  tomate cortar X     → ?X
-       - ?x explícita             ej:  tomate cortar ?x
-       - comodines *  o  _        ej:  tomate cortar *
-  • Literales con mayúscula: ponlos entre comillas
-       ej:  "Juan" comer "Pizza"?
+  • Termina con “?” para preguntar
+  • Sin “?” si hay variables (Mayúscula, ?x, * o _)
+     - Mayúscula = variable
+     - ?x = variable explícita
+     - * o _ = variable anónima
+  • Literales con mayúscula entre comillas → "Juan" comer "Pizza"?
 
 Variables:
   • ?x (explícita)  |  Mayúscula (implícita: X, Persona, Alimento, …)
@@ -38,14 +37,14 @@ Sinónimos de consumo (tratados como “comer”):
   • poder, puede, beber, tomar, consumir, ingerir
 
 Política especial para consumo (sin variables):
-  • 'juan comer pizza?' responde Sí/No según hechos derivados de:
-       juan evitar pizza   |   juan prohibido pizza
+  • 'juan comer pizza?' responde Sí/No
 
 Otros comandos:
   • descubrir!   → encadenamiento hacia delante (derivar nuevos hechos)
   • cargar!      → recargar KB desde ficheros y derivar
-  • ayuda / help → mostrar esta ayuda
-  • salir        → terminar
+  • razona si    → encadenamiento hacia atrás (responde preguntas)
+  • ayuda / help → mostrar la ayuda
+  • salir        → salir del programa
 ──────────────────────────────────────────────────────────────────────────
 """
 
