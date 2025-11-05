@@ -2,43 +2,70 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import List, Optional, Set, Tuple
 
 from .unify import Triplet, Subst, unify_triplet, apply
+import unicodedata
+
+REL_CANON = {
+    # verbos de “consumo”
+    "comer": "comer",
+    "poder": "comer",
+    "puede": "comer",
+    "beber": "comer",
+    "tomar": "comer",
+    "consumir": "comer",
+    "ingerir": "comer",
+    # por si aparece “puede comer”
+    "puede_comer": "comer",
+
+    # otras relaciones equivalentes
+    "alergico": "alérgico",   # sin tilde → con tilde
+}
+
+def _strip_accents(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+
+def _canon_rel(r: str) -> str:
+    r0 = _strip_accents(r.strip().lower())
+    r0 = r0.replace(" ", "_")  # “puede comer” → “puede_comer” si viniera así
+    return REL_CANON.get(r0, r.strip().lower())
+
+def _canon_token(tok: str) -> str:
+    # normaliza acentos PERO respeta variables ?x
+    if tok.startswith("?"):
+        return tok
+    return _strip_accents(tok.strip().lower())
 
 # Tipos
 Rule = Tuple[List[Triplet], Triplet]  # (premisas, conclusión)
 
 
 def _norm_token(tok: str) -> str:
-    """Normaliza un token de KB/CLI: a minúsculas y sin espacios laterales."""
-    return tok.strip().lower()
+    return _canon_token(tok)
 
 
 def _split_triplet_line(line: str) -> Optional[Triplet]:
-    """
-    Convierte una línea 'a b c...'
-    a tripleta (a, b, c_rest). Devuelve None si la línea no tiene >=3 tokens.
-    """
-    line = _norm_token(line)
+    line = line.strip()
     if not line or line.startswith("#"):
         return None
     parts = line.split()
     if len(parts) < 3:
         return None
-    s, r = parts[0], parts[1]
-    o = " ".join(parts[2:])
+    s_raw, r_raw = parts[0], parts[1]
+    o_raw = " ".join(parts[2:])
+
+    s = _canon_token(s_raw)
+    r = _canon_rel(r_raw)          
+    o = _canon_token(o_raw)        
     return (s, r, o)
+
 
 
 def _parse_rule_line(line: str) -> Optional[Rule]:
     """
-    Formato muy simple de reglas en kb/Reglas.txt (opcional):
+    Formato simple de reglas en kb/Reglas.txt (opcional):
       (?a contiene ?b) (?b contiene ?c) -> (?a contiene ?c)
-
-    Las premisas se escriben como varias tripletas entre paréntesis,
-    separadas por espacios, y '->' antes de la conclusión.
-    Variables empiezan por '?'. Objetos con espacios deben ir con '_' en KB.
     """
     line = _norm_token(line)
     if not line or line.startswith("#"):
@@ -83,23 +110,25 @@ def _parse_rule_line(line: str) -> Optional[Rule]:
 DEFAULT_RULES: List[Rule] = [
     # Transitividad de 'contiene'
     ([("?a", "contiene", "?b"), ("?b", "contiene", "?c")], ("?a", "contiene", "?c")),
-    # Alergia genérica: (u es c) & (c alérgico s) & (a contiene s) -> (u evitar a)
-    (
-        [("?u", "es", "?c"), ("?c", "alérgico", "?s"), ("?a", "contiene", "?s")],
-        ("?u", "evitar", "?a"),
-    ),
+    # Alergia genérica por pertenencia a clase
+    ([("?u", "es", "?c"), ("?c", "alérgico", "?s"), ("?a", "contiene", "?s")], ("?u", "evitar", "?a")),
+    # Alergia directa del usuario
+    ([("?u", "alérgico", "?s"), ("?a", "contiene", "?s")], ("?u", "evitar", "?a")),
 ]
 
 
 @dataclass
 class KnowledgeBase:
-    facts: Set[Triplet] = field(default_factory=set)     # Base de hechos (incluye memoria de trabajo)
-    rules: List[Rule] = field(default_factory=list)      # Reglas de producción
-    fact_files: List[Path] = field(default_factory=list) # Rutas usadas para carga (informativo)
+    # Hechos base (lo que carga el usuario o añade con '.')
+    base_facts: Set[Triplet] = field(default_factory=set)
+    # Memoria actual = base_facts + derivados (se recalcula en forward_chain)
+    facts: Set[Triplet] = field(default_factory=set)
+    rules: List[Rule] = field(default_factory=list)
+    fact_files: List[Path] = field(default_factory=list)
 
     # ---------- Carga ----------
     def load_facts_file(self, path: Path) -> int:
-        """Carga hechos desde un fichero de texto con tripletas 's r o...' (una por línea)."""
+        """Carga hechos desde un fichero de texto (tripletas 's r o...' por línea)."""
         added = 0
         if not path.exists():
             return 0
@@ -108,9 +137,11 @@ class KnowledgeBase:
             t = _split_triplet_line(raw)
             if t is None:
                 continue
-            if t not in self.facts:
-                self.facts.add(t)
+            if t not in self.base_facts:
+                self.base_facts.add(t)
                 added += 1
+        # Sin derivar aún: reflejamos en facts para consultas triviales antes de encadenar
+        self.facts = set(self.base_facts)
         return added
 
     def load_rules_file(self, path: Path) -> int:
@@ -131,18 +162,37 @@ class KnowledgeBase:
         if not self.rules:
             self.rules.extend(DEFAULT_RULES)
 
+    @property
+    def vocab(self) -> Set[str]:
+        """
+        Vocabulario aproximado de la KB: tokens de sujeto, relación
+        y palabras del objeto (se separa por espacios). Se recalcula
+        desde los hechos *actuales* (incluye derivados).
+        """
+        v: Set[str] = set()
+        for s, r, o in self.facts:
+            v.add(s)
+            v.add(r)
+            for tok in o.split():
+                v.add(tok)
+        return v
+
     # ---------- Operaciones básicas ----------
     def assert_fact(self, trip: Triplet) -> bool:
-        """Añade un hecho a la memoria de trabajo. Devuelve True si es nuevo."""
-        if trip in self.facts:
+        """Añade un hecho base. Devuelve True si es nuevo."""
+        if trip in self.base_facts:
             return False
+        self.base_facts.add(trip)
         self.facts.add(trip)
         return True
 
     def retract_fact(self, trip: Triplet) -> bool:
-        """Elimina un hecho (si existe)."""
-        if trip in self.facts:
-            self.facts.remove(trip)
+        """Elimina un hecho base (si existe). Los derivados se recalcularán en forward_chain."""
+        if trip in self.base_facts:
+            self.base_facts.remove(trip)
+            # También lo quitamos de la vista actual; los derivados se limpiarán al encadenar
+            if trip in self.facts:
+                self.facts.remove(trip)
             return True
         return False
 
@@ -162,9 +212,14 @@ class KnowledgeBase:
     # ---------- Encadenamiento hacia delante ----------
     def forward_chain(self) -> int:
         """
-        Aplica reglas hasta punto fijo. Devuelve el número de hechos NUEVOS derivados.
-        Algoritmo de join/backtracking simple; suficiente para el tamaño de la práctica.
+        Recalcula la clausura desde *cero*:
+          - Resetea facts = base_facts
+          - Aplica reglas hasta punto fijo
+        Devuelve el número de hechos *nuevos derivados* añadidos respecto a base_facts.
         """
+        # Reiniciar memoria actual con los hechos base
+        self.facts = set(self.base_facts)
+
         added_total = 0
         changed = True
         while changed:
@@ -173,7 +228,6 @@ class KnowledgeBase:
                 # backtracking sobre premisas
                 def backtrack(i: int, theta: Subst) -> int:
                     if i == len(premisas):
-                        # Instanciar conclusión y añadir si es nueva
                         h = apply(theta, concl)
                         if h not in self.facts:
                             self.facts.add(h)
@@ -192,4 +246,6 @@ class KnowledgeBase:
                 if n_new > 0:
                     added_total += n_new
                     changed = True
-        return added_total
+
+        # Solo cuenta como “derivados” lo que no está en base_facts
+        return sum(1 for f in self.facts if f not in self.base_facts)
