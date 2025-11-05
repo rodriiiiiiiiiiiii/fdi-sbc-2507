@@ -51,7 +51,7 @@ Otros comandos:
 def comillas(token):
     return (token.startswith('"') and token.endswith('"')) or (token.startswith("'") and token.endswith("'"))
 
-def convierte_lineas_tripletas(line: str):
+def convierte_lineas_tripletas(line):
     """Divide en (s, r, o) preservando mayúsculas y comillas (soporta objeto con espacios)."""
     try:
         parts = shlex.split(line) # maneja comillas y espacios
@@ -67,15 +67,18 @@ def convierte_lineas_tripletas(line: str):
 
     return (s, r, o)
 
-def _uppercase_means_var(tok: str) -> bool:
+def var_masyucula(token):
     """Si NO está entre comillas, NO empieza por '?' y empieza por mayúscula ⇒ variable."""
-    if not tok:
+    if not token:
         return False
-    if tok.startswith("?"):
+    
+    if token.startswith("?"):
         return False
-    if _is_quoted(tok):
+    
+    if comillas(token):
         return False
-    return tok[0].isupper()
+    
+    return token[0].isupper()
 
 def parse_command(raw: str):
     """
