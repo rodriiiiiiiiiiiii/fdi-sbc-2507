@@ -48,8 +48,8 @@ Otros comandos:
 ──────────────────────────────────────────────────────────────────────────
 """
 
-def _is_quoted(tok: str) -> bool:
-    return (tok.startswith('"') and tok.endswith('"')) or (tok.startswith("'") and tok.endswith("'"))
+def comillas(token):
+    return (token.startswith('"') and token.endswith('"')) or (token.startswith("'") and token.endswith("'"))
 
 def _split_triplet_line_preserve(line: str):
     """Divide en (s, r, o) preservando mayúsculas y comillas (soporta objeto con espacios)."""
