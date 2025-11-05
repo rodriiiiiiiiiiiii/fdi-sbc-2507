@@ -18,7 +18,7 @@ def normalizar_palabra(palabra):
     return quitar_tildes(palabra)
 
 def normalizar_relacion(relacion):
-    r = quitar_tildes(relacion).strip().lower().replace(" ", "_")
+    r = quitar_tildes(relacion).strip().lower()
     if r in verbos_comer:
         return "comer"
     return r
@@ -27,7 +27,7 @@ def partir_tripleta(linea):
     if linea is None:
         return None
     linea = linea.strip()
-    if linea == "":
+    if not linea:
         return None
     partes = linea.split()
     if len(partes) < 3:
@@ -53,7 +53,6 @@ def extraer_grupos_parentesis(texto):
             if dentro:
                 actual += ch
     return grupos
-
 
 def parsear_regla(linea):
     if linea is None:
@@ -86,20 +85,18 @@ def parsear_regla(linea):
 
     return (premisas, conclusion)
 
-from .unify import unify_triplet, apply
+from .unify import unificar_tripleta, aplicar_sustituciones
 
 class BaseConocimiento:
     def __init__(self):
         self.hechos_base = set()
         self.hechos = set()
         self.reglas = []
-        self.archivos_hechos = []
 
     def cargar_hechos_archivo(self, ruta):
         nuevos = 0
         if not Path(ruta).exists():
             return 0
-        self.archivos_hechos.append(Path(ruta))
         texto = Path(ruta).read_text(encoding="utf-8")
         lineas = texto.splitlines()
         for linea in lineas:
@@ -144,7 +141,7 @@ class BaseConocimiento:
     def consultar(self, patron):
         resultados = []
         for hecho in self.hechos:
-            sustitucion = unify_triplet(patron, hecho)
+            sustitucion = unificar_tripleta(patron, hecho)  # <— antes: unify_triplet
             if sustitucion is not None:
                 resultados.append(sustitucion)
         return resultados
@@ -154,21 +151,15 @@ class BaseConocimiento:
         hubo_cambio = True
         while hubo_cambio:
             hubo_cambio = False
-            for regla in self.reglas:
-                premisas = regla[0]
-                conclusion = regla[1]
-                nuevos = self._retroceso(0, premisas, conclusion)
+            for premisas, conclusion in self.reglas:
+                nuevos = self._retroceso(0, premisas, conclusion, {})
                 if nuevos > 0:
                     hubo_cambio = True
-        derivados = 0
-        for h in self.hechos:
-            if h not in self.hechos_base:
-                derivados += 1
-        return derivados
+        return len(self.hechos - self.hechos_base)
 
     def _retroceso(self, indice, premisas, conclusion, sustitucion):
         if indice == len(premisas):
-            hecho_nuevo = apply(sustitucion, conclusion)
+            hecho_nuevo = aplicar_sustituciones(sustitucion, conclusion)  # <— antes: apply
             if hecho_nuevo not in self.hechos:
                 self.hechos.add(hecho_nuevo)
                 return 1
@@ -176,9 +167,8 @@ class BaseConocimiento:
 
         total_añadidos = 0
         patron = premisas[indice]
-        hechos_lista = list(self.hechos)
-        for hecho in hechos_lista:
-            nueva_sust = unify_triplet(patron, hecho, sustitucion)
+        for hecho in list(self.hechos):
+            nueva_sust = unificar_tripleta(patron, hecho, sustitucion)
             if nueva_sust is not None:
                 total_añadidos += self._retroceso(indice + 1, premisas, conclusion, nueva_sust)
         return total_añadidos

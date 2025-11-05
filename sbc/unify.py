@@ -1,43 +1,43 @@
-from typing import Dict, Optional, Tuple
+def es_variable(valor):
+    return valor.startswith("?")
 
-Triplet = Tuple[str, str, str]
-Subst = Dict[str, str]
-
-
-def is_var(x: str) -> bool:
-    """Una variable es cualquier token que empiece por '?', por ejemplo '?x'."""
-    return isinstance(x, str) and x.startswith("?")
-
-
-def unify_term(pat: str, val: str, theta: Subst) -> Optional[Subst]:
-    """Unifica un término del patrón con un valor concreto bajo sustituciones theta."""
-    if is_var(pat):
-        # Conflicto: la variable ya estaba ligada a otro valor
-        if pat in theta and theta[pat] != val:
+def unificar_termino(patron, valor, sustituciones):
+    if es_variable(patron):
+        if patron in sustituciones and sustituciones[patron] != valor:
             return None
-        # Extiende/coopera con la sustitución actual
-        new_theta = dict(theta)
-        new_theta[pat] = val
-        return new_theta
-    # Si no es variable: debe coincidir exactamente
-    return theta if pat == val else None
+        sustituciones[patron] = valor
+        return sustituciones
+    return sustituciones if patron == valor else None
 
 
-def unify_triplet(pat: Triplet, fact: Triplet, theta: Optional[Subst] = None) -> Optional[Subst]:
-    """Unificación de una tripleta patrón con una tripleta hecho."""
-    theta = {} if theta is None else dict(theta)
-    for p, v in zip(pat, fact):
-        theta = unify_term(p, v, theta)
-        if theta is None:
-            return None
-    return theta
+def unificar_tripleta(patron, hecho, sustituciones=None):
+    if sustituciones is None:
+        sustituciones = {}
+    else:
+        sustituciones = dict(sustituciones)
+
+    sujeto_patron, relacion_patron, objeto_patron = patron
+    sujeto_hecho, relacion_hecho, objeto_hecho = hecho
+
+    sustituciones = unificar_termino(sujeto_patron, sujeto_hecho, sustituciones)
+    if sustituciones is None:
+        return None
+
+    sustituciones = unificar_termino(relacion_patron, relacion_hecho, sustituciones)
+    if sustituciones is None:
+        return None
+
+    sustituciones = unificar_termino(objeto_patron, objeto_hecho, sustituciones)
+    if sustituciones is None:
+        return None
+
+    return sustituciones
 
 
-def apply(theta: Subst, trip: Triplet) -> Triplet:
-    """Aplica una sustitución a una tripleta (solo reemplaza variables presentes en theta)."""
-    s, r, o = trip
+def aplicar_sustituciones(sustituciones, tripleta):
+    sujeto, relacion, objeto = tripleta
     return (
-        theta.get(s, s),
-        theta.get(r, r),
-        theta.get(o, o),
+        sustituciones.get(sujeto, sujeto),
+        sustituciones.get(relacion, relacion),
+        sustituciones.get(objeto, objeto),
     )
