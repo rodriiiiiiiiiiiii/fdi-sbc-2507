@@ -51,17 +51,20 @@ Otros comandos:
 def comillas(token):
     return (token.startswith('"') and token.endswith('"')) or (token.startswith("'") and token.endswith("'"))
 
-def _split_triplet_line_preserve(line: str):
+def convierte_lineas_tripletas(line: str):
     """Divide en (s, r, o) preservando mayúsculas y comillas (soporta objeto con espacios)."""
     try:
-        parts = shlex.split(line)
+        parts = shlex.split(line) # maneja comillas y espacios
     except ValueError:
         return None
+    
     if len(parts) < 3:
         return None
+    
     s = parts[0]
     r = parts[1]
     o = " ".join(parts[2:])
+
     return (s, r, o)
 
 def _uppercase_means_var(tok: str) -> bool:
