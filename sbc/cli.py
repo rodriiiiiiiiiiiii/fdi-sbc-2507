@@ -211,7 +211,7 @@ def convierte_consulta_a_patron(trip, kb):
 
 
 def repl():
-    kb = load_kb()
+    kb = carga_kb()
     while True:
         try:
             line = input("> ").strip()
@@ -219,9 +219,9 @@ def repl():
             print()
             break
 
-        cmd, payload = parse_command(line)
+        cmd, trip = parsea_comandos(line)
         if cmd is None:
-            print("Comandos: HECHO., no HECHO., CONSULTA(? o Mayúsculas), descubrir!, cargar!, ayuda, salir")
+            print("Comandos: añadir hecho: . // eliminar hecho: no. // hacer consulta: (? o Mayúsculas) // descubrir! // cargar! // ayuda // salir")
             continue
 
         if cmd == "help" or cmd == "ayuda":
@@ -232,7 +232,7 @@ def repl():
             break
 
         if cmd == "reload":
-            kb = load_kb()
+            kb = carga_kb()
             continue
 
         if cmd == "forward":
@@ -241,41 +241,41 @@ def repl():
             continue
 
         if cmd == "assert":
-            trip = payload
-            if trip is None:
+            hecho = trip
+            if hecho is None:
                 print("Formato de hecho inválido.")
                 continue
-            added = kb.assert_fact(trip)
+            added = kb.assert_fact(hecho)
             kb.forward_chain()  # reflejar derivaciones
             print("Añadido." if added else "Ya existía.")
             continue
 
         if cmd == "retract":
-            trip = payload
-            if trip is None:
+            hecho = trip
+            if hecho is None:
                 print("Formato de hecho inválido.")
                 continue
-            ok = kb.retract_fact(trip)
+            ok = kb.retract_fact(hecho)
             kb.forward_chain()  # limpiar deducciones dependientes
             print("Eliminado." if ok else "No existía.")
             continue
 
         if cmd == "query":
-            trip = payload  # viene preservando mayúsculas
-            if trip is None:
+            cons = trip  # viene preservando mayúsculas
+            if cons is None:
                 print("Formato de consulta inválido.")
                 continue
 
             # ---- Política especial para “consumir”: permitir por defecto salvo evidencia ----
-            s_raw, r_raw, o_raw = trip
+            s_ini, r_ini, o_ini = cons
 
-            s_is_var = _uppercase_means_var(s_raw) or s_raw.startswith("?")
-            r_is_var = _uppercase_means_var(r_raw) or r_raw.startswith("?")
-            o_is_var = _uppercase_means_var(o_raw) or o_raw.startswith("?")
+            s_is_var = var_masyucula(s_ini) or s_ini.startswith("?")
+            r_is_var = var_masyucula(r_ini) or r_ini.startswith("?")
+            o_is_var = var_masyucula(o_ini) or o_ini.startswith("?")
 
-            s = _lower_if_literal(s_raw)
-            r = _lower_if_literal(r_raw)
-            o = _lower_if_literal(o_raw)
+            s = literales_a_minusc(s_ini)
+            r = literales_a_minusc(r_ini)
+            o = literales_a_minusc(o_ini)
 
             no_vars = not (s_is_var or r_is_var or o_is_var)
 
@@ -288,13 +288,9 @@ def repl():
             # ------------------------------------------------------------------------------
 
             # Transformar consulta general en patrón (variables flexibles)
-            pattern = to_pattern_for_query((s_raw, r_raw, o_raw), kb)
+            pattern = convierte_consulta_a_patron((s_ini, r_ini, o_ini), kb)
             substs = kb.query(pattern)
-            print_substs(substs)
-            continue
-
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
+            print_sustituciones(substs)
             continue
 
 
