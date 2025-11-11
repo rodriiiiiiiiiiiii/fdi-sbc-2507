@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import shlex
 
-from .engine import KnowledgeBase, _split_triplet_line
+from .engine import BaseConocimiento, partir_tripleta
 
 KB_DIR = Path("kb")
 FACTS_FILE = KB_DIR / "Ingredientes.txt"
@@ -112,9 +112,9 @@ def parsea_comandos(input):
     if comando.endswith("."):
         com_sin_punto = comando[:-1].strip()
         if com_sin_punto.lower().startswith("no "):
-            trip = _split_triplet_line(com_sin_punto[3:].strip())
+            trip = partir_tripleta(com_sin_punto[3:].strip())
             return ("retract", trip) if trip else (None, None)
-        trip = _split_triplet_line(com_sin_punto)
+        trip = partir_tripleta(com_sin_punto)
         return ("assert", trip) if trip else (None, None)
 
     # Consulta explícita: "... ?"
@@ -139,11 +139,11 @@ def parsea_comandos(input):
 
 
 def carga_kb():
-    kb = KnowledgeBase()
-    hechos = kb.load_facts_file(FACTS_FILE)
-    rules = kb.load_rules_file(RULES_FILE)
-    kb.load_defaults_when_missing()
-    kb.forward_chain()  # tener deducciones listas
+    kb = BaseConocimiento()
+    hechos = kb.cargar_hechos_archivo(FACTS_FILE)
+    rules = kb.cargar_reglas_archivo(RULES_FILE)
+    kb.cargar_por_defecto_si_faltan()
+    kb.encadenar_adelante()  # tener deducciones listas
 
     print(
         f"KB cargada: {hechos} hechos, {rules if rules else 0} reglas "
@@ -304,4 +304,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
