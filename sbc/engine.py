@@ -123,6 +123,16 @@ class BaseConocimiento:
             nuevas += 1
         return nuevas
 
+    def cargar_por_defecto_si_faltan(self):
+        base_path = Path(__file__).parent
+        hechos_path = base_path / "hechos.txt"
+        reglas_path = base_path / "reglas.txt"
+
+        n_hechos = self.cargar_hechos_archivo(hechos_path)
+        n_reglas = self.cargar_reglas_archivo(reglas_path)
+
+        print(f"Cargados {n_hechos} hechos y {n_reglas} reglas por defecto.")
+
     def afirmar_hecho(self, tripleta):
         if tripleta in self.hechos_base:
             return False
