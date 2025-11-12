@@ -16,6 +16,7 @@ Este repositorio contiene el desarrollo del proyecto de la asignatura **Sistemas
 | Rodrigo Mendoza | rodrimen@ucm.es | @rodriiiiii |
 | Diego Alonso | diegal04@ucm.es | @diegal04 |
 | Pablo Sánchez | pablsa22@ucm.es | @pablsa22 |
+| João Pereira | joaofras@ucm.es | @joaofspereira2406|
 
 **Grupo:** 7  
 **Repositorio:** `fdi-sbc-2507`
