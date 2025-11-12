@@ -11,77 +11,61 @@ FACTS_FILE = KB_DIR / "Ingredientes.txt"
 RULES_FILE = KB_DIR / "Reglas.txt"
 
 # Conjunto de verbos/sinónimos que tratamos como “consumir”
-CONSUME_RELATIONS = {
+RELACIONES_CONSUMO = {
     "comer", "poder", "puede", "beber", "tomar", "consumir", "ingerir"
 }
 
-HELP_TEXT = """
-──────────────────────────  AYUDA RÁPIDA (SBC)  ──────────────────────────
-Hechos (añadir):
-  • s - r -> o.                        
-  • Usa “no ” delante para eliminar uno
+AYUDA_TEXTO = """
+
+Hechos:
+Para añadir hechos escribe une tripleta seguida de un punto '.'.
+Para eliminar hechos pon “no ” delante para eliminar y un punto al final '.'.
 
 Consultas:
-  • Termina con “?” para preguntar
-  • Sin “?” si hay variables (Mayúscula, ?x, * o _)
-     - Mayúscula = variable
-     - ?x = variable explícita
-     - * o _ = variable anónima
-  • Literales con mayúscula entre comillas → "Juan" comer "Pizza"?
+Termina con “?” para preguntar
+Sin “?” si hay variables (Mayúscula, ?x, * o _)
+- Mayúscula = variable
+- ?x = variable explícita
+- * o _ = variable anónima
 
-Variables:
-  • ?x (explícita)  |  Mayúscula (implícita: X, Persona, Alimento, …)
-  • '*' o '_' ⇒ variable anónima.
-
-Sinónimos de consumo (tratados como “comer”):
-  • poder, puede, beber, tomar, consumir, ingerir
-
-Política especial para consumo (sin variables):
-  • 'juan comer pizza?' responde Sí/No
+Sinónimos de consumo (tratados como “comer”): poder, puede, beber, tomar, consumir, ingerir
 
 Otros comandos:
-  • descubrir!   → encadenamiento hacia delante (derivar nuevos hechos)
-  • cargar!      → recargar KB desde ficheros y derivar
-  • razona si    → encadenamiento hacia atrás (responde preguntas)
-  • ayuda / help → mostrar la ayuda
-  • salir        → salir del programa
-──────────────────────────────────────────────────────────────────────────
+descubrir!   → encadenamiento hacia delante (derivar nuevos hechos)
+cargar!      → recargar KB desde ficheros y derivar
+ayuda / help → mostrar la ayuda
+salir        → salir del programa
 """
 
+# ---------- util de parsing en CLI ----------
 
-def comillas(token):
+def comillas(token: str) -> bool:
     return (token.startswith('"') and token.endswith('"')) or (token.startswith("'") and token.endswith("'"))
 
-def convierte_lineas_tripletas_preserva(line):
+def convertir_linea_a_tripleta_preservando(line: str):
     """Divide en (s, r, o) preservando mayúsculas y comillas (soporta objeto con espacios)."""
     try:
-        parts = shlex.split(line) # maneja comillas y espacios
+        parts = shlex.split(line)  # maneja comillas y espacios
     except ValueError:
         return None
-    
     if len(parts) < 3:
         return None
-    
     s = parts[0]
     r = parts[1]
     o = " ".join(parts[2:])
-
     return (s, r, o)
 
-def var_masyucula(token):
+def var_mayuscula(token: str) -> bool:
     """Si NO está entre comillas, NO empieza por '?' y empieza por mayúscula ⇒ variable."""
     if not token:
         return False
-    
     if token.startswith("?"):
         return False
-    
     if comillas(token):
         return False
-    
     return token[0].isupper()
 
-def parsea_comandos(input):
+def parsea_comandos(entrada: str):
     """
     Detecta el tipo de comando:
       - Hecho que termina en '.'           -> ('assert', tripleta)
@@ -93,12 +77,11 @@ def parsea_comandos(input):
       - 'ayuda'/'help'                     -> ('help', None)
       - 'salir'                            -> ('exit', None)
     """
-    comando = input.strip()
+    comando = entrada.strip()
     if not comando:
-
         return None, None
-    comando_low = comando.lower()
 
+    comando_low = comando.lower()
     if comando_low in ("salir",):
         return "exit", None
     if comando_low in ("descubrir!",):
@@ -120,62 +103,58 @@ def parsea_comandos(input):
     # Consulta explícita: "... ?"
     if comando.endswith("?"):
         com_sin_int = comando[:-1].strip()
-        trip = convierte_lineas_tripletas_preserva(com_sin_int)
+        trip = convertir_linea_a_tripleta_preservando(com_sin_int)
         return ("query", trip) if trip else (None, None)
 
     # Consulta implícita: presencia de variables sin '?' al final
-    trip = convierte_lineas_tripletas_preserva(comando)
+    trip = convertir_linea_a_tripleta_preservando(comando)
     if trip:
         s, r, o = trip
-        has_vars = (
+        hay_vars = (
             s in ("*", "_") or r in ("*", "_") or o in ("*", "_") or
             s.startswith("?") or r.startswith("?") or o.startswith("?") or
-            var_masyucula(s) or var_masyucula(r) or var_masyucula(o)
+            var_mayuscula(s) or var_mayuscula(r) or var_mayuscula(o)
         )
-        if has_vars:
+        if hay_vars:
             return ("query", trip)
 
     return None, None
 
+# ---------- carga KB ----------
 
 def carga_kb():
     kb = BaseConocimiento()
     hechos = kb.cargar_hechos_archivo(FACTS_FILE)
-    rules = kb.cargar_reglas_archivo(RULES_FILE)
-    kb.cargar_por_defecto_si_faltan()
+    reglas = kb.cargar_reglas_archivo(RULES_FILE)
     kb.encadenar_adelante()  # tener deducciones listas
 
     print(
-        f"KB cargada: {hechos} hechos, {rules if rules else 0} reglas "
-        f"({'por defecto' if rules == 0 else 'desde fichero'}).\n"
+        f"KB cargada: {hechos} hechos, {reglas if reglas else 0} reglas "
+        f"({'por defecto' if reglas == 0 else 'desde fichero'}).\n"
     )
 
     # Banner de ayuda al iniciar
-    print(HELP_TEXT)
+    print(AYUDA_TEXTO)
     return kb
 
+# ---------- helpers de impresión / transformación ----------
 
 def print_sustituciones(substs):
-    # no hay sustituciones
-    if not substs:
+    if not substs:            # no hay sustituciones
         print("No.")
         return
-    
-    # solo sustituciones vacías
     only_empty = all(len(d) == 0 for d in substs)
-    if only_empty:
+    if only_empty:            # solo sustituciones vacías
         print("Sí.")
         return
-    
-    # mostrar sustituciones
     for i, theta in enumerate(substs, 1):
         asignaciones = ", ".join(f"{k} = {v}" for k, v in theta.items())
         print(f"{i}) {asignaciones}")
 
-def quitar_comillas(token):
+def quitar_comillas(token: str) -> str:
     return token[1:-1] if comillas(token) else token
 
-def literales_a_minusc(token):
+def literales_a_minusc(token: str) -> str:
     """Minúsculas para literales (no variables, no entrecomillados) para encajar con KB."""
     if token.startswith("?") or comillas(token):
         return quitar_comillas(token)
@@ -196,7 +175,7 @@ def convierte_consulta_a_patron(trip, kb):
         token = token.strip()
         if token in ("*", "_"):
             return f"?_{idx}"
-        if var_masyucula(token):
+        if var_mayuscula(token):
             return f"?{token}"
         if token.startswith("?"):
             return token
@@ -209,23 +188,24 @@ def convierte_consulta_a_patron(trip, kb):
 
     return (conv(s, 0), conv(r, 1), conv(o, 2))
 
+# ---------- REPL ----------
 
 def repl():
     kb = carga_kb()
     while True:
         try:
-            line = input("> ").strip()
+            linea = input("> ").strip()
         except (EOFError, KeyboardInterrupt):
             print()
             break
 
-        cmd, trip = parsea_comandos(line)
+        cmd, payload = parsea_comandos(linea)
         if cmd is None:
-            print("Comandos: añadir hecho: . // eliminar hecho: no. // hacer consulta: (? o Mayúsculas) // descubrir! // cargar! // ayuda // salir")
+            print("Comandos: HECHO., no HECHO., CONSULTA(? o Mayúsculas), descubrir!, cargar!, ayuda, salir")
             continue
 
-        if cmd == "help" or cmd == "ayuda":
-            print(HELP_TEXT)
+        if cmd in ("help", "ayuda"):
+            print(AYUDA_TEXTO)
             continue
 
         if cmd == "exit":
@@ -236,61 +216,61 @@ def repl():
             continue
 
         if cmd == "forward":
-            n = kb.forward_chain()
+            n = kb.encadenar_adelante()
             print(f"Derivados {n} hechos nuevos.")
             continue
 
         if cmd == "assert":
-            hecho = trip
-            if hecho is None:
+            trip = payload
+            if trip is None:
                 print("Formato de hecho inválido.")
                 continue
-            added = kb.assert_fact(hecho)
-            kb.forward_chain()  # reflejar derivaciones
-            print("Añadido." if added else "Ya existía.")
+            añadido = kb.afirmar_hecho(trip)
+            kb.encadenar_adelante()  # reflejar derivaciones
+            print("Añadido." if añadido else "Ya existía.")
             continue
 
         if cmd == "retract":
-            hecho = trip
-            if hecho is None:
+            trip = payload
+            if trip is None:
                 print("Formato de hecho inválido.")
                 continue
-            ok = kb.retract_fact(hecho)
-            kb.forward_chain()  # limpiar deducciones dependientes
+            ok = kb.eliminar_hecho(trip)
+            kb.encadenar_adelante()  # limpiar deducciones dependientes
             print("Eliminado." if ok else "No existía.")
             continue
 
         if cmd == "query":
-            cons = trip  # viene preservando mayúsculas
-            if cons is None:
+            trip = payload  # viene preservando mayúsculas
+            if trip is None:
                 print("Formato de consulta inválido.")
                 continue
 
-            # ---- Política especial para “consumir”: permitir por defecto salvo evidencia ----
-            s_ini, r_ini, o_ini = cons
+            # ---- Política especial para “consumo”: permitir por defecto salvo evidencia ----
+            s_raw, r_raw, o_raw = trip
 
-            s_is_var = var_masyucula(s_ini) or s_ini.startswith("?")
-            r_is_var = var_masyucula(r_ini) or r_ini.startswith("?")
-            o_is_var = var_masyucula(o_ini) or o_ini.startswith("?")
+            s_es_var = var_mayuscula(s_raw) or s_raw.startswith("?")
+            r_es_var = var_mayuscula(r_raw) or r_raw.startswith("?")
+            o_es_var = var_mayuscula(o_raw) or o_raw.startswith("?")
 
-            s = literales_a_minusc(s_ini)
-            r = literales_a_minusc(r_ini)
-            o = literales_a_minusc(o_ini)
+            s = literales_a_minusc(s_raw)
+            r = literales_a_minusc(r_raw)
+            o = literales_a_minusc(o_raw)
 
-            no_vars = not (s_is_var or r_is_var or o_is_var)
+            sin_vars = not (s_es_var or r_es_var or o_es_var)
 
-            if r in CONSUME_RELATIONS and no_vars:
-                kb.forward_chain()  # idempotente
-                evita = kb.query((s, "evitar", o))
-                prohibe = kb.query((s, "prohibido", o))
+            if r in RELACIONES_CONSUMO and sin_vars:
+                kb.encadenar_adelante()  # idempotente
+                evita = kb.consultar((s, "evitar", o))
+                prohibe = kb.consultar((s, "prohibido", o))
                 print("No." if (evita or prohibe) else "Sí.")
                 continue
             # ------------------------------------------------------------------------------
 
             # Transformar consulta general en patrón (variables flexibles)
-            pattern = convierte_consulta_a_patron((s_ini, r_ini, o_ini), kb)
-            substs = kb.query(pattern)
-            print_sustituciones(substs)
+            patron = convierte_consulta_a_patron((s_raw, r_raw, o_raw), kb)
+            sustituciones = kb.consultar(patron)
+            print_sustituciones(sustituciones)
             continue
 
 
