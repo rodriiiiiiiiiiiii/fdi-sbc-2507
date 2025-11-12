@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import shlex
 
-from .engine import BaseConocimiento, partir_tripleta
+from .engine import BaseConocimiento, partir_tripleta, normalizar_palabra, normalizar_relacion
 
 KB_DIR = Path("kb")
 FACTS_FILE = KB_DIR / "Ingredientes.txt"
@@ -253,9 +253,9 @@ def repl():
             r_es_var = var_mayuscula(r_raw) or r_raw.startswith("?")
             o_es_var = var_mayuscula(o_raw) or o_raw.startswith("?")
 
-            s = literales_a_minusc(s_raw)
-            r = literales_a_minusc(r_raw)
-            o = literales_a_minusc(o_raw)
+            s = normalizar_palabra(s_raw)
+            r = normalizar_relacion(r_raw)
+            o = normalizar_palabra(o_raw)
 
             sin_vars = not (s_es_var or r_es_var or o_es_var)
 
