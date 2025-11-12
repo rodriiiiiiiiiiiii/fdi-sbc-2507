@@ -11,10 +11,13 @@ def main():
     kb.afirmar_hecho(("queso", "contiene", "leche"))
 
     # Añadimos una regla de transitividad genérica
-    kb.reglas.append([
+    kb.reglas.append((
+    [
         ("?a", "contiene", "?b"),
         ("?b", "contiene", "?c")
-    ], ("?a", "contiene", "?c"))
+    ],
+    ("?a", "contiene", "?c")
+))
 
     # Ejecutamos inferencia
     kb.encadenar_adelante()
