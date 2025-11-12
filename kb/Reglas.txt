@@ -19,3 +19,9 @@
 (?p contiene ?i), (?i contiene ?j) -> (?p contiene ?j)
 
 (?x es_tipo_comida ?y), (?x contiene ?z), (?z es_tipo_comida ?y) -> (?x es_tipo_comida ?y)
+
+(?u alérgico ?s)    -> (?u evitar ?s)
+
+(?u intolerante ?s) -> (?u evitar ?s)
+
+(?u prohibido ?s)   -> (?u evitar ?s)
