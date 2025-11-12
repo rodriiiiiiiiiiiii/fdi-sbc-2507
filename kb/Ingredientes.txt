@@ -193,6 +193,7 @@ marisco contiene yodo
 cerveza contiene alcohol
 vino contiene alcohol
 chorizo contiene cerdo
+pasta contiene harina
 
 pizza contiene salsa
 pizza contiene pan
@@ -203,7 +204,7 @@ lasaña contiene carne
 lasaña contiene bechamel
 lasaña contiene queso
 lasaña contiene pasta
-pasta contiene harina
+
 
 cangrejo contiene marisco
 percebe contiene marisco
