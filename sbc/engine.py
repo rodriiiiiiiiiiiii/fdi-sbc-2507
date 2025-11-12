@@ -1,9 +1,10 @@
 from pathlib import Path
 import unicodedata
 
+# Sinónimos de "comer" (se normalizan a "comer")
 verbos_comer = ["comer", "poder", "puede", "beber", "tomar", "consumir", "ingerir", "puede_comer"]
 
-def quitar_tildes(texto):
+def quitar_tildes(texto: str) -> str:
     texto_norm = unicodedata.normalize("NFD", texto)
     resultado = ""
     for c in texto_norm:
@@ -11,19 +12,19 @@ def quitar_tildes(texto):
             resultado += c
     return resultado
 
-def normalizar_palabra(palabra):
+def normalizar_palabra(palabra: str) -> str:
     if palabra.startswith("?"):
         return palabra
     palabra = palabra.strip().lower()
     return quitar_tildes(palabra)
 
-def normalizar_relacion(relacion):
+def normalizar_relacion(relacion: str) -> str:
     r = quitar_tildes(relacion).strip().lower()
     if r in verbos_comer:
         return "comer"
     return r
 
-def partir_tripleta(linea):
+def partir_tripleta(linea: str):
     if linea is None:
         return None
     linea = linea.strip()
@@ -37,7 +38,7 @@ def partir_tripleta(linea):
     o = normalizar_palabra(" ".join(partes[2:]))
     return (s, r, o)
 
-def extraer_grupos_parentesis(texto):
+def extraer_grupos_parentesis(texto: str):
     grupos = []
     actual = ""
     dentro = False
@@ -54,7 +55,7 @@ def extraer_grupos_parentesis(texto):
                 actual += ch
     return grupos
 
-def parsear_regla(linea):
+def parsear_regla(linea: str):
     if linea is None:
         return None
     linea = linea.strip()
@@ -88,12 +89,30 @@ def parsear_regla(linea):
 from .unify import unificar_tripleta, aplicar_sustituciones
 
 class BaseConocimiento:
+    """
+    Motor en español:
+      - hechos_base: hechos dados por ficheros o afirmados por el usuario
+      - hechos: hechos_base ∪ deducidos por reglas
+      - reglas: lista de (premisas, conclusion)
+      - vocab: conjunto de tokens vistos en S, R y palabras de O (para el CLI)
+    """
     def __init__(self):
         self.hechos_base = set()
         self.hechos = set()
         self.reglas = []
+        self.vocab = set()
 
-    def cargar_hechos_archivo(self, ruta):
+    # ----------------- util interno -----------------
+    def _reconstruir_vocabulario(self):
+        v = set()
+        for (s, r, o) in self.hechos:
+            v.add(s); v.add(r)
+            for tok in o.split():
+                v.add(tok)
+        self.vocab = v
+
+    # ----------------- carga ------------------------
+    def cargar_hechos_archivo(self, ruta: Path):
         nuevos = 0
         if not Path(ruta).exists():
             return 0
@@ -107,14 +126,16 @@ class BaseConocimiento:
                 self.hechos_base.add(t)
                 nuevos += 1
         self.hechos = set(self.hechos_base)
+        self._reconstruir_vocabulario()
         return nuevos
 
-    def cargar_reglas_archivo(self, ruta):
+    def cargar_reglas_archivo(self, ruta: Path):
         nuevas = 0
         if not Path(ruta).exists():
             return 0
         texto = Path(ruta).read_text(encoding="utf-8")
         lineas = texto.splitlines()
+        self.reglas = []
         for linea in lineas:
             r = parsear_regla(linea)
             if r is None:
@@ -123,21 +144,13 @@ class BaseConocimiento:
             nuevas += 1
         return nuevas
 
-    def cargar_por_defecto_si_faltan(self):
-        base_path = Path(__file__).parent
-        hechos_path = base_path / "hechos.txt"
-        reglas_path = base_path / "reglas.txt"
-
-        n_hechos = self.cargar_hechos_archivo(hechos_path)
-        n_reglas = self.cargar_reglas_archivo(reglas_path)
-
-        print(f"Cargados {n_hechos} hechos y {n_reglas} reglas por defecto.")
-
+    # ----------------- edición de hechos -------------
     def afirmar_hecho(self, tripleta):
         if tripleta in self.hechos_base:
             return False
         self.hechos_base.add(tripleta)
         self.hechos.add(tripleta)
+        self._reconstruir_vocabulario()
         return True
 
     def eliminar_hecho(self, tripleta):
@@ -145,13 +158,15 @@ class BaseConocimiento:
             self.hechos_base.remove(tripleta)
             if tripleta in self.hechos:
                 self.hechos.remove(tripleta)
+            self._reconstruir_vocabulario()
             return True
         return False
 
+    # ----------------- consulta / inferencia ---------
     def consultar(self, patron):
         resultados = []
         for hecho in self.hechos:
-            sustitucion = unificar_tripleta(patron, hecho)  # <— antes: unify_triplet
+            sustitucion = unificar_tripleta(patron, hecho)
             if sustitucion is not None:
                 resultados.append(sustitucion)
         return resultados
@@ -159,17 +174,20 @@ class BaseConocimiento:
     def encadenar_adelante(self):
         self.hechos = set(self.hechos_base)
         hubo_cambio = True
+        total_nuevos = 0
         while hubo_cambio:
             hubo_cambio = False
             for premisas, conclusion in self.reglas:
-                nuevos = self._retroceso(0, premisas, conclusion, {})
-                if nuevos > 0:
+                añadidos = self._retroceso(0, premisas, conclusion, {})
+                if añadidos > 0:
+                    total_nuevos += añadidos
                     hubo_cambio = True
-        return len(self.hechos - self.hechos_base)
+        self._reconstruir_vocabulario()
+        return total_nuevos
 
     def _retroceso(self, indice, premisas, conclusion, sustitucion):
         if indice == len(premisas):
-            hecho_nuevo = aplicar_sustituciones(sustitucion, conclusion)  # <— antes: apply
+            hecho_nuevo = aplicar_sustituciones(sustitucion, conclusion)
             if hecho_nuevo not in self.hechos:
                 self.hechos.add(hecho_nuevo)
                 return 1
