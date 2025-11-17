@@ -38,52 +38,46 @@ def partir_tripleta(linea: str):
     o = normalizar_palabra(" ".join(partes[2:]))
     return (s, r, o)
 
-def extraer_grupos_parentesis(texto: str):
-    grupos = []
-    actual = ""
-    dentro = False
-    for ch in texto:
-        if ch == "(":
-            dentro = True
-            actual = ""
-        elif ch == ")":
-            if dentro:
-                grupos.append(actual.strip())
-                dentro = False
-        else:
-            if dentro:
-                actual += ch
-    return grupos
 
 def parsear_regla(linea: str):
     if linea is None:
         return None
-    linea = linea.strip()
-    if linea == "":
+    
+    linea = linea.split('#', 1)[0].strip()
+    if linea == '':
         return None
-    if "->" not in linea:
+    
+    if "[" in linea:
+        linea = linea.split('[', 1)[0].strip()
+    
+    if linea.endswith('.'):
+        linea = linea[:-1].strip()
+    
+    if '<-' not in linea:
         return None
+    
+    cabeza_txt, cuerpo_txt = linea.split('<-', 1)
+    cabeza_txt = cabeza_txt.strip()
+    cuerpo_txt = cuerpo_txt.strip()
 
-    partes = linea.split("->", 1)
-    izquierda = partes[0].strip()
-    derecha = partes[1].strip()
-
-    grupos_izq = extraer_grupos_parentesis(izquierda)
-    grupos_der = extraer_grupos_parentesis(derecha)
-
+    conclusion = partir_tripleta(cabeza_txt)
+    if conclusion is None:
+        return None
+        
     premisas = []
-    for g in grupos_izq:
-        t = partir_tripleta(g)
+    for parte in cuerpo_txt.split(','):
+        parte = parte.strip()
+        if not parte:
+            continue
+
+        t = partir_tripleta(parte)
         if t is None:
             return None
         premisas.append(t)
 
-    if len(grupos_der) == 0:
+    if not premisas:
         return None
-    conclusion = partir_tripleta(grupos_der[0])
-    if conclusion is None:
-        return None
-
+            
     return (premisas, conclusion)
 
 from .unify import unificar_tripleta, aplicar_sustituciones
@@ -200,3 +194,31 @@ class BaseConocimiento:
             if nueva_sust is not None:
                 total_añadidos += self._retroceso(indice + 1, premisas, conclusion, nueva_sust)
         return total_añadidos
+    
+    def _buscar_atras(self, metas, sustitucion_actual, soluciones):
+        if not metas:
+            soluciones.append(sustitucion_actual)
+            return
+        
+        objetivo = metas[0]
+        resto_metas = metas[1:]
+
+        objetivo_inst = aplicar_sustituciones(sustitucion_actual, objetivo)
+
+        for hecho in self.hechos:
+            nueva_sustitucion = unificar_tripleta(objetivo_inst, hecho, sustitucion_actual)
+            if nueva_sustitucion is not None:
+                self._buscar_atras(resto_metas, nueva_sustitucion, soluciones)
+
+        for premisas, conclusion in self.reglas:
+            nueva_sustitucion_cabecera = unificar_tripleta(objetivo_inst, conclusion, sustitucion_actual)
+            if nueva_sustitucion_cabecera is None:
+                continue
+
+            nuevas_metas = [aplicar_sustituciones(nueva_sustitucion_cabecera, p) for p in premisas] + resto_metas
+            self._buscar_atras(nuevas_metas, nueva_sustitucion_cabecera, soluciones)
+
+    def consultar_atras(self, patron):
+        soluciones = []
+        self._buscar_atras([patron], {}, soluciones)
+        return soluciones
