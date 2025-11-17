@@ -23,10 +23,12 @@ Para eliminar hechos pon “no ” delante para eliminar y un punto al final '.'
 
 Consultas:
 Termina con “?” para preguntar
-Sin “?” si hay variables (Mayúscula, ?x, * o _)
+También puedes preguntar sin “?” si hay variables (Mayúscula, ?x, * o _)
 - Mayúscula = variable
 - ?x = variable explícita
 - * o _ = variable anónima
+
+Consultas con razonamiento hacia atrás: razona si 'tripleta'?
 
 Sinónimos de consumo (tratados como “comer”): poder, puede, beber, tomar, consumir, ingerir
 
@@ -100,6 +102,16 @@ def parsea_comandos(entrada: str):
         trip = partir_tripleta(com_sin_punto)
         return ("assert", trip) if trip else (None, None)
 
+
+    # Consulta con encadenamiento hacia atrás: 'razona si'
+    if comando_low.startswith('razona si'):
+        resto = comando[len('razona si'):].strip()
+        if not resto.endswith('?'):
+            return None, None
+        sin_q = resto[:-1].strip()
+        trip = convertir_linea_a_tripleta_preservando(sin_q)
+        return ('bquery', trip) if trip else (None, None)
+
     # Consulta explícita: "... ?"
     if comando.endswith("?"):
         com_sin_int = comando[:-1].strip()
@@ -154,12 +166,6 @@ def print_sustituciones(substs):
 def quitar_comillas(token: str) -> str:
     return token[1:-1] if comillas(token) else token
 
-def literales_a_minusc(token: str) -> str:
-    """Minúsculas para literales (no variables, no entrecomillados) para encajar con KB."""
-    if token.startswith("?") or comillas(token):
-        return quitar_comillas(token)
-    return token.lower()
-
 def convierte_consulta_a_patron(trip, kb):
     """
     Convierte consulta en patrón:
@@ -201,7 +207,7 @@ def repl():
 
         cmd, payload = parsea_comandos(linea)
         if cmd is None:
-            print("Comandos: HECHO., no HECHO., CONSULTA(? o Mayúsculas), descubrir!, cargar!, ayuda, salir")
+            print("Comandos: HECHO., no HECHO., CONSULTA(? o Mayúsculas), razona si TRIPLETA?, descubrir!, cargar!, ayuda, salir")
             continue
 
         if cmd in ("help", "ayuda"):
@@ -272,6 +278,17 @@ def repl():
             sustituciones = kb.consultar(patron)
             print_sustituciones(sustituciones)
             continue
+
+        if cmd == 'bquery':
+            trip = payload
+            if trip is None:
+                print('Formato de consulta invalido')
+                continue
+            patron = convierte_consulta_a_patron(trip, kb)
+            sustituciones = kb.consultar_atras(patron)
+            print_sustituciones(sustituciones)
+            continue
+
 
 
 def main():
