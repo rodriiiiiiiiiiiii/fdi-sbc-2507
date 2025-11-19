@@ -16,28 +16,17 @@ Pequeño motor de encadenamiento hacia delante (forward-chaining) escrito en Pyt
 │   ├── Ingredientes.txt    ← hechos (tripletas)
 │   └── Reglas.txt          ← reglas de inferencia
 └── sbc/
-└── cli.py              ← código de la interfaz (el que estás leyendo)
+    └── cli.py              ← código de la interfaz (el que estás leyendo)
 ```
 
-## Instalación y ejecución
+## Ejecución
 
 ```bash
 #bash
-# Clonar o copiar la carpeta
-
-git clone https://github.com/tu-usuario/sbc-cli.git
-cd sbc-cli
-
-# (Recomendado) Crear entorno virtual
-python -m venv .venv
-source .venv/bin/activate        # Linux/Mac
-# .venv\Scripts\activate         # Windows
-
 # Ejecutar
-python -m sbc.cli
-# o con uv:
 uv run -m sbc.cli
 ```
+
 ## Cómo usarlo – Guía rápida
 Al iniciar aparece la ayuda completa. Estos son los comandos más importantes:
 ### 1. Añadir un hecho
