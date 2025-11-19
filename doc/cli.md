@@ -11,16 +11,13 @@ Pequeño motor de encadenamiento hacia delante (forward-chaining) escrito en Pyt
 - Comandos interactivos: añadir/eliminar hechos, consultas, recargar KB, encadenamiento manual, etc.
 
 ## Estructura del proyecto
-.
+```
 ├── kb/
-
 │   ├── Ingredientes.txt    ← hechos (tripletas)
-
 │   └── Reglas.txt          ← reglas de inferencia
-
 └── sbc/
-
 └── cli.py              ← código de la interfaz (el que estás leyendo)
+```
 
 ## Instalación y ejecución
 
