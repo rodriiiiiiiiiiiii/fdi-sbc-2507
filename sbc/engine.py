@@ -1,9 +1,5 @@
 from pathlib import Path
 import unicodedata
-import sys
-
-# Sinónimos de "comer" (se normalizan a "comer")
-verbos_comer = ["comer", "come", "poder", "puede", "beber", "tomar", "consumir", "ingerir", "puede_comer"]
 
 def quitar_tildes(texto: str) -> str:
     texto_norm = unicodedata.normalize("NFD", texto)
@@ -18,23 +14,14 @@ def normalizar_palabra(palabra: str) -> str:
         return ""
         
     token_strip = palabra.strip()
-    es_var = token_strip.startswith("?") or (token_strip and token_strip[0].isupper())
-    
-    if es_var:
-        if token_strip.startswith("?"):
-            var_name = token_strip[1:]
-        else:
-            var_name = token_strip
-        return "?" + quitar_tildes(var_name).upper()
+    if token_strip and token_strip[0].isupper() and not token_strip.startswith("?"):
+        return quitar_tildes(token_strip).upper()
         
     return quitar_tildes(token_strip).lower()
 
 
 def normalizar_relacion(relacion: str) -> str:
-    r = quitar_tildes(relacion).strip().lower()
-    if r in verbos_comer:
-        return "comer"
-    return r
+    return quitar_tildes(relacion).strip().lower()
 
 def partir_tripleta(linea: str):
     if linea is None:
@@ -262,3 +249,4 @@ class BaseConocimiento:
         soluciones = []
         self._buscar_atras([patron], {}, soluciones)
         return soluciones
+
