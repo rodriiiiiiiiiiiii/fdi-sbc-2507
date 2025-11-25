@@ -4,8 +4,11 @@ Tripleta = Tuple[str, str, str]
 Sust = Dict[str, str]
 
 def es_variable(x: str) -> bool:
-    """Una variable es cualquier token que empiece por '?', por ejemplo '?x'."""
-    return isinstance(x, str) and x.startswith("?")
+    """Una variable es cualquier token que empiece por mayuscula, solo por mayuscula."""
+    if not isinstance(x, str) or not x:
+        return False
+    
+    return x.isupper() and x.isalpha()
 
 def unificar_termino(pat: str, val: str, theta: Sust) -> Optional[Sust]:
     """Unifica un término del patrón con un valor concreto bajo sustituciones theta."""
