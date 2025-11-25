@@ -1,21 +1,49 @@
-(?a contiene ?b), (?b contiene ?c) -> (?a contiene ?c)
+# --------------------------------------------------------------------------#
+# 1. REGLAS DE TRACCIÓN Y TRANSITIVIDAD DE CONTENIDO
+# --------------------------------------------------------------------------#
 
-(?u es ?c), (?c alérgico ?s), (?a contiene ?s) -> (?u evitar ?a)
+A contiene C <- A contiene B, B contiene C.
 
-(?u es ?tipo), (?tipo evitar ?sustancia) -> (?u evitar ?sustancia)
 
-(?u alérgico ?s), (?a contiene ?s) -> (?u evitar ?a)
+# --------------------------------------------------------------------------#
+# 2. REGLAS DE GESTIÓN DE RESTRICCIONES Y ALERGENOS
+# --------------------------------------------------------------------------#
 
-(?u intolerante ?s), (?a contiene ?s) -> (?u evitar ?a)
+# a) Evitar por restricción directa (hecho base)
+U evitar S <- U alergico S.
+U evitar S <- U intolerante S.
+U evitar S <- U prohibido S.
 
-(?u prohibido ?s), (?a contiene ?s) -> (?u evitar ?a)
+# b) Evitar por clasificación de dieta
+U evitar SUSTANCIA <- U es TIPO, TIPO evitar SUSTANCIA.
 
-(?u es ?c), (?c evitar ?s), (?a contiene ?s) -> (?u evitar ?a)
+# c) Evitar por contenido de ingrediente prohibido
+U evitar A <- U alergico S, A contiene S.
+U evitar A <- U intolerante S, A contiene S.
+U evitar A <- U prohibido S, A contiene S.
 
-(?u evitar ?a), (?p contiene ?a) -> (?u evitar ?p)
+# d) Evitar por clasificación + ingrediente
+U evitar A <- U es C, C alergico S, A contiene S.
+U evitar A <- U es C, C evitar S, A contiene S.
 
-(?a contiene ?b), (?b evitar ?s) -> (?a evitar ?s)
+# e) Propagación de evitación
+U evitar P <- U evitar A, P contiene A.
 
-(?p contiene ?i), (?i contiene ?j) -> (?p contiene ?j)
 
-(?x es_tipo_comida ?y), (?x contiene ?z), (?z es_tipo_comida ?y) -> (?x es_tipo_comida ?y)
+# --------------------------------------------------------------------------#
+# 3. REGLAS DE MARIDAJES Y COMBINACIONES GASTRONÓMICAS
+# --------------------------------------------------------------------------#
+
+# Maridaje 1: Si una carne se asa a la parrilla, un vino tinto es un maridaje sugerido.
+sugerencia_maridaje(CARNE, vino_tinto) <- CARNE asar parrilla.
+
+# Maridaje 2: Si una ensalada contiene fruta, un aderezo dulce (miel) puede ser sugerido.
+sugerencia_aderezo(PLATO, miel) <- PLATO contiene INGREDIENTE, INGREDIENTE es fruta.
+
+
+# --------------------------------------------------------------------------#
+# 4. OTRAS REGLAS DE CLASIFICACIÓN
+# --------------------------------------------------------------------------#
+
+# Clasificación recursiva: Si un plato contiene algo que es un tipo de comida, el plato también lo es.
+X es_tipo_comida Y <- X es_tipo_comida Y, X contiene Z, Z es_tipo_comida Y.
