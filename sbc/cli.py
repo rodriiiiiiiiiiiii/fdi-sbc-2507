@@ -10,11 +10,6 @@ KB_DIR = Path("kb")
 FACTS_FILE = KB_DIR / "KB.txt"
 RULES_FILE = KB_DIR / "Reglas.txt"
 
-# Conjunto de verbos/sinónimos que tratamos como “consumir”
-RELACIONES_CONSUMO = {
-    "comer", "come", "poder", "puede", "beber", "tomar", "consumir", "ingerir", "puede_comer"
-}
-
 AYUDA_TEXTO = """
 
 Hechos:
@@ -22,15 +17,11 @@ Para añadir hechos escribe une tripleta seguida de un punto '.'.
 Para eliminar hechos pon “no ” delante para eliminar y un punto al final '.'.
 
 Consultas:
-Termina con “?” para preguntar
-También puedes preguntar sin “?” si hay variables (Mayúscula, ?x, * o _)
+Termina con “?” para preguntar por una tripleta.
+Si usas mayúsculas al inicio de un token, se interpreta como variable.
 - Mayúscula = variable
-- ?x = variable explícita
-- * o _ = variable anónima
 
 Consultas con razonamiento hacia atrás: razona si 'tripleta'?
-
-Sinónimos de consumo (tratados como “comer”): poder, puede, beber, tomar, consumir, ingerir
 
 Otros comandos:
 descubrir!   → encadenamiento hacia delante (derivar nuevos hechos)
@@ -73,7 +64,6 @@ def parsea_comandos(entrada: str):
       - Hecho que termina en '.'           -> ('assert', tripleta)
       - 'no ' + hecho que termina en '.'   -> ('retract', tripleta)
       - Consulta que termina en '?'        -> ('query', tripleta)
-      - Línea SIN '.' ni '?' pero con variables (Mayúscula/?/*/_) -> ('query', tripleta)
       - 'descubrir!'                       -> ('forward', None)
       - 'cargar!'                          -> ('reload', None)
       - 'ayuda'/'help'                     -> ('help', None)
@@ -119,18 +109,6 @@ def parsea_comandos(entrada: str):
         trip = convertir_linea_a_tripleta_preservando(com_sin_int)
         return ("query", trip) if trip else (None, None)
 
-    # Consulta implícita: presencia de variables sin '?' al final
-    trip = convertir_linea_a_tripleta_preservando(comando)
-    if trip:
-        s, r, o = trip
-        hay_vars = (
-            s in ("*", "_") or r in ("*", "_") or o in ("*", "_") or
-            s.startswith("?") or r.startswith("?") or o.startswith("?") or
-            var_mayuscula(s) or var_mayuscula(r) or var_mayuscula(o)
-        )
-        if hay_vars:
-            return ("query", trip)
-
     return None, None
 
 # ---------- carga KB ----------
@@ -172,8 +150,7 @@ def quitar_comillas(token: str) -> str:
 def convierte_consulta_a_patron(trip, kb):
     """
     Convierte consulta en patrón:
-      */_  ⇒ variable anónima
-      Mayúscula o ?x ⇒ variable
+      Mayúscula ⇒ variable
       "literal" ⇒ literal (sin comillas)
       En OBJETO, si literal no está en vocab → variable
       Literales se minúsculizan para encajar con KB.
@@ -182,21 +159,16 @@ def convierte_consulta_a_patron(trip, kb):
 
     def conv(token, idx):
         token = token.strip()
-        if token in ("*", "_"):
-            return f"?_{idx}"
         
-        if token.startswith("?") or var_mayuscula(token):
-            if token.startswith("?"):
-                var_name = token[1:]
-            else:
-                var_name = token
-            return "?" + quitar_tildes(quitar_comillas(var_name)).upper()
+        if var_mayuscula(token):
+            return quitar_tildes(quitar_comillas(token)).upper()
 
         if comillas(token):
             return quitar_comillas(token)
+        
         lit = token.lower()
         if idx == 2 and lit not in kb.vocab:
-            return "?" + quitar_tildes(token).upper()
+            return quitar_tildes(token).upper()
         return lit
 
     return (conv(s, 0), conv(r, 1), conv(o, 2))
@@ -219,7 +191,8 @@ def repl():
 
         cmd, payload = parsea_comandos(linea)
         if cmd is None:
-            print("Comandos: HECHO., no HECHO., CONSULTA(? o Mayúsculas), razona si TRIPLETA?, descubrir!, cargar!, ayuda, salir")
+            print("Comando no reconocido.")
+            print("Comandos: HECHO (.), (no) HECHO (.), CONSULTA (Mayúsculas), razona si TRIPLETA?, descubrir!, cargar!, ayuda, salir")
             continue
 
         if cmd in ("help", "ayuda"):
@@ -267,25 +240,24 @@ def repl():
             # ---- Política especial para “consumo”: permitir por defecto salvo evidencia ----
             s_raw, r_raw, o_raw = trip
 
-            s_es_var = var_mayuscula(s_raw) or s_raw.startswith("?")
-            r_es_var = var_mayuscula(r_raw) or r_raw.startswith("?")
-            o_es_var = var_mayuscula(o_raw) or o_raw.startswith("?")
+            s_es_var = var_mayuscula(s_raw)
+            r_es_var = var_mayuscula(r_raw)
+            o_es_var = var_mayuscula(o_raw)
 
-            s = normalizar_palabra(s_raw)
-            r = normalizar_relacion(r_raw)
-            o = normalizar_palabra(o_raw)
+            sin_vars = not (s_es_var or r_es_var or o_es_var)            
 
-            sin_vars = not (s_es_var or r_es_var or o_es_var)
+            # CASO SIN VARIABLES (Consulta de Existencia de Hecho Simple)
+            if sin_vars:
+                s = normalizar_palabra(s_raw)
+                r = normalizar_relacion(r_raw)
+                o = normalizar_palabra(o_raw)
 
-            if r in RELACIONES_CONSUMO and sin_vars:
-                kb.encadenar_adelante()  # idempotente
-                evita = kb.consultar((s, "evitar", o))
-                prohibe = kb.consultar((s, "prohibido", o))
-                print("No." if (evita or prohibe) else "Sí.")
+                sustituciones = kb.consultar((s, r, o))
+
+                print_sustituciones(sustituciones)
                 continue
-            # ------------------------------------------------------------------------------
-
-            # Transformar consulta general en patrón (variables flexibles)
+            
+            # CASO CON VARIABLES (Transformar consulta general y buscar sustituciones)
             patron = convierte_consulta_a_patron((s_raw, r_raw, o_raw), kb)
             sustituciones = kb.consultar(patron)
             print_sustituciones(sustituciones)
@@ -310,9 +282,6 @@ def main():
         sys.exit(1)
     repl()
 
-
-if __name__ == "__main__":
-    main()
 
 if __name__ == "__main__":
     main()
