@@ -19,7 +19,6 @@ def normalizar_palabra(palabra: str) -> str:
         
     return quitar_tildes(token_strip).lower()
 
-
 def normalizar_relacion(relacion: str) -> str:
     return quitar_tildes(relacion).strip().lower()
 
@@ -222,7 +221,7 @@ class BaseConocimiento:
                 total_añadidos += self._retroceso(indice + 1, premisas, conclusion, nueva_sust)
         return total_añadidos
     
-    def _buscar_atras(self, metas, sustitucion_actual, soluciones):
+    def _buscar_atras(self, metas, sustitucion_actual, soluciones, metas_visitadas):
         if not metas:
             soluciones.append(sustitucion_actual)
             return
@@ -231,22 +230,30 @@ class BaseConocimiento:
         resto_metas = metas[1:]
 
         objetivo_inst = aplicar_sustituciones(sustitucion_actual, objetivo)
+        
+        objetivo_hash = tuple(objetivo_inst)
+        # Si la meta ya está en el historial, ¡estamos en un ciclo! Paramos la recursión.
+        if objetivo_hash in metas_visitadas:
+            return
 
         for hecho in self.hechos:
             nueva_sustitucion = unificar_tripleta(objetivo_inst, hecho, sustitucion_actual)
             if nueva_sustitucion is not None:
-                self._buscar_atras(resto_metas, nueva_sustitucion, soluciones)
+                self._buscar_atras(resto_metas, nueva_sustitucion, soluciones, metas_visitadas)
+
+        metas_visitadas.add(objetivo_hash)
 
         for premisas, conclusion in self.reglas:
             nueva_sustitucion_cabecera = unificar_tripleta(objetivo_inst, conclusion, sustitucion_actual)
-            if nueva_sustitucion_cabecera is None:
-                continue
-
-            nuevas_metas = [aplicar_sustituciones(nueva_sustitucion_cabecera, p) for p in premisas] + resto_metas
-            self._buscar_atras(nuevas_metas, nueva_sustitucion_cabecera, soluciones)
+            if nueva_sustitucion_cabecera is not None:
+                nuevas_metas = [aplicar_sustituciones(nueva_sustitucion_cabecera, p) for p in premisas] + resto_metas
+                self._buscar_atras(nuevas_metas, nueva_sustitucion_cabecera, soluciones, metas_visitadas)
+        
+        metas_visitadas.remove(objetivo_hash)
+        
 
     def consultar_atras(self, patron):
         soluciones = []
-        self._buscar_atras([patron], {}, soluciones)
+        metas_visitadas = set() 
+        self._buscar_atras([patron], {}, soluciones, metas_visitadas)
         return soluciones
-
