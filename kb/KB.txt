@@ -1,3 +1,7 @@
+#########################################################
+####################### HECHOS ##########################
+#########################################################
+
 #-------------------------------------------------------#
 # -- GESTIÓN DE ALÉRGENOS Y RESTRICCIONES DIETÉTICAS -- #
 #-------------------------------------------------------#
@@ -41,6 +45,7 @@ almendra contiene frutos_secos
 marisco contiene yodo
 cerveza contiene alcohol
 vino contiene alcohol
+ron contiene alcohol
 chorizo contiene cerdo
 pasta contiene harina
 malta contiene gluten
@@ -388,3 +393,54 @@ cerveza_lager marida hamburguesa
 cerveza_ipa marida curry
 ron marida chocolate
 tequila marida picante
+
+#########################################################
+####################### REGLAS ##########################
+#########################################################
+
+# --------------------------------------------------------------------------#
+# REGLA DE TRANSITIVIDAD
+# --------------------------------------------------------------------------#
+
+A contiene C <- A contiene B, B contiene C.
+
+
+# --------------------------------------------------------------------------#
+# REGLAS DE GESTIÓN DE RESTRICCIONES Y ALERGENOS
+# --------------------------------------------------------------------------#
+
+# Evitar por restricción directa (hecho base)
+U evitar S <- U alergico S.
+U evitar S <- U intolerante S.
+U evitar S <- U prohibido S.
+
+# Evitar por clasificación de dieta
+U evitar SUSTANCIA <- U es TIPO, TIPO evitar SUSTANCIA.
+
+# Evitar por contenido de ingrediente prohibido
+U evitar A <- U alergico S, A contiene S.
+U evitar A <- U intolerante S, A contiene S.
+U evitar A <- U prohibido S, A contiene S.
+
+# Evitar por clasificación + ingrediente
+U evitar A <- U es C, C alergico S, A contiene S.
+U evitar A <- U es C, C evitar S, A contiene S.
+
+# Propagación de evitación
+U evitar P <- U evitar A, P contiene A.
+
+
+# --------------------------------------------------------------------------#
+# REGLAS DE MARIDAJES Y COMBINACIONES GASTRONÓMICAS
+# --------------------------------------------------------------------------#
+
+CARNE sugerencia_maridaje vino_tinto <- CARNE asar parrilla.
+PLATO sugerencia_aderezo miel <- PLATO contiene INGREDIENTE, INGREDIENTE es fruta.
+PLATO marida_bien_con BEBIDA <- BEBIDA es TIPO_BEBIDA, TIPO_BEBIDA marida PLATO.
+
+# --------------------------------------------------------------------------#
+# OTRAS REGLAS DE CLASIFICACIÓN
+# --------------------------------------------------------------------------#
+
+# Clasificación recursiva: Si un plato contiene algo que es un tipo de comida, el plato también lo es.
+X es_tipo_comida Y <- X contiene Z, Z es_tipo_comida Y.
