@@ -7,8 +7,7 @@ import shlex
 from .engine import BaseConocimiento, partir_tripleta, normalizar_palabra, normalizar_relacion, quitar_tildes
 
 KB_DIR = Path("kb")
-FACTS_FILE = KB_DIR / "KB.txt"
-RULES_FILE = KB_DIR / "Reglas.txt"
+FACTS_AND_RULES_FILE = KB_DIR / "KB.txt"
 
 AYUDA_TEXTO = """
 
@@ -116,8 +115,7 @@ def parsea_comandos(entrada: str):
 def carga_kb():
     kb = BaseConocimiento()
 
-    hechos = kb.cargar_hechos_archivo(FACTS_FILE)
-    reglas = kb.cargar_reglas_archivo(RULES_FILE)
+    hechos, reglas = kb.cargar_hechos_y_reglas(FACTS_AND_RULES_FILE)
     kb.encadenar_adelante()  # tener deducciones listas
 
     print(
