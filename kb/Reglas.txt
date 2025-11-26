@@ -46,4 +46,5 @@ sugerencia_aderezo(PLATO, miel) <- PLATO contiene INGREDIENTE, INGREDIENTE es fr
 # --------------------------------------------------------------------------#
 
 # Clasificación recursiva: Si un plato contiene algo que es un tipo de comida, el plato también lo es.
-X es_tipo_comida Y <- X es_tipo_comida Y, X contiene Z, Z es_tipo_comida Y.
+X es_tipo_comida Y <- X contiene Z, Z es_tipo_comida Y.
+
