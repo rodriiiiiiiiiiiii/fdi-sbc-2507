@@ -106,60 +106,47 @@ class BaseConocimiento:
                 v.add(tok)
         self.vocab = v
 
-    # ----------------- carga ------------------------
-    def cargar_hechos_archivo(self, ruta: Path):
-        nuevos = 0
+    # ----------------- carga ------------------------    
+    def cargar_hechos_y_reglas(self, ruta: Path):
+        self.hechos_base = set()
+        self.reglas = []
+
         if not Path(ruta).exists():
-            return 0
+            return 0, 0
         
         try:
             texto = Path(ruta).read_text(encoding="utf-8")
         except Exception as e:
-            return 0
-
-        lineas = texto.splitlines()
+            return 0, 0
         
+        lineas = texto.splitlines()
+        nuevos_hechos = 0
+        nuevas_reglas = 0
+
         for linea in lineas:
-
-            linea = linea.strip()
-            if not linea or linea.startswith('#') or linea.startswith('-'):
+            linea_strip = linea.strip()
+            if not linea_strip or linea_strip.startswith('#'):
                 continue
 
-            t = partir_tripleta(linea)
-            if t is None:
-                continue
+            # Detectar si es una REGLA (contiene ' <- ')
+            if '<-' in linea_strip:
+                r = parsear_regla(linea_strip)
+                if r is not None:
+                    self.reglas.append(r)
+                    nuevas_reglas += 1
 
-            if t not in self.hechos_base:
-                self.hechos_base.add(t)
-                nuevos += 1
-
+            # Si NO es una regla, intentar parsear como HECHO
+            else:
+                t = partir_tripleta(linea_strip)
+                if t is not None:
+                    if t not in self.hechos_base:
+                        self.hechos_base.add(t)
+                        nuevos_hechos += 1
+        
         self.hechos = set(self.hechos_base)
         self._reconstruir_vocabulario()
-        return nuevos
-
-    def cargar_reglas_archivo(self, ruta: Path):
-        nuevas = 0
-        if not Path(ruta).exists():
-            return 0
-        
-        try:
-            texto = Path(ruta).read_text(encoding="utf-8")
-        except Exception as e:
-            return 0
-        
-        lineas = texto.splitlines()
-        self.reglas = []
-        for linea in lineas:
-            linea = linea.strip()
-            if not linea or linea.startswith('#') or linea.startswith('-'):
-                continue
-
-            r = parsear_regla(linea)
-            if r is None:
-                continue
-            self.reglas.append(r)
-            nuevas += 1
-        return nuevas
+    
+        return nuevos_hechos, nuevas_reglas
 
     # ----------------- edición de hechos -------------
     def afirmar_hecho(self, tripleta):
@@ -230,9 +217,9 @@ class BaseConocimiento:
         resto_metas = metas[1:]
 
         objetivo_inst = aplicar_sustituciones(sustitucion_actual, objetivo)
-        
         objetivo_hash = tuple(objetivo_inst)
-        # Si la meta ya está en el historial, ¡estamos en un ciclo! Paramos la recursión.
+        
+        # Si la meta ya está en el historial, Paramos la recursión.
         if objetivo_hash in metas_visitadas:
             return
 
