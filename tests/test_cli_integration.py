@@ -207,6 +207,7 @@ def test_descubrir_encadena_hechos(kb_sin_encadenar, capsys):
     # Queremos asegurarnos de que no ha dicho "Derivados 0 hechos nuevos."
     assert "Derivados 0 hechos nuevos." not in out
 
+
 if __name__ == "__main__":
     # Esto permite ejecutar el archivo directamente con python
     # python tests/test_integration.py
