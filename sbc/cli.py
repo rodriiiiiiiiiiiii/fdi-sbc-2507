@@ -4,7 +4,13 @@ from pathlib import Path
 import sys
 import shlex
 
-from .engine import BaseConocimiento, partir_tripleta, normalizar_palabra, normalizar_relacion, quitar_tildes
+from .engine import (
+    BaseConocimiento,
+    partir_tripleta,
+    normalizar_palabra,
+    normalizar_relacion,
+    quitar_tildes,
+)
 
 KB_DIR = Path("kb")
 FACTS_AND_RULES_FILE = KB_DIR / "KB.txt"
@@ -31,8 +37,12 @@ salir        → salir del programa
 
 # ---------- util de parsing en CLI ----------
 
+
 def comillas(token: str) -> bool:
-    return (token.startswith('"') and token.endswith('"')) or (token.startswith("'") and token.endswith("'"))
+    return (token.startswith('"') and token.endswith('"')) or (
+        token.startswith("'") and token.endswith("'")
+    )
+
 
 def convertir_linea_a_tripleta_preservando(line: str):
     """Divide en (s, r, o) preservando mayúsculas y comillas (soporta objeto con espacios)."""
@@ -47,6 +57,7 @@ def convertir_linea_a_tripleta_preservando(line: str):
     o = " ".join(parts[2:])
     return (s, r, o)
 
+
 def var_mayuscula(token: str) -> bool:
     """Si NO está entre comillas, NO empieza por '?' y empieza por mayúscula ⇒ variable."""
     if not token:
@@ -56,6 +67,7 @@ def var_mayuscula(token: str) -> bool:
     if comillas(token):
         return False
     return token[0].isupper()
+
 
 def parsea_comandos(entrada: str):
     """
@@ -68,7 +80,7 @@ def parsea_comandos(entrada: str):
       - 'ayuda'/'help'                     -> ('help', None)
       - 'salir'                            -> ('exit', None)
     """
-    
+
     comando = entrada.strip()
     if not comando:
         return None, None
@@ -92,15 +104,14 @@ def parsea_comandos(entrada: str):
         trip = partir_tripleta(com_sin_punto)
         return ("assert", trip) if trip else (None, None)
 
-
     # Consulta con encadenamiento hacia atrás: 'razona si'
-    if comando_low.startswith('razona si'):
-        resto = comando[len('razona si'):].strip()
-        if not resto.endswith('?'):
+    if comando_low.startswith("razona si"):
+        resto = comando[len("razona si") :].strip()
+        if not resto.endswith("?"):
             return None, None
         sin_q = resto[:-1].strip()
         trip = convertir_linea_a_tripleta_preservando(sin_q)
-        return ('bquery', trip) if trip else (None, None)
+        return ("bquery", trip) if trip else (None, None)
 
     # Consulta explícita: "... ?"
     if comando.endswith("?"):
@@ -110,7 +121,9 @@ def parsea_comandos(entrada: str):
 
     return None, None
 
+
 # ---------- carga KB ----------
+
 
 def carga_kb():
     kb = BaseConocimiento()
@@ -121,29 +134,33 @@ def carga_kb():
     print(
         f"KB cargada: {hechos} hechos, {reglas if reglas else 0} reglas "
         f"({'por defecto' if reglas == 0 else 'desde fichero'}).\n",
-        flush=True
+        flush=True,
     )
 
     # Banner de ayuda al iniciar
     print(AYUDA_TEXTO, flush=True)
     return kb
 
+
 # ---------- helpers de impresión / transformación ----------
 
+
 def print_sustituciones(substs):
-    if not substs:            # no hay sustituciones
+    if not substs:  # no hay sustituciones
         print("No.", flush=True)
         return
     only_empty = all(len(d) == 0 for d in substs)
-    if only_empty:            # solo sustituciones vacías
+    if only_empty:  # solo sustituciones vacías
         print("Sí.", flush=True)
         return
     for i, theta in enumerate(substs, 1):
         asignaciones = ", ".join(f"{k} = {v}" for k, v in theta.items())
         print(f"{i}) {asignaciones}", flush=True)
 
+
 def quitar_comillas(token: str) -> str:
     return token[1:-1] if comillas(token) else token
+
 
 def convierte_consulta_a_patron(trip, kb):
     """
@@ -157,13 +174,13 @@ def convierte_consulta_a_patron(trip, kb):
 
     def conv(token, idx):
         token = token.strip()
-        
+
         if var_mayuscula(token):
             return quitar_tildes(quitar_comillas(token)).upper()
 
         if comillas(token):
             return quitar_comillas(token)
-        
+
         lit = token.lower()
         if idx == 2 and lit not in kb.vocab:
             return quitar_tildes(token).upper()
@@ -171,7 +188,9 @@ def convierte_consulta_a_patron(trip, kb):
 
     return (conv(s, 0), conv(r, 1), conv(o, 2))
 
+
 # ---------- REPL ----------
+
 
 def repl():
     kb = carga_kb()
@@ -190,7 +209,9 @@ def repl():
         cmd, payload = parsea_comandos(linea)
         if cmd is None:
             print("Comando no reconocido.")
-            print("Comandos: HECHO (.), (no) HECHO (.), CONSULTA (Mayúsculas), razona si TRIPLETA?, descubrir!, cargar!, ayuda, salir")
+            print(
+                "Comandos: HECHO (.), (no) HECHO (.), CONSULTA (Mayúsculas), razona si TRIPLETA?, descubrir!, cargar!, ayuda, salir"
+            )
             continue
 
         if cmd in ("help", "ayuda"):
@@ -242,7 +263,7 @@ def repl():
             r_es_var = var_mayuscula(r_raw)
             o_es_var = var_mayuscula(o_raw)
 
-            sin_vars = not (s_es_var or r_es_var or o_es_var)            
+            sin_vars = not (s_es_var or r_es_var or o_es_var)
 
             # CASO SIN VARIABLES (Consulta de Existencia de Hecho Simple)
             if sin_vars:
@@ -254,23 +275,22 @@ def repl():
 
                 print_sustituciones(sustituciones)
                 continue
-            
+
             # CASO CON VARIABLES (Transformar consulta general y buscar sustituciones)
             patron = convierte_consulta_a_patron((s_raw, r_raw, o_raw), kb)
             sustituciones = kb.consultar(patron)
             print_sustituciones(sustituciones)
             continue
 
-        if cmd == 'bquery':
+        if cmd == "bquery":
             trip = payload
             if trip is None:
-                print('Formato de consulta invalido')
+                print("Formato de consulta invalido")
                 continue
             patron = convierte_consulta_a_patron(trip, kb)
             sustituciones = kb.consultar_atras(patron)
             print_sustituciones(sustituciones)
             continue
-
 
 
 def main():
