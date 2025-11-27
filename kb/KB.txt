@@ -64,13 +64,17 @@ pizza contiene pan
 pizza contiene bacon
 pizza contiene queso
 
-lasaña contiene carne
-carne necesita 100g
+lasaña contiene carne_picada
+carne_picada necesita 100g
+carne_picada es carne
 lasaña contiene bechamel
 bechamel necesita 50ml
-lasaña contiene queso
-lasaña contiene pasta
-pasta necesita 150g
+lasaña contiene queso_lasana
+queso_lasana necesita 6u
+queso_lasana es queso
+lasaña contiene pasta_lasana
+pasta_lasana necesita 150g
+pasta_lasana es pasta
 
 cangrejo contiene marisco
 percebe contiene marisco
@@ -78,12 +82,15 @@ langosta contiene marisco
 necora contiene marisco
 cigala contiene marisco
 
-hamburguesa contiene pan
-pan necesita 1u
-hamburguesa contiene carne
-carne necesita 200g
-hamburguesa contiene queso
-queso necesita 1u
+hamburguesa contiene pan_hamburguesa
+pan_hamburguesa necesita 1u
+pan_hamburguesa es pan
+hamburguesa contiene carne_hamburguesa
+carne_hamburguesa necesita 200g
+carne_hamburguesa es carne
+hamburguesa contiene queso_hamburguesa
+queso_hamburguesa necesita 1u
+queso_hamburguesa es queso
 hamburguesa contiene bacon
 
 tarta_de_chocolate contiene tarta
@@ -158,12 +165,15 @@ sandwich contiene queso
 sandwich contiene lechuga
 
 tarta_de_queso contiene tarta
-tarta_de_queso contiene queso
-queso necesita 400g
-tarta_de_queso contiene leche
-leche necesita 100ml
-tarta_de_queso contiene huevo
-huevo necesita 3u
+tarta_de_queso contiene queso_fresco
+queso_fresco necesita 400g
+queso_fresco es queso
+tarta_de_queso contiene leche_fresca
+leche_fresca necesita 100ml
+leche_fresca es leche
+tarta_de_queso contiene huevo_tarta
+huevo_tarta necesita 3u
+huevo_tarta es huevo
 
 macedonia contiene manzana
 macedonia contiene platano
@@ -388,6 +398,8 @@ cerdo es carne_blanca
 
 # Maridajes específicos
 vino_blanco_seco marida marisco
+vino_blanco_seco marida pescado_azul
+vino_tinto marida carne_roja
 vino_rosado marida ensalada_cesar
 cerveza_lager marida hamburguesa
 cerveza_ipa marida curry
@@ -403,7 +415,8 @@ tequila marida picante
 # --------------------------------------------------------------------------#
 
 A contiene C <- A contiene B, B contiene C.
-
+A contiene C <- A contiene B, B es C.
+I se_usa_en P <- P contiene I.
 
 # --------------------------------------------------------------------------#
 # REGLAS DE GESTIÓN DE RESTRICCIONES Y ALERGENOS
@@ -428,14 +441,42 @@ U evitar A <- U es C, C evitar S, A contiene S.
 
 # Propagación de evitación
 U evitar P <- U evitar A, P contiene A.
+A evitar S <- A contiene B, B evitar S.
 
+# --------------------------------------------------------------------------#
+# REGLAS DE GESTIÓN DE DESPENSA Y CANTIDADES
+# --------------------------------------------------------------------------#
+
+PLATO necesita CANTIDAD <- PLATO contiene INGREDIENTE, INGREDIENTE necesita CANTIDAD.
+comprar INGREDIENTE <- cocinar PLATO, PLATO contiene INGREDIENTE.
+
+# --------------------------------------------------------------------------#
+# REGLAS DE CLASIFICACIÓN Y TIPOLOGÍA
+# --------------------------------------------------------------------------#
+
+# Basado en Dietas
+P es_tipo_comida carnivoro <- P contiene carne.
+P es_tipo_comida del_mar <- P contiene pescado.
+P es_tipo_comida del_mar <- P contiene marisco.
+
+# Clasificacion inferida
+P es_plato_fuerte <- P contiene carne.
+P es_plato_fuerte <- P contiene pescado.
+P es_postre <- P contiene azucar.
+P es_postre <- P contiene chocolate.
+P es_postre <- P contiene fruta.
 
 # --------------------------------------------------------------------------#
 # REGLAS DE MARIDAJES Y COMBINACIONES GASTRONÓMICAS
 # --------------------------------------------------------------------------#
 
-CARNE sugerencia_maridaje vino_tinto <- CARNE asar parrilla.
+PLATO sugerencia_maridaje vino_tinto <- PLATO contiene I, I es carne_roja.
+PLATO sugerencia_maridaje vino_blanco_seco <- PLATO contiene I, I es pescado_azul.
+PLATO sugerencia_maridaje vino_blanco_seco <- PLATO contiene I, I es marisco.
+PLATO sugerencia_maridaje vino_blanco_dulce <- PLATO contiene I, I es sabor_acido.
 PLATO sugerencia_aderezo miel <- PLATO contiene INGREDIENTE, INGREDIENTE es fruta.
+
+# Propagación de maridaje
 PLATO marida_bien_con BEBIDA <- BEBIDA es TIPO_BEBIDA, TIPO_BEBIDA marida PLATO.
 
 # --------------------------------------------------------------------------#
