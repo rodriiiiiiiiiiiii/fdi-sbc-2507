@@ -1,8 +1,6 @@
 from pathlib import Path
 import unicodedata
 
-# Sinónimos de "comer" (se normalizan a "comer")
-verbos_comer = ["comer", "poder", "puede", "beber", "tomar", "consumir", "ingerir", "puede_comer"]
 
 def quitar_tildes(texto: str) -> str:
     texto_norm = unicodedata.normalize("NFD", texto)
@@ -12,27 +10,34 @@ def quitar_tildes(texto: str) -> str:
             resultado += c
     return resultado
 
+
 def normalizar_palabra(palabra: str) -> str:
-    if palabra.startswith("?"):
-        return palabra
-    palabra = palabra.strip().lower()
-    return quitar_tildes(palabra)
+    if not palabra:
+        return ""
+
+    token_strip = palabra.strip()
+    if token_strip and token_strip[0].isupper() and not token_strip.startswith("?"):
+        return quitar_tildes(token_strip).upper()
+
+    return quitar_tildes(token_strip).lower()
+
 
 def normalizar_relacion(relacion: str) -> str:
-    r = quitar_tildes(relacion).strip().lower()
-    if r in verbos_comer:
-        return "comer"
-    return r
+    return quitar_tildes(relacion).strip().lower()
+
 
 def partir_tripleta(linea: str):
     if linea is None:
         return None
+
     linea = linea.strip()
-    if not linea:
+    if not linea or linea.startswith("#") or linea.startswith("-"):
         return None
+
     partes = linea.split()
     if len(partes) < 3:
         return None
+
     s = normalizar_palabra(partes[0])
     r = normalizar_relacion(partes[1])
     o = normalizar_palabra(" ".join(partes[2:]))
@@ -42,30 +47,30 @@ def partir_tripleta(linea: str):
 def parsear_regla(linea: str):
     if linea is None:
         return None
-    
-    linea = linea.split('#', 1)[0].strip()
-    if linea == '':
+
+    linea = linea.split("#", 1)[0].strip()
+    if linea == "":
         return None
-    
+
     if "[" in linea:
-        linea = linea.split('[', 1)[0].strip()
-    
-    if linea.endswith('.'):
+        linea = linea.split("[", 1)[0].strip()
+
+    if linea.endswith("."):
         linea = linea[:-1].strip()
-    
-    if '<-' not in linea:
+
+    if "<-" not in linea:
         return None
-    
-    cabeza_txt, cuerpo_txt = linea.split('<-', 1)
+
+    cabeza_txt, cuerpo_txt = linea.split("<-", 1)
     cabeza_txt = cabeza_txt.strip()
     cuerpo_txt = cuerpo_txt.strip()
 
     conclusion = partir_tripleta(cabeza_txt)
     if conclusion is None:
         return None
-        
+
     premisas = []
-    for parte in cuerpo_txt.split(','):
+    for parte in cuerpo_txt.split(","):
         parte = parte.strip()
         if not parte:
             continue
@@ -77,10 +82,12 @@ def parsear_regla(linea: str):
 
     if not premisas:
         return None
-            
+
     return (premisas, conclusion)
 
+
 from .unify import unificar_tripleta, aplicar_sustituciones
+
 
 class BaseConocimiento:
     """
@@ -90,6 +97,7 @@ class BaseConocimiento:
       - reglas: lista de (premisas, conclusion)
       - vocab: conjunto de tokens vistos en S, R y palabras de O (para el CLI)
     """
+
     def __init__(self):
         self.hechos_base = set()
         self.hechos = set()
@@ -99,44 +107,54 @@ class BaseConocimiento:
     # ----------------- util interno -----------------
     def _reconstruir_vocabulario(self):
         v = set()
-        for (s, r, o) in self.hechos:
-            v.add(s); v.add(r)
+        for s, r, o in self.hechos:
+            v.add(s)
+            v.add(r)
             for tok in o.split():
                 v.add(tok)
         self.vocab = v
 
     # ----------------- carga ------------------------
-    def cargar_hechos_archivo(self, ruta: Path):
-        nuevos = 0
+    def cargar_hechos_y_reglas(self, ruta: Path):
+        self.hechos_base = set()
+        self.reglas = []
+
         if not Path(ruta).exists():
-            return 0
-        texto = Path(ruta).read_text(encoding="utf-8")
+            return 0, 0
+
+        try:
+            texto = Path(ruta).read_text(encoding="utf-8")
+        except Exception as e:
+            return 0, 0
+
         lineas = texto.splitlines()
+        nuevos_hechos = 0
+        nuevas_reglas = 0
+
         for linea in lineas:
-            t = partir_tripleta(linea)
-            if t is None:
+            linea_strip = linea.strip()
+            if not linea_strip or linea_strip.startswith("#"):
                 continue
-            if t not in self.hechos_base:
-                self.hechos_base.add(t)
-                nuevos += 1
+
+            # Detectar si es una REGLA (contiene ' <- ')
+            if "<-" in linea_strip:
+                r = parsear_regla(linea_strip)
+                if r is not None:
+                    self.reglas.append(r)
+                    nuevas_reglas += 1
+
+            # Si NO es una regla, intentar parsear como HECHO
+            else:
+                t = partir_tripleta(linea_strip)
+                if t is not None:
+                    if t not in self.hechos_base:
+                        self.hechos_base.add(t)
+                        nuevos_hechos += 1
+
         self.hechos = set(self.hechos_base)
         self._reconstruir_vocabulario()
-        return nuevos
 
-    def cargar_reglas_archivo(self, ruta: Path):
-        nuevas = 0
-        if not Path(ruta).exists():
-            return 0
-        texto = Path(ruta).read_text(encoding="utf-8")
-        lineas = texto.splitlines()
-        self.reglas = []
-        for linea in lineas:
-            r = parsear_regla(linea)
-            if r is None:
-                continue
-            self.reglas.append(r)
-            nuevas += 1
-        return nuevas
+        return nuevos_hechos, nuevas_reglas
 
     # ----------------- edición de hechos -------------
     def afirmar_hecho(self, tripleta):
@@ -176,6 +194,9 @@ class BaseConocimiento:
                 if añadidos > 0:
                     total_nuevos += añadidos
                     hubo_cambio = True
+            if not hubo_cambio and total_nuevos == 0:
+                break
+
         self._reconstruir_vocabulario()
         return total_nuevos
 
@@ -192,33 +213,57 @@ class BaseConocimiento:
         for hecho in list(self.hechos):
             nueva_sust = unificar_tripleta(patron, hecho, sustitucion)
             if nueva_sust is not None:
-                total_añadidos += self._retroceso(indice + 1, premisas, conclusion, nueva_sust)
+                total_añadidos += self._retroceso(
+                    indice + 1, premisas, conclusion, nueva_sust
+                )
         return total_añadidos
-    
-    def _buscar_atras(self, metas, sustitucion_actual, soluciones):
+
+    def _buscar_atras(self, metas, sustitucion_actual, soluciones, metas_visitadas):
         if not metas:
             soluciones.append(sustitucion_actual)
             return
-        
+
         objetivo = metas[0]
         resto_metas = metas[1:]
 
         objetivo_inst = aplicar_sustituciones(sustitucion_actual, objetivo)
+        objetivo_hash = tuple(objetivo_inst)
+
+        # Si la meta ya está en el historial, Paramos la recursión.
+        if objetivo_hash in metas_visitadas:
+            return
 
         for hecho in self.hechos:
-            nueva_sustitucion = unificar_tripleta(objetivo_inst, hecho, sustitucion_actual)
+            nueva_sustitucion = unificar_tripleta(
+                objetivo_inst, hecho, sustitucion_actual
+            )
             if nueva_sustitucion is not None:
-                self._buscar_atras(resto_metas, nueva_sustitucion, soluciones)
+                self._buscar_atras(
+                    resto_metas, nueva_sustitucion, soluciones, metas_visitadas
+                )
+
+        metas_visitadas.add(objetivo_hash)
 
         for premisas, conclusion in self.reglas:
-            nueva_sustitucion_cabecera = unificar_tripleta(objetivo_inst, conclusion, sustitucion_actual)
-            if nueva_sustitucion_cabecera is None:
-                continue
+            nueva_sustitucion_cabecera = unificar_tripleta(
+                objetivo_inst, conclusion, sustitucion_actual
+            )
+            if nueva_sustitucion_cabecera is not None:
+                nuevas_metas = [
+                    aplicar_sustituciones(nueva_sustitucion_cabecera, p)
+                    for p in premisas
+                ] + resto_metas
+                self._buscar_atras(
+                    nuevas_metas,
+                    nueva_sustitucion_cabecera,
+                    soluciones,
+                    metas_visitadas,
+                )
 
-            nuevas_metas = [aplicar_sustituciones(nueva_sustitucion_cabecera, p) for p in premisas] + resto_metas
-            self._buscar_atras(nuevas_metas, nueva_sustitucion_cabecera, soluciones)
+        metas_visitadas.remove(objetivo_hash)
 
     def consultar_atras(self, patron):
         soluciones = []
-        self._buscar_atras([patron], {}, soluciones)
+        metas_visitadas = set()
+        self._buscar_atras([patron], {}, soluciones, metas_visitadas)
         return soluciones
