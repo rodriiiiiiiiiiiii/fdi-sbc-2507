@@ -9,19 +9,45 @@
 usuario intolerante gluten
 usuario intolerante lactosa
 usuario alergico frutos_secos
-usuario es celiaco
-usuario es vegetariano
-usuario es diabetico
 usuario evitar alcohol
 usuario prohibido cerdo
 usuario intolerante soja
 usuario evitar picante
 usuario evitar yodo
+usuario es celiaco
+usuario es vegetariano
+usuario es diabetico
 
 # Clasificación de Dietas / Restricciones
 celiaco alergico gluten
-vegetariano evitar pescado
 diabetico evitar azucar
+vegetariano evitar carne
+vegetariano evitar pescado
+vegetariano evitar marisco
+vegano evitar carne
+vegano evitar pescado
+vegano evitar marisco
+vegano evitar lacteo
+vegano evitar huevo
+vegano evitar miel
+musulman evitar cerdo
+musulman evitar alcohol
+judio evitar cerdo
+judio evitar marisco
+carnivoro comer carne
+carnivoro comer carne_roja
+paleo comer carne
+paleo comer pescado
+paleo comer fruta
+paleo comer verdura
+cetogenica comer grasa
+cetogenica comer carne
+cetogenica comer pescado
+deportista comer proteina
+deportista comer carbohidrato
+goloso comer dulce
+infantil comer pasta
+infantil comer dulce
 
 
 #-------------------------------------------------------#
@@ -386,15 +412,104 @@ cerveza marinar carne
 vino reducir sarten
 
 #-------------------------------------------------------#
-# ------- TAREAS DE PREPARACIÓN Y MARIDAJES BASE ------ #
+# ----- CLASIFIACIÓN DE ALIMENTOS Y MARIDAJES BASE ---- #
 #-------------------------------------------------------#
 # Clasificación de Sabores/Tipos
-tomate es sabor_acido
-queso es lacteo
-esparragos es amargo
-salmon es pescado_azul
+# Carnes
+ternera es carne
+cerdo es carne
+pollo es carne
+hamburguesa es carne
+jamon es carne
+bacon es carne
+chorizo es carne
 ternera es carne_roja
+buey es carne_roja
+pollo es carne_blanca
 cerdo es carne_blanca
+
+# Pescados y Mariscos
+salmon es pescado
+atun es pescado
+merluza es pescado
+bacalao es pescado
+anchoa es pescado
+salmon es pescado_azul
+atun es pescado_azul
+merluza es pescado_blanco
+bacalao es pescado_blanco
+gamba es marisco
+mejillones es marisco
+almejas es marisco
+cigala es marisco
+langosta es marisco
+
+# Vegetales y Verduras
+tomate es verdura
+lechuga es verdura
+cebolla es verdura
+pimiento es verdura
+pepino es verdura
+zanahoria es verdura
+calabacin es verdura
+berenjena es verdura
+espinaca es verdura
+brocoli es verdura
+coliflor es verdura
+esparragos es verdura
+ajo es verdura
+
+# Frutas
+manzana es fruta
+platano es fruta
+fresa es fruta
+naranja es fruta
+melon es fruta
+sandia es fruta
+piña es fruta
+uvas es fruta
+kiwi es fruta
+mango es fruta
+pera es fruta
+limon es fruta
+coco es fruta
+
+# Lácteos y Derivados
+leche es lacteo
+queso es lacteo
+mantequilla es lacteo
+nata es lacteo
+yogur es lacteo
+helado es lacteo
+bechamel es lacteo
+
+# Cereales y Carbohidratos
+pan es cereal
+pasta es cereal
+arroz es cereal
+harina es cereal
+maiz es cereal
+masa es cereal
+
+# Otros
+huevo es proteina
+azucar es dulce
+chocolate es dulce
+miel es dulce
+vinagre es acido
+limon es acido
+sal es condimento
+pimienta es condimento
+aceite es grasa
+tomate es sabor_acido
+esparragos es amargo
+
+# Bebidas (Para maridajes)
+vino_tinto es vino
+vino_blanco es vino
+vino_rosado es vino
+cerveza_lager es cerveza
+cerveza_ipa es cerveza
 
 # Maridajes específicos
 vino_blanco_seco marida marisco
@@ -465,6 +580,14 @@ P es_plato_fuerte <- P contiene pescado.
 P es_postre <- P contiene azucar.
 P es_postre <- P contiene chocolate.
 P es_postre <- P contiene fruta.
+
+# --------------------------------------------------------------------------#
+# REGLAS DE PREFERENCIA Y RECOMENDACIÓN (Lógica Positiva 'comer')
+# --------------------------------------------------------------------------#
+
+U comer A <- U comer TIPO, A es TIPO.
+U comer P <- U comer INGREDIENTE, P contiene INGREDIENTE.
+U comer P <- U comer TIPO, P es_tipo_comida TIPO.
 
 # --------------------------------------------------------------------------#
 # REGLAS DE MARIDAJES Y COMBINACIONES GASTRONÓMICAS
