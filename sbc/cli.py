@@ -179,9 +179,10 @@ def convierte_consulta_a_patron(trip, kb):
             return quitar_tildes(quitar_comillas(token)).upper()
 
         if comillas(token):
-            return quitar_comillas(token)
-
-        lit = token.lower()
+            return quitar_tildes(quitar_comillas(token))
+        
+        lit = quitar_tildes(token).lower()
+        
         if idx == 2 and lit not in kb.vocab:
             return quitar_tildes(token).upper()
         return lit
