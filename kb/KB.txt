@@ -10,7 +10,6 @@ usuario intolerante gluten
 usuario intolerante lactosa
 usuario alergico frutos_secos
 usuario evitar alcohol
-usuario prohibido cerdo
 usuario intolerante soja
 usuario evitar picante
 usuario evitar yodo
@@ -647,4 +646,3 @@ PLATO marida_bien_con BEBIDA <- BEBIDA es TIPO_BEBIDA, TIPO_BEBIDA marida PLATO.
 
 # Clasificación recursiva: Si un plato contiene algo que es un tipo de comida, el plato también lo es.
 X es_tipo_comida Y <- X contiene Z, Z es_tipo_comida Y.
-
