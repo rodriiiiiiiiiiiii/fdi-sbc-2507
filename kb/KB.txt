@@ -412,9 +412,8 @@ cerveza marinar carne
 vino reducir sarten
 
 #-------------------------------------------------------#
-# ----- CLASIFIACIÓN DE ALIMENTOS Y MARIDAJES BASE ---- #
+# ------------- CLASIFIACIÓN DE ALIMENTOS  ------------ #
 #-------------------------------------------------------#
-# Clasificación de Sabores/Tipos
 # Carnes
 ternera es carne
 cerdo es carne
@@ -427,6 +426,8 @@ ternera es carne_roja
 buey es carne_roja
 pollo es carne_blanca
 cerdo es carne_blanca
+carne_blanca es carne
+carne_roja es carne
 
 # Pescados y Mariscos
 salmon es pescado
@@ -443,6 +444,8 @@ mejillones es marisco
 almejas es marisco
 cigala es marisco
 langosta es marisco
+pescado_azul es pescado
+pescado_blanco es pescado
 
 # Vegetales y Verduras
 tomate es verdura
@@ -506,20 +509,54 @@ esparragos es amargo
 
 # Bebidas (Para maridajes)
 vino_tinto es vino
-vino_blanco es vino
+vino_blanco_seco es vino
+vino_blanco_dulce es vino
 vino_rosado es vino
+vino_dulce es vino
+cava es vino
+manzanilla es vino
+vermut es vino
 cerveza_lager es cerveza
 cerveza_ipa es cerveza
+cerveza_negra es cerveza
+cerveza_trigo es cerveza
+ron es destilado
+tequila es destilado
+gin es destilado
+whisky es destilado
+agua es bebida_neutra
+cola es refresco
 
-# Maridajes específicos
-vino_blanco_seco marida marisco
-vino_blanco_seco marida pescado_azul
-vino_tinto marida carne_roja
-vino_rosado marida ensalada_cesar
-cerveza_lager marida hamburguesa
-cerveza_ipa marida curry
-ron marida chocolate
-tequila marida picante
+#-------------------------------------------------------#
+# -------------- MARIDAJES LÓGICA DIFUSA  ------------- #
+#-------------------------------------------------------#
+# Clasicos
+vino_tinto marida carne_roja [1.0]
+cava marida ostras [1.0]
+vino_blanco_seco marida marisco [0.95]
+manzanilla marida jamon [0.95]
+vino_dulce marida postre [0.9]
+
+# Buenas combinaciones
+vino_rosado marida ensalada_cesar [0.8]
+cerveza_lager marida hamburguesa [0.85]
+ron marida chocolate [0.85]
+vino_blanco_seco marida pescado_azul [0.7]
+vino_tinto_joven marida pizza [0.8]
+vermut marida aceitunas [0.85]
+vino_blanco marida pollo [0.75]
+
+# Maridajes por Contraste
+cerveza_ipa marida curry [0.9]
+tequila marida picante [0.75]
+vino_blanco_dulce marida queso_azul [0.9]
+cerveza_negra marida estofado [0.85]
+gin_tonic marida pepino [0.7]
+
+# Maridajes "Aceptables"
+agua marida todo [0.5]
+cola marida pizza [0.6]
+
 
 #########################################################
 ####################### REGLAS ##########################
@@ -531,6 +568,7 @@ tequila marida picante
 
 A contiene C <- A contiene B, B contiene C.
 A contiene C <- A contiene B, B es C.
+A contiene C <- A es B, B contiene C.
 I se_usa_en P <- P contiene I.
 
 # --------------------------------------------------------------------------#
@@ -557,6 +595,7 @@ U evitar A <- U es C, C evitar S, A contiene S.
 # Propagación de evitación
 U evitar P <- U evitar A, P contiene A.
 A evitar S <- A contiene B, B evitar S.
+U evitar SUBTIPO <- U evitar CATEGORIA, SUBTIPO es CATEGORIA.
 
 # --------------------------------------------------------------------------#
 # REGLAS DE GESTIÓN DE DESPENSA Y CANTIDADES
@@ -575,11 +614,11 @@ P es_tipo_comida del_mar <- P contiene pescado.
 P es_tipo_comida del_mar <- P contiene marisco.
 
 # Clasificacion inferida
-P es_plato_fuerte <- P contiene carne.
-P es_plato_fuerte <- P contiene pescado.
-P es_postre <- P contiene azucar.
-P es_postre <- P contiene chocolate.
-P es_postre <- P contiene fruta.
+P es_tipo_comida plato_fuerte <- P contiene carne.
+P es_tipo_comida plato_fuerte <- P contiene pescado.
+P es_tipo_comida postre <- P contiene azucar.
+P es_tipo_comida postre <- P contiene chocolate.
+P es_tipo_comida postre <- P contiene fruta.
 
 # --------------------------------------------------------------------------#
 # REGLAS DE PREFERENCIA Y RECOMENDACIÓN (Lógica Positiva 'comer')
@@ -608,3 +647,4 @@ PLATO marida_bien_con BEBIDA <- BEBIDA es TIPO_BEBIDA, TIPO_BEBIDA marida PLATO.
 
 # Clasificación recursiva: Si un plato contiene algo que es un tipo de comida, el plato también lo es.
 X es_tipo_comida Y <- X contiene Z, Z es_tipo_comida Y.
+
