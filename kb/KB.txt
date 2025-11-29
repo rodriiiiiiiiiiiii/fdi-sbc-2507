@@ -611,10 +611,17 @@ comprar INGREDIENTE <- cocinar PLATO, PLATO contiene INGREDIENTE.
 P es_tipo_comida carnivoro <- P contiene carne.
 P es_tipo_comida del_mar <- P contiene pescado.
 P es_tipo_comida del_mar <- P contiene marisco.
+P es_tipo_comida carnivoro <- P es carne.
+P es_tipo_comida del_mar <- P es pescado.
+P es_tipo_comida del_mar <- P es marisco.
 
 # Clasificacion inferida
 P es_tipo_comida plato_fuerte <- P contiene carne.
 P es_tipo_comida plato_fuerte <- P contiene pescado.
+P es_tipo_comida plato_fuerte <- P contiene marisco.
+P es_tipo_comida plato_fuerte <- P es carne.
+P es_tipo_comida plato_fuerte <- P es pescado.
+P es_tipo_comida plato_fuerte <- P es marisco.
 P es_tipo_comida postre <- P contiene azucar.
 P es_tipo_comida postre <- P contiene chocolate.
 P es_tipo_comida postre <- P contiene fruta.
@@ -646,3 +653,4 @@ PLATO marida_bien_con BEBIDA <- BEBIDA es TIPO_BEBIDA, TIPO_BEBIDA marida PLATO.
 
 # Clasificación recursiva: Si un plato contiene algo que es un tipo de comida, el plato también lo es.
 X es_tipo_comida Y <- X contiene Z, Z es_tipo_comida Y.
+
