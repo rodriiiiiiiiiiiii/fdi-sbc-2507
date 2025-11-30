@@ -153,10 +153,36 @@ def print_sustituciones(substs):
     if only_empty:  # solo sustituciones vacías
         print("Sí.", flush=True)
         return
-    for i, theta in enumerate(substs, 1):
-        asignaciones = ", ".join(f"{k} = {v}" for k, v in theta.items())
-        print(f"{i}) {asignaciones}", flush=True)
+    
+    seen_results = set()
+    for theta in substs:
+        # Función para resolver el valor final (A->B->valor)
+        def resolver(k):
+            v = theta[k]
+            limit = 0
+            # Mientras el valor sea otra variable (Mayúscula)
+            while v in theta and v[0].isupper() and limit < 10: 
+                v = theta[v]
+                limit += 1
+            return v
+            
+        linea_partes = []
+        for k in theta:
+            if k[0].isupper():
+                val_final = resolver(k)
+                # Solo imprimimos si el valor final es un literal (minúscula)
+                if not val_final[0].isupper():
+                    pair = f"{k} = {val_final}"
+                    linea_partes.append(pair)
+        
+        linea_partes.sort()
+        if not linea_partes: continue
+        
+        output_str = ", ".join(linea_partes)
 
+        if output_str and output_str not in seen_results:
+            print(f"{len(seen_results)+1}) {output_str}", flush=True)
+            seen_results.add(output_str)
 
 def quitar_comillas(token: str) -> str:
     return token[1:-1] if comillas(token) else token
