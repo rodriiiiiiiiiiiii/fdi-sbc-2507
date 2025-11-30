@@ -133,8 +133,9 @@ cerveza_sin_alcohol contiene agua
 
 gazpacho contiene tomate
 tomate necesita 500g
-gazpacho contiene aceite
-aceite necesita 100ml
+gazpacho contiene aceite_gazpacho
+aceite_gazpacho necesita 100ml
+aceite_gazpacho es aceite
 gazpacho contiene pepino
 pepino necesita 1u
 gazpacho contiene ajo
@@ -321,16 +322,59 @@ pimienta hay_unidades 1u
 
 tomate hay_unidades 5u
 cebolla hay_unidades 3u
-leche hay_unidades 500ml
-huevos hay_unidades 6u
-queso hay_unidades 300g
-pollo hay_unidades 500g
-salmon hay_unidades 2u
-yogur hay_unidades 4u
-alcachofa hay_unidades 4u
-cafe hay_unidades 250g
+patata hay_unidades 2000g
+ajo hay_unidades 3u
+pepino hay_unidades 2u
+pimiento hay_unidades 2u
+zanahoria hay_unidades 500g
+esparragos hay_unidades 1u
+batata hay_unidades 2u
 rucula hay_unidades 100g
+alcachofa hay_unidades 4u
+
+manzana hay_unidades 4u
+platano hay_unidades 3u
+naranja hay_unidades 2u
+melon hay_unidades 1u
+piña hay_unidades 1u
+limon hay_unidades 3u
+coco hay_unidades 1u
+mango hay_unidades 1u
+
+jamon hay_unidades 200g
+bacon hay_unidades 150g
+chorizo hay_unidades 1u
+ternera hay_unidades 400g
+cerdo hay_unidades 500g
+buey hay_unidades 500g
+pollo hay_unidades 500g
+
+atun hay_unidades 3u
+gamba hay_unidades 300g
+merluza hay_unidades 2u
+bacalao hay_unidades 300g
+mejillones hay_unidades 500g
+pulpo hay_unidades 1u
+salmon hay_unidades 2u
+
+leche hay_unidades 500ml
+huevo hay_unidades 6u
+queso hay_unidades 300g
+yogur hay_unidades 4u
+cafe hay_unidades 250g
 caramelo hay_unidades 1u
+
+mantequilla hay_unidades 250g
+chocolate hay_unidades 200g
+cacao hay_unidades 100g
+miel hay_unidades 1u
+vainilla hay_unidades 1u
+nuez hay_unidades 100g
+almendra hay_unidades 100g
+salsa_soja hay_unidades 1u
+vino hay_unidades 1u
+cerveza hay_unidades 6u
+
 
 # Tareas de Preparación
 tomate cortar rodajas
@@ -725,6 +769,7 @@ U evitar SUBTIPO <- U es CATEGORIA_USUARIO, CATEGORIA_USUARIO evitar GENERAL, SU
 # --------------------------------------------------------------------------#
 
 PLATO necesita CANTIDAD <- PLATO contiene INGREDIENTE, INGREDIENTE necesita CANTIDAD.
+despensa tiene_stock TIPO <- INGREDIENTE hay_unidades CANTIDAD, INGREDIENTE es TIPO.
 
 # --------------------------------------------------------------------------#
 # REGLAS DE CLASIFICACIÓN Y TIPOLOGÍA
