@@ -61,6 +61,7 @@ leche contiene lactosa
 mantequilla contiene lactosa
 salsa_soja contiene soja
 tarta contiene harina
+tarta contiene azucar
 harina contiene gluten
 chocolate contiene cacao
 chocolate contiene leche
@@ -414,9 +415,6 @@ vino reducir sarten
 # ------------- CLASIFIACIÓN DE ALIMENTOS  ------------ #
 #-------------------------------------------------------#
 # Carnes
-ternera es carne
-cerdo es carne
-pollo es carne
 hamburguesa es carne
 jamon es carne
 bacon es carne
@@ -530,6 +528,37 @@ cola es refresco
 # -------------- MARIDAJES LÓGICA DIFUSA  ------------- #
 #-------------------------------------------------------#
 # Clasicos
+vino_tinto marida carne_roja
+cava marida ostras
+vino_blanco_seco marida marisco
+manzanilla marida jamon
+vino_dulce marida postre
+
+# Buenas combinaciones
+vino_rosado marida ensalada_cesar
+cerveza_lager marida hamburguesa
+ron marida chocolate
+vino_blanco_seco marida pescado_azul
+vino_tinto_joven marida pizza
+vermut marida aceitunas
+vino_blanco marida pollo
+
+# Maridajes por Contraste
+cerveza_ipa marida curry
+tequila marida picante
+vino_blanco_dulce marida queso_azul
+cerveza_negra marida estofado
+gin_tonic marida pepino
+
+# Maridajes "Aceptables"
+agua marida todo
+cola marida pizza
+cerveza marida hamburguesa
+
+#-------------------------------------------------------#
+# -------------- MARIDAJES LÓGICA DIFUSA  ------------- #
+#-------------------------------------------------------#
+# Clasicos
 vino_tinto marida carne_roja [1.0]
 cava marida ostras [1.0]
 vino_blanco_seco marida marisco [0.95]
@@ -577,7 +606,6 @@ I se_usa_en P <- P contiene I.
 # Evitar por restricción directa (hecho base)
 U evitar S <- U alergico S.
 U evitar S <- U intolerante S.
-U evitar S <- U prohibido S.
 
 # Evitar por clasificación de dieta
 U evitar SUSTANCIA <- U es TIPO, TIPO evitar SUSTANCIA.
@@ -595,6 +623,7 @@ U evitar A <- U es C, C evitar S, A contiene S.
 U evitar P <- U evitar A, P contiene A.
 A evitar S <- A contiene B, B evitar S.
 U evitar SUBTIPO <- U evitar CATEGORIA, SUBTIPO es CATEGORIA.
+U evitar SUBTIPO <- U es CATEGORIA_USUARIO, CATEGORIA_USUARIO evitar GENERAL, SUBTIPO es GENERAL.
 
 # --------------------------------------------------------------------------#
 # REGLAS DE GESTIÓN DE DESPENSA Y CANTIDADES
@@ -639,6 +668,8 @@ U comer P <- U comer TIPO, P es_tipo_comida TIPO.
 # --------------------------------------------------------------------------#
 
 PLATO sugerencia_maridaje vino_tinto <- PLATO contiene I, I es carne_roja.
+PLATO sugerencia_maridaje vino_blanco <- PLATO contiene I, I es carne_blanca.
+PLATO sugerencia_maridaje vino_blanco_seco <- PLATO contiene I, I es pescado_blanco.
 PLATO sugerencia_maridaje vino_blanco_seco <- PLATO contiene I, I es pescado_azul.
 PLATO sugerencia_maridaje vino_blanco_seco <- PLATO contiene I, I es marisco.
 PLATO sugerencia_maridaje vino_blanco_dulce <- PLATO contiene I, I es sabor_acido.
@@ -646,6 +677,7 @@ PLATO sugerencia_aderezo miel <- PLATO contiene INGREDIENTE, INGREDIENTE es frut
 
 # Propagación de maridaje
 PLATO marida_bien_con BEBIDA <- BEBIDA es TIPO_BEBIDA, TIPO_BEBIDA marida PLATO.
+PLATO marida_bien_con BEBIDA <- BEBIDA marida PLATO.
 
 # --------------------------------------------------------------------------#
 # OTRAS REGLAS DE CLASIFICACIÓN
@@ -653,4 +685,3 @@ PLATO marida_bien_con BEBIDA <- BEBIDA es TIPO_BEBIDA, TIPO_BEBIDA marida PLATO.
 
 # Clasificación recursiva: Si un plato contiene algo que es un tipo de comida, el plato también lo es.
 X es_tipo_comida Y <- X contiene Z, Z es_tipo_comida Y.
-
