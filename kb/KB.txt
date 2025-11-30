@@ -227,6 +227,85 @@ boloñesa contiene vino
 espaguetis_boloñesa contiene pasta
 espaguetis_boloñesa contiene boloñesa
 
+chuleton_buey contiene buey
+buey necesita 500g
+
+estofado_ternera contiene ternera
+ternera necesita 300g
+estofado_ternera contiene patata
+estofado_ternera contiene zanahoria
+
+pollo_al_ajillo contiene pollo
+pollo necesita 400g
+pollo_al_ajillo contiene ajo
+
+lomo_cerdo_horno contiene cerdo
+cerdo necesita 600g
+
+tataki_atun contiene atun
+atun necesita 200g
+
+salmon_papillote contiene salmon
+salmon necesita 200g
+salmon_papillote contiene limon
+
+merluza_a_la_vasca contiene merluza
+merluza necesita 250g
+merluza_a_la_vasca contiene almejas
+merluza_a_la_vasca contiene esparragos
+
+bacalao_pilpil contiene bacalao
+bacalao necesita 300g
+bacalao_pilpil contiene aceite
+bacalao_pilpil contiene ajo
+
+sopa_marisco contiene gamba
+sopa_marisco contiene almejas
+sopa_marisco contiene mejillones
+
+salpicon_marisco contiene pulpo
+pulpo contiene marisco
+salpicon_marisco contiene pimiento
+salpicon_marisco contiene vinagre
+
+ceviche_gambas contiene gamba
+ceviche_gambas contiene limon
+
+ceviche_gambas contiene cilantro
+ensalada_tomate_aliñada contiene tomate
+ensalada_tomate_aliñada contiene vinagre
+
+brocheta_frutas contiene piña
+brocheta_frutas contiene fresas
+brocheta_frutas contiene melon
+
+batido_tropical contiene mango
+batido_tropical contiene coco
+batido_tropical contiene leche
+
+alcachofas_con_jamon contiene alcachofa
+alcachofas_con_jamon contiene jamon
+
+ensalada_amarga contiene rucula
+ensalada_amarga contiene queso_azul
+queso_azul es queso
+ensalada_amarga contiene nuez
+
+tiramisu contiene cafe
+tiramisu contiene cacao_puro
+tiramisu contiene queso
+tiramisu contiene azucar
+
+flan_de_huevo contiene huevo
+flan_de_huevo contiene leche
+flan_de_huevo contiene azucar
+flan_de_huevo contiene caramelo
+flan_de_huevo contiene vainilla
+
+pastel_de_boniato contiene batata
+pastel_de_boniato contiene almendra
+pastel_de_boniato contiene azucar
+
 #-------------------------------------------------------#
 # --- GESTIÓN DE DESPENSA Y PLANIFICACIÓN DE MENÚS  --- #
 #-------------------------------------------------------#
@@ -248,6 +327,10 @@ queso hay_unidades 300g
 pollo hay_unidades 500g
 salmon hay_unidades 2u
 yogur hay_unidades 4u
+alcachofa hay_unidades 4u
+cafe hay_unidades 250g
+rucula hay_unidades 100g
+caramelo hay_unidades 1u
 
 # Tareas de Preparación
 tomate cortar rodajas
@@ -445,6 +528,8 @@ pescado_azul es pescado
 pescado_blanco es pescado
 
 # Vegetales y Verduras
+alcachofa es verdura
+rucula es verdura
 tomate es verdura
 lechuga es verdura
 cebolla es verdura
@@ -496,13 +581,23 @@ huevo es proteina
 azucar es dulce
 chocolate es dulce
 miel es dulce
+mermelada es dulce
+caramelo es dulce
+vainilla es dulce
+datil es dulce
+batata es dulce
 vinagre es acido
 limon es acido
+tomate es acido
 sal es condimento
 pimienta es condimento
 aceite es grasa
-tomate es sabor_acido
 esparragos es amargo
+alcachofa es amargo
+rucula es amargo
+cafe es amargo
+cacao_puro es amargo
+pomelo es amargo
 
 # Bebidas (Para maridajes)
 vino_tinto es vino
@@ -547,7 +642,7 @@ vino_blanco marida pollo
 cerveza_ipa marida curry
 tequila marida picante
 vino_blanco_dulce marida queso_azul
-cerveza_negra marida estofado
+cerveza_negra marida estofado_ternera
 gin_tonic marida pepino
 
 # Maridajes "Aceptables"
@@ -630,7 +725,6 @@ U evitar SUBTIPO <- U es CATEGORIA_USUARIO, CATEGORIA_USUARIO evitar GENERAL, SU
 # --------------------------------------------------------------------------#
 
 PLATO necesita CANTIDAD <- PLATO contiene INGREDIENTE, INGREDIENTE necesita CANTIDAD.
-comprar INGREDIENTE <- cocinar PLATO, PLATO contiene INGREDIENTE.
 
 # --------------------------------------------------------------------------#
 # REGLAS DE CLASIFICACIÓN Y TIPOLOGÍA
@@ -672,7 +766,11 @@ PLATO sugerencia_maridaje vino_blanco <- PLATO contiene I, I es carne_blanca.
 PLATO sugerencia_maridaje vino_blanco_seco <- PLATO contiene I, I es pescado_blanco.
 PLATO sugerencia_maridaje vino_blanco_seco <- PLATO contiene I, I es pescado_azul.
 PLATO sugerencia_maridaje vino_blanco_seco <- PLATO contiene I, I es marisco.
-PLATO sugerencia_maridaje vino_blanco_dulce <- PLATO contiene I, I es sabor_acido.
+PLATO sugerencia_maridaje vino_blanco_dulce <- PLATO contiene I, I es acido.
+PLATO sugerencia_maridaje ron <- PLATO contiene I, I es dulce.
+PLATO sugerencia_maridaje vino_dulce <- PLATO contiene I, I es dulce.
+PLATO sugerencia_maridaje cerveza_ipa <- PLATO contiene I, I es amargo.
+PLATO sugerencia_maridaje vermut <- PLATO contiene I, I es amargo.
 PLATO sugerencia_aderezo miel <- PLATO contiene INGREDIENTE, INGREDIENTE es fruta.
 
 # Propagación de maridaje
