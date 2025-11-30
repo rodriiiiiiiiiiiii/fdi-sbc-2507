@@ -246,6 +246,7 @@ def repl():
             continue
 
         if cmd == "exit":
+            print("Gracias por usar el sistema. ¡Hasta luego!")
             break
 
         if cmd == "reload":
