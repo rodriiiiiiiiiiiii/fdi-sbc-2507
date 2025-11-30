@@ -33,14 +33,14 @@ def partir_tripleta(linea: str):
     linea = linea.strip()
     if not linea or linea.startswith("#") or linea.startswith("-"):
         return None
-    
+
     grado = 1.0
     if linea.endswith("]"):
         try:
             # Busca el último corchete abierto
             indice_inicio = linea.rfind("[")
             if indice_inicio != -1:
-                contenido = linea[indice_inicio+1:-1]
+                contenido = linea[indice_inicio + 1 : -1]
                 grado = float(contenido)
                 # Recortamos la línea para quitar el grado y procesar la tripleta limpia
                 linea = linea[:indice_inicio].strip()
