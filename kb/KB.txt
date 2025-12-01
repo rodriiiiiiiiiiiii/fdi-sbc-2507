@@ -138,6 +138,7 @@ aceite necesita 100ml
 gazpacho contiene pepino
 pepino necesita 1u
 gazpacho contiene ajo
+ajo necesita 1u
 
 paella contiene arroz
 paella contiene marisco
@@ -681,6 +682,14 @@ agua marida todo [0.5]
 cola marida pizza [0.6]
 
 
+# Maridajes claramente malos
+vino_tinto marida helado [0.2]
+vino_blanco_dulce marida carne_roja [0.25]
+cerveza_negra marida macedonia [0.1]
+tequila marida flan_de_huevo [0.2]
+gin_tonic marida estofado_ternera [0.3]
+cerveza_ipa marida tiramisu [0.15]
+
 #########################################################
 ####################### REGLAS ##########################
 #########################################################
@@ -783,3 +792,6 @@ PLATO marida_bien_con BEBIDA <- BEBIDA marida PLATO.
 
 # Clasificación recursiva: Si un plato contiene algo que es un tipo de comida, el plato también lo es.
 X es_tipo_comida Y <- X contiene Z, Z es_tipo_comida Y.
+
+
+U comer A <- not (U evitar A).
