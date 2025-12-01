@@ -968,8 +968,11 @@ cola marida pizza [0.6]
 # --------------------------------------------------------------------------#
 
 A contiene C <- A contiene B, B contiene C.
-A contiene C <- A contiene B, B es C.
 A contiene C <- A es B, B contiene C.
+
+A tiene_presencia_de T <- A contiene B, B es T.
+P tiene_presencia_de T <- P contiene A, A tiene_presencia_de T.
+
 PLATO usa_ingrediente I <- PLATO contiene I, I necesita C.
 I se_usa_en P <- P contiene I.
 
@@ -1064,3 +1067,4 @@ PLATO marida_bien_con BEBIDA <- BEBIDA marida PLATO.
 
 # Clasificación recursiva: Si un plato contiene algo que es un tipo de comida, el plato también lo es.
 X es_tipo_comida Y <- X contiene Z, Z es_tipo_comida Y.
+
