@@ -85,16 +85,25 @@ tortilla contiene harina
 tortilla contiene maiz
 
 # Composición de Recetas
-pizza contiene salsa
-pizza contiene pan
-pizza contiene bacon
-pizza contiene queso
+pizza contiene salsa_pizza
+salsa_pizza necesita 100ml
+salsa_pizza es salsa
+pizza contiene pan_pizza
+pan_pizza necesita 1u
+pan_pizza es pan
+pizza contiene bacon_pizza
+bacon_pizza necesita 50g
+bacon_pizza es bacon
+pizza contiene queso_pizza
+queso_pizza necesita 150g
+queso_pizza es queso
 
 lasaña contiene carne_picada
 carne_picada necesita 100g
 carne_picada es carne
-lasaña contiene bechamel
-bechamel necesita 50ml
+lasaña contiene bechamel_lasana
+bechamel_lasana necesita 50ml
+bechamel_lasana es bechamel
 lasaña contiene queso_lasana
 queso_lasana necesita 6u
 queso_lasana es queso
@@ -117,195 +126,419 @@ carne_hamburguesa es carne
 hamburguesa contiene queso_hamburguesa
 queso_hamburguesa necesita 1u
 queso_hamburguesa es queso
-hamburguesa contiene bacon
+hamburguesa contiene bacon_hamburguesa
+bacon_hamburguesa necesita 20g
+bacon_hamburguesa es bacon
 
-tarta_de_chocolate contiene tarta
-tarta_de_chocolate contiene chocolate
-tarta_de_chocolate contiene mantequilla
+tarta_de_chocolate contiene chocolate_tarta
+chocolate_tarta necesita 200g
+chocolate_tarta es chocolate
+tarta_de_chocolate contiene mantequilla_tarta
+mantequilla_tarta necesita 100g
+mantequilla_tarta es mantequilla
+tarta_de_chocolate contiene harina_tarta
+harina_tarta necesita 150g
+harina_tarta es harina
 
-sushi contiene arroz
-sushi contiene pescado
-sushi contiene salsa_soja
-sushi contiene algas
+sushi contiene arroz_sushi
+arroz_sushi necesita 300g
+arroz_sushi es arroz
+sushi contiene pescado_sushi
+pescado_sushi necesita 100g
+pescado_sushi es pescado
+sushi contiene salsa_soja_sushi
+salsa_soja_sushi necesita 20ml
+salsa_soja_sushi es salsa_soja
+sushi contiene algas_sushi
+algas_sushi necesita 5u
+algas_sushi es algas
 
 cerveza_sin_alcohol contiene malta
 cerveza_sin_alcohol contiene agua
 
-gazpacho contiene tomate
-tomate necesita 500g
+gazpacho contiene tomate_gazpacho
+tomate_gazpacho necesita 500g
+tomate_gazpacho es tomate
 gazpacho contiene aceite_gazpacho
 aceite_gazpacho necesita 100ml
 aceite_gazpacho es aceite
-gazpacho contiene pepino
-pepino necesita 1u
-gazpacho contiene ajo
+gazpacho contiene pepino_gazpacho
+pepino_gazpacho necesita 1u
+pepino_gazpacho es pepino
+gazpacho contiene ajo_gazpacho
+ajo_gazpacho necesita 1u
+ajo_gazpacho es ajo
 
-paella contiene arroz
-paella contiene marisco
-paella contiene pollo
+paella contiene arroz_paella
+arroz_paella necesita 400g
+arroz_paella es arroz
+paella contiene marisco_paella
+marisco_paella necesita 300g
+marisco_paella es marisco
+paella contiene pollo_paella
+pollo_paella necesita 300g
+pollo_paella es pollo
 
-ensalada_cesar contiene lechuga
-ensalada_cesar contiene pollo
-ensalada_cesar contiene queso
+ensalada_cesar contiene lechuga_cesar
+lechuga_cesar necesita 1u
+lechuga_cesar es lechuga
+ensalada_cesar contiene pollo_cesar
+pollo_cesar necesita 150g
+pollo_cesar es pollo
+ensalada_cesar contiene queso_cesar
+queso_cesar necesita 50g
+queso_cesar es queso
 ensalada_cesar contiene salsa_cesar
+salsa_cesar necesita 50ml
 
-tostada contiene pan
-tostada contiene mantequilla
-tostada contiene mermelada
+tostada contiene pan_tostada
+pan_tostada necesita 1u
+pan_tostada es pan
+tostada contiene mantequilla_tostada
+mantequilla_tostada necesita 10g
+mantequilla_tostada es mantequilla
+tostada contiene mermelada_tostada
+mermelada_tostada necesita 15g
+mermelada_tostada es mermelada
 
-batido_de_chocolate contiene leche
-batido_de_chocolate contiene chocolate
+batido_de_chocolate contiene leche_batido
+leche_batido necesita 200ml
+leche_batido es leche
+batido_de_chocolate contiene chocolate_batido
+chocolate_batido necesita 50g
+chocolate_batido es chocolate
 
-tortilla_de_patatas contiene huevo
-tortilla_de_patatas contiene patata
-tortilla_de_patatas contiene aceite
+tortilla_de_patatas contiene huevo_tortilla
+huevo_tortilla necesita 4u
+huevo_tortilla es huevo
+tortilla_de_patatas contiene patata_tortilla
+patata_tortilla necesita 500g
+patata_tortilla es patata
+tortilla_de_patatas contiene aceite_tortilla
+aceite_tortilla necesita 100ml
+aceite_tortilla es aceite
 
-croissant contiene harina
-croissant contiene mantequilla
-croissant contiene huevo
+croissant contiene harina_croissant
+harina_croissant necesita 500g
+harina_croissant es harina
+croissant contiene mantequilla_croissant
+mantequilla_croissant necesita 250g
+mantequilla_croissant es mantequilla
+croissant contiene huevo_croissant
+huevo_croissant necesita 1u
+huevo_croissant es huevo
 
-helado contiene leche
-helado contiene azucar
-helado contiene cacao
-helado contiene frutos_secos
+helado contiene leche_helado
+leche_helado necesita 500ml
+leche_helado es leche
+helado contiene azucar_helado
+azucar_helado necesita 200g
+azucar_helado es azucar
+helado contiene cacao_helado
+cacao_helado necesita 50g
+cacao_helado es cacao
+helado contiene frutos_secos_helado
+frutos_secos_helado necesita 30g
+frutos_secos_helado es frutos_secos
 
-empanada contiene masa
-empanada contiene atun
-empanada contiene tomate
+empanada contiene masa_empanada
+masa_empanada necesita 1u
+masa_empanada es masa
+empanada contiene atun_empanada
+atun_empanada necesita 200g
+atun_empanada es atun
+empanada contiene tomate_empanada
+tomate_empanada necesita 100g
+tomate_empanada es tomate
 
-quesadilla contiene tortilla
-quesadilla contiene queso
-quesadilla contiene pollo
+quesadilla contiene tortilla_quesadilla
+tortilla_quesadilla necesita 2u
+tortilla_quesadilla es tortilla
+quesadilla contiene queso_quesadilla
+queso_quesadilla necesita 100g
+queso_quesadilla es queso
+quesadilla contiene pollo_quesadilla
+pollo_quesadilla necesita 100g
+pollo_quesadilla es pollo
 
-tacos contiene tortilla
-tacos contiene carne
-tacos contiene salsa
-tacos contiene queso
+tacos contiene tortilla_taco
+tortilla_taco necesita 3u
+tortilla_taco es tortilla
+tacos contiene carne_taco
+carne_taco necesita 200g
+carne_taco es carne
+tacos contiene salsa_taco
+salsa_taco necesita 50ml
+salsa_taco es salsa
+tacos contiene queso_taco
+queso_taco necesita 50g
+queso_taco es queso
 
-bocadillo contiene pan
-bocadillo contiene jamon
-bocadillo contiene queso
+bocadillo contiene pan_bocadillo
+pan_bocadillo necesita 1u
+pan_bocadillo es pan
+bocadillo contiene jamon_bocadillo
+jamon_bocadillo necesita 50g
+jamon_bocadillo es jamon
+bocadillo contiene queso_bocadillo
+queso_bocadillo necesita 30g
+queso_bocadillo es queso
 
-sandwich contiene pan
-sandwich contiene jamon
-sandwich contiene queso
-sandwich contiene lechuga
+sandwich contiene pan_sandwich
+pan_sandwich necesita 2u
+pan_sandwich es pan
+sandwich contiene jamon_sandwich
+jamon_sandwich necesita 30g
+jamon_sandwich es jamon
+sandwich contiene queso_sandwich
+queso_sandwich necesita 30g
+queso_sandwich es queso
+sandwich contiene lechuga_sandwich
+lechuga_sandwich necesita 1u
+lechuga_sandwich es lechuga
 
-tarta_de_queso contiene tarta
-tarta_de_queso contiene queso_fresco
-queso_fresco necesita 400g
-queso_fresco es queso
-tarta_de_queso contiene leche_fresca
-leche_fresca necesita 100ml
-leche_fresca es leche
+tarta_de_queso contiene queso_fresco_tarta
+queso_fresco_tarta necesita 400g
+queso_fresco_tarta es queso
+tarta_de_queso contiene leche_tarta
+leche_tarta necesita 100ml
+leche_tarta es leche
 tarta_de_queso contiene huevo_tarta
 huevo_tarta necesita 3u
 huevo_tarta es huevo
 
-macedonia contiene manzana
-macedonia contiene platano
-macedonia contiene fresa
-macedonia contiene naranja
+macedonia contiene manzana_macedonia
+manzana_macedonia necesita 1u
+manzana_macedonia es manzana
+macedonia contiene platano_macedonia
+platano_macedonia necesita 1u
+platano_macedonia es platano
+macedonia contiene fresa_macedonia
+fresa_macedonia necesita 100g
+fresa_macedonia es fresa
+macedonia contiene naranja_macedonia
+naranja_macedonia necesita 1u
+naranja_macedonia es naranja
 
-cafe_con_leche contiene cafe
-cafe_con_leche contiene leche
+cafe_con_leche contiene cafe_bebida
+cafe_bebida necesita 10g
+cafe_bebida es cafe
+cafe_con_leche contiene leche_cafe
+leche_cafe necesita 100ml
+leche_cafe es leche
 
-chocolate_caliente contiene chocolate
-chocolate_caliente contiene leche
-chocolate_caliente contiene azucar
+chocolate_caliente contiene chocolate_taza
+chocolate_taza necesita 50g
+chocolate_taza es chocolate
+chocolate_caliente contiene leche_choco
+leche_choco necesita 200ml
+leche_choco es leche
+chocolate_caliente contiene azucar_choco
+azucar_choco necesita 10g
+azucar_choco es azucar
 
-paella_valenciana contiene arroz
-paella_valenciana contiene pollo
-paella_valenciana contiene tomate
-paella_valenciana contiene aceite
+paella_valenciana contiene arroz_valencia
+arroz_valencia necesita 500g
+arroz_valencia es arroz
+paella_valenciana contiene pollo_valencia
+pollo_valencia necesita 500g
+pollo_valencia es pollo
+paella_valenciana contiene tomate_valencia
+tomate_valencia necesita 2u
+tomate_valencia es tomate
+paella_valenciana contiene aceite_valencia
+aceite_valencia necesita 50ml
+aceite_valencia es aceite
 
-boloñesa contiene carne
-boloñesa contiene tomate
-boloñesa contiene cebolla
-boloñesa contiene ajo
-boloñesa contiene vino
+# Boloñesa y Espaguetis
+boloñesa contiene carne_bolo
+carne_bolo necesita 300g
+carne_bolo es carne
+boloñesa contiene tomate_bolo
+tomate_bolo necesita 400g
+tomate_bolo es tomate
+boloñesa contiene cebolla_bolo
+cebolla_bolo necesita 1u
+cebolla_bolo es cebolla
+boloñesa contiene ajo_bolo
+ajo_bolo necesita 1u
+ajo_bolo es ajo
+boloñesa contiene vino_bolo
+vino_bolo necesita 100ml
+vino_bolo es vino
 
-espaguetis_boloñesa contiene pasta
-espaguetis_boloñesa contiene boloñesa
+chuleton_buey contiene buey_chuleton
+buey_chuleton necesita 500g
+buey_chuleton es buey
 
-chuleton_buey contiene buey
-buey necesita 500g
+estofado_ternera contiene ternera_estofado
+ternera_estofado necesita 300g
+ternera_estofado es ternera
+estofado_ternera contiene patata_estofado
+patata_estofado necesita 2u
+patata_estofado es patata
+estofado_ternera contiene zanahoria_estofado
+zanahoria_estofado necesita 1u
+zanahoria_estofado es zanahoria
 
-estofado_ternera contiene ternera
-ternera necesita 300g
-estofado_ternera contiene patata
-estofado_ternera contiene zanahoria
+pollo_al_ajillo contiene pollo_ajillo
+pollo_ajillo necesita 400g
+pollo_ajillo es pollo
+pollo_al_ajillo contiene ajo_ajillo
+ajo_ajillo necesita 4u
+ajo_ajillo es ajo
 
-pollo_al_ajillo contiene pollo
-pollo necesita 400g
-pollo_al_ajillo contiene ajo
+lomo_cerdo_horno contiene cerdo_lomo
+cerdo_lomo necesita 600g
+cerdo_lomo es cerdo
 
-lomo_cerdo_horno contiene cerdo
-cerdo necesita 600g
+tataki_atun contiene atun_tataki
+atun_tataki necesita 200g
+atun_tataki es atun
 
-tataki_atun contiene atun
-atun necesita 200g
+salmon_papillote contiene salmon_papillote_ing
+salmon_papillote_ing necesita 200g
+salmon_papillote_ing es salmon
+salmon_papillote_ing es pescado
+salmon_papillote contiene limon_papillote
+limon_papillote necesita 1u
+limon_papillote es limon
 
-salmon_papillote contiene salmon
-salmon necesita 200g
-salmon_papillote contiene limon
+merluza_a_la_vasca contiene merluza_vasca_ing
+merluza_vasca_ing necesita 250g
+merluza_vasca_ing es merluza
+merluza_vasca_ing es pescado
+merluza_a_la_vasca contiene almejas_vasca
+almejas_vasca necesita 100g
+almejas_vasca es almejas
+merluza_a_la_vasca contiene esparragos_vasca
+esparragos_vasca necesita 4u
+esparragos_vasca es esparragos
 
-merluza_a_la_vasca contiene merluza
-merluza necesita 250g
-merluza_a_la_vasca contiene almejas
-merluza_a_la_vasca contiene esparragos
+bacalao_pilpil contiene bacalao_pilpil_ing
+bacalao_pilpil_ing necesita 300g
+bacalao_pilpil_ing es bacalao
+bacalao_pilpil_ing es pescado
+bacalao_pilpil contiene aceite_pilpil
+aceite_pilpil necesita 100ml
+aceite_pilpil es aceite
+bacalao_pilpil contiene ajo_pilpil
+ajo_pilpil necesita 3u
+ajo_pilpil es ajo
 
-bacalao_pilpil contiene bacalao
-bacalao necesita 300g
-bacalao_pilpil contiene aceite
-bacalao_pilpil contiene ajo
+sopa_marisco contiene gamba_sopa
+gamba_sopa necesita 100g
+gamba_sopa es gamba
+sopa_marisco contiene almejas_sopa
+almejas_sopa necesita 100g
+almejas_sopa es almejas
+sopa_marisco contiene mejillones_sopa
+mejillones_sopa necesita 100g
+mejillones_sopa es mejillones
 
-sopa_marisco contiene gamba
-sopa_marisco contiene almejas
-sopa_marisco contiene mejillones
+salpicon_marisco contiene pulpo_salpicon
+pulpo_salpicon necesita 100g
+pulpo_salpicon es pulpo
+salpicon_marisco contiene pimiento_salpicon
+pimiento_salpicon necesita 1u
+pimiento_salpicon es pimiento
+salpicon_marisco contiene vinagre_salpicon
+vinagre_salpicon necesita 20ml
+vinagre_salpicon es vinagre
 
-salpicon_marisco contiene pulpo
-pulpo contiene marisco
-salpicon_marisco contiene pimiento
-salpicon_marisco contiene vinagre
+ceviche_gambas contiene gamba_ceviche
+gamba_ceviche necesita 200g
+gamba_ceviche es gamba
+ceviche_gambas contiene limon_ceviche
+limon_ceviche necesita 2u
+limon_ceviche es limon
+ceviche_gambas contiene cilantro_ceviche
+cilantro_ceviche necesita 1u
+cilantro_ceviche es cilantro
 
-ceviche_gambas contiene gamba
-ceviche_gambas contiene limon
+ensalada_tomate_aliñada contiene tomate_aliñado
+tomate_aliñado necesita 2u
+tomate_aliñado es tomate
+ensalada_tomate_aliñada contiene vinagre_aliñado
+vinagre_aliñado necesita 15ml
+vinagre_aliñado es vinagre
 
-ceviche_gambas contiene cilantro
-ensalada_tomate_aliñada contiene tomate
-ensalada_tomate_aliñada contiene vinagre
+brocheta_frutas contiene piña_brocheta
+piña_brocheta necesita 50g
+piña_brocheta es piña
+brocheta_frutas contiene fresas_brocheta
+fresas_brocheta necesita 50g
+fresas_brocheta es fresas
+brocheta_frutas contiene melon_brocheta
+melon_brocheta necesita 50g
+melon_brocheta es melon
 
-brocheta_frutas contiene piña
-brocheta_frutas contiene fresas
-brocheta_frutas contiene melon
+batido_tropical contiene mango_batido
+mango_batido necesita 1u
+mango_batido es mango
+batido_tropical contiene coco_batido
+coco_batido necesita 50g
+coco_batido es coco
+batido_tropical contiene leche_tropical
+leche_tropical necesita 200ml
+leche_tropical es leche
 
-batido_tropical contiene mango
-batido_tropical contiene coco
-batido_tropical contiene leche
+alcachofas_con_jamon contiene alcachofa_jamon
+alcachofa_jamon necesita 4u
+alcachofa_jamon es alcachofa
+alcachofas_con_jamon contiene jamon_alcachofa
+jamon_alcachofa necesita 50g
+jamon_alcachofa es jamon
 
-alcachofas_con_jamon contiene alcachofa
-alcachofas_con_jamon contiene jamon
+ensalada_amarga contiene rucula_amarga
+rucula_amarga necesita 50g
+rucula_amarga es rucula
+ensalada_amarga contiene queso_azul_amarga
+queso_azul_amarga necesita 30g
+queso_azul_amarga es queso_azul
+queso_azul_amarga es queso
+ensalada_amarga contiene nuez_amarga
+nuez_amarga necesita 20g
+nuez_amarga es nuez
 
-ensalada_amarga contiene rucula
-ensalada_amarga contiene queso_azul
-queso_azul es queso
-ensalada_amarga contiene nuez
+tiramisu contiene cafe_tiramisu
+cafe_tiramisu necesita 50ml
+cafe_tiramisu es cafe
+tiramisu contiene cacao_tiramisu
+cacao_tiramisu necesita 10g
+cacao_tiramisu es cacao
+tiramisu contiene queso_tiramisu
+queso_tiramisu necesita 250g
+queso_tiramisu es queso
+tiramisu contiene azucar_tiramisu
+azucar_tiramisu necesita 50g
+azucar_tiramisu es azucar
 
-tiramisu contiene cafe
-tiramisu contiene cacao_puro
-tiramisu contiene queso
-tiramisu contiene azucar
+flan_de_huevo contiene huevo_flan
+huevo_flan necesita 4u
+huevo_flan es huevo
+flan_de_huevo contiene leche_flan
+leche_flan necesita 500ml
+leche_flan es leche
+flan_de_huevo contiene azucar_flan
+azucar_flan necesita 100g
+azucar_flan es azucar
+flan_de_huevo contiene caramelo_flan
+caramelo_flan necesita 1u
+caramelo_flan es caramelo
+flan_de_huevo contiene vainilla_flan
+vainilla_flan necesita 1u
+vainilla_flan es vainilla
 
-flan_de_huevo contiene huevo
-flan_de_huevo contiene leche
-flan_de_huevo contiene azucar
-flan_de_huevo contiene caramelo
-flan_de_huevo contiene vainilla
-
-pastel_de_boniato contiene batata
-pastel_de_boniato contiene almendra
-pastel_de_boniato contiene azucar
+pastel_de_boniato contiene batata_pastel
+batata_pastel necesita 2u
+batata_pastel es batata
+pastel_de_boniato contiene almendra_pastel
+almendra_pastel necesita 50g
+almendra_pastel es almendra
+pastel_de_boniato contiene azucar_pastel
+azucar_pastel necesita 50g
+azucar_pastel es azucar
 
 #-------------------------------------------------------#
 # --- GESTIÓN DE DESPENSA Y PLANIFICACIÓN DE MENÚS  --- #
@@ -681,6 +914,7 @@ vino_blanco_seco marida pescado_azul
 vino_tinto_joven marida pizza
 vermut marida aceitunas
 vino_blanco marida pollo
+cerveza marida hamburguesa
 
 # Maridajes por Contraste
 cerveza_ipa marida curry
@@ -692,7 +926,6 @@ gin_tonic marida pepino
 # Maridajes "Aceptables"
 agua marida todo
 cola marida pizza
-cerveza marida hamburguesa
 
 #-------------------------------------------------------#
 # -------------- MARIDAJES LÓGICA DIFUSA  ------------- #
@@ -712,6 +945,7 @@ vino_blanco_seco marida pescado_azul [0.7]
 vino_tinto_joven marida pizza [0.8]
 vermut marida aceitunas [0.85]
 vino_blanco marida pollo [0.75]
+cerveza marida hamburguesa [0.9]
 
 # Maridajes por Contraste
 cerveza_ipa marida curry [0.9]
@@ -736,6 +970,7 @@ cola marida pizza [0.6]
 A contiene C <- A contiene B, B contiene C.
 A contiene C <- A contiene B, B es C.
 A contiene C <- A es B, B contiene C.
+PLATO usa_ingrediente I <- PLATO contiene I, I necesita C.
 I se_usa_en P <- P contiene I.
 
 # --------------------------------------------------------------------------#
@@ -817,6 +1052,7 @@ PLATO sugerencia_maridaje vino_dulce <- PLATO contiene I, I es dulce.
 PLATO sugerencia_maridaje cerveza_ipa <- PLATO contiene I, I es amargo.
 PLATO sugerencia_maridaje vermut <- PLATO contiene I, I es amargo.
 PLATO sugerencia_aderezo miel <- PLATO contiene INGREDIENTE, INGREDIENTE es fruta.
+PLATO sugerencia_maridaje agua <- agua marida todo.
 
 # Propagación de maridaje
 PLATO marida_bien_con BEBIDA <- BEBIDA es TIPO_BEBIDA, TIPO_BEBIDA marida PLATO.
