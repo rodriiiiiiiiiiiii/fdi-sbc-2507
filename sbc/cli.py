@@ -110,8 +110,17 @@ def parsea_comandos(entrada: str):
         if not resto.endswith("?"):
             return None, None
         sin_q = resto[:-1].strip()
-        trip = convertir_linea_a_tripleta_preservando(sin_q)
-        return ("bquery", trip) if trip else (None, None)
+
+        partes_consulta = sin_q.split(",")
+        metas = []
+        for parte in partes_consulta:
+            trip = convertir_linea_a_tripleta_preservando(parte.strip())
+            if trip:
+                metas.append(trip)
+            else:
+                return None, None
+
+        return ("bquery", metas) if metas else (None, None)
 
     # Consulta explícita: "... ?"
     if comando.endswith("?"):
@@ -145,7 +154,7 @@ def carga_kb():
 # ---------- helpers de impresión / transformación ----------
 
 
-def print_sustituciones(substs):
+def print_sustituciones(substs, vars_interes=None):
     if not substs:  # no hay sustituciones
         print("No.", flush=True)
         return
@@ -153,9 +162,40 @@ def print_sustituciones(substs):
     if only_empty:  # solo sustituciones vacías
         print("Sí.", flush=True)
         return
-    for i, theta in enumerate(substs, 1):
-        asignaciones = ", ".join(f"{k} = {v}" for k, v in theta.items())
-        print(f"{i}) {asignaciones}", flush=True)
+
+    seen_results = set()
+    for theta in substs:
+        # Función para resolver el valor final (A->B->valor)
+        def resolver(k):
+            v = theta[k]
+            limit = 0
+            # Mientras el valor sea otra variable (Mayúscula)
+            while v in theta and v[0].isupper() and limit < 10:
+                v = theta[v]
+                limit += 1
+            return v
+
+        linea_partes = []
+        for k in theta:
+            if vars_interes is not None and k not in vars_interes:
+                continue
+
+            if k[0].isupper():
+                val_final = resolver(k)
+                # Solo imprimimos si el valor final es un literal (minúscula)
+                if not val_final[0].isupper():
+                    pair = f"{k} = {val_final}"
+                    linea_partes.append(pair)
+
+        linea_partes.sort()
+        if not linea_partes:
+            continue
+
+        output_str = ", ".join(linea_partes)
+
+        if output_str and output_str not in seen_results:
+            print(f"{len(seen_results) + 1}) {output_str}", flush=True)
+            seen_results.add(output_str)
 
 
 def quitar_comillas(token: str) -> str:
@@ -180,9 +220,9 @@ def convierte_consulta_a_patron(trip, kb):
 
         if comillas(token):
             return quitar_tildes(quitar_comillas(token))
-        
+
         lit = quitar_tildes(token).lower()
-        
+
         if idx == 2 and lit not in kb.vocab:
             return quitar_tildes(token).upper()
         return lit
@@ -220,6 +260,7 @@ def repl():
             continue
 
         if cmd == "exit":
+            print("Gracias por usar el sistema. ¡Hasta luego!")
             break
 
         if cmd == "reload":
@@ -284,13 +325,25 @@ def repl():
             continue
 
         if cmd == "bquery":
-            trip = payload
-            if trip is None:
+            lista_tripletas = payload
+            if not lista_tripletas:
                 print("Formato de consulta invalido")
                 continue
-            patron = convierte_consulta_a_patron(trip, kb)
-            sustituciones = kb.consultar_atras(patron)
-            print_sustituciones(sustituciones)
+
+            patrones = []
+            vars_interes = set()
+
+            for trip in lista_tripletas:
+                pat = convierte_consulta_a_patron(trip, kb)
+                patrones.append(pat)
+                # Recolectamos variables de todos los patrones
+                vars_interes.update({x for x in pat if x[0].isupper()})
+
+            soluciones = []
+            visited = set()
+            kb._buscar_atras(patrones, {}, soluciones, visited)
+
+            print_sustituciones(soluciones, vars_interes)
             continue
 
 
