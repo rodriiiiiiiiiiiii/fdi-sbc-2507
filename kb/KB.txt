@@ -969,6 +969,7 @@ cola marida pizza [0.6]
 
 A contiene C <- A contiene B, B contiene C.
 A contiene C <- A es B, B contiene C.
+A es C <- A es B, B es C.
 
 A tiene_presencia_de T <- A contiene B, B es T.
 
