@@ -49,7 +49,7 @@ def partir_tripleta(linea: str):
             idx_inicio = linea.rfind("[")
             idx_fin = linea.rfind("]")
             if idx_inicio != -1 and idx_fin != -1 and idx_inicio < idx_fin:
-                contenido = linea[idx_inicio + 1 : idx_fin]
+                contenido = linea[idx_inicio + 1: idx_fin]
                 grado = float(contenido)
                 # nos quedamos solo con la tripleta sin la parte de [grado]
                 linea = linea[:idx_inicio].strip()
@@ -261,49 +261,102 @@ class BaseConocimiento:
         if trip in self.hechos:
             return self.grados.get(trip, 1.0)
         return 0.0
-    
+
+    # ------------------------------------------------
+    #  Regla por defecto U comer A <- not (U evitar A)
+    #  implementada de forma procedimental y eficiente
+    # ------------------------------------------------
     def _generar_comer_por_defecto(self):
         """
         Implementa la política por defecto:
 
           Para cada usuario U y alimento/plato A:
-          si NO se puede demostrar (U evitar A) -> añadimos (U comer A).
+          si NO existe hecho (U evitar A) -> añadimos (U comer A).
 
-        Esto se llama al final de encadenar_adelante, cuando ya se han
-        propagado todos los hechos de evitar.
+        Aquí usamos los hechos ya deducidos de 'evitar' (después
+        del encadenamiento positivo) y evitamos llamar a consultar()
+        dentro de los bucles.
         """
-        # 1) Detectamos posibles usuarios (sujetos de restricciones / dietas)
+
+        # 1) Usuarios = sujetos que en la KB base tienen restricciones
+        #    (intolerante / alergico / evitar). Esto incluye:
+        #    - usuario
+        #    - musulman, judio
+        #    - celiaco, vegano, vegetariano, diabetico, ...
         usuarios = set()
-        for s, r, o in self.hechos:
-            if s == "usuario" or r in ("intolerante", "alergico", "es"):
+        for s, r, o in self.hechos_base:
+            if r in ("intolerante", "alergico", "evitar"):
                 usuarios.add(s)
 
         if not usuarios:
             return 0
 
-        # 2) Candidatos a "alimento/plato": cosas que aparecen como sujeto
-        #    en relaciones típicas de comida/plato.
+        # 2) Candidatos a comida = cosas que aparecen como sujeto
+        #    de 'contiene' o 'hay_unidades' en la KB base.
         candidatos = set()
+        for s, r, o in self.hechos_base:
+            if r in ("contiene", "hay_unidades"):
+                candidatos.add(s)
+
+        if not candidatos:
+            return 0
+
+        # 3) Todas las parejas (U, A) que se deben evitar,
+        #    usando los hechos YA deducidos (base + reglas).
+        evitar_pairs = set()
         for s, r, o in self.hechos:
-            if r in ("contiene", "es_tipo_comida", "es", "hay_unidades"):
-                if s not in usuarios:  # no tratamos al propio usuario como alimento
-                    candidatos.add(s)
+            if r == "evitar":
+                evitar_pairs.add((s, o))
 
         nuevos = 0
-        # 3) Para cada usuario y cada candidato, si no evita A -> comer A
+
+        # 4) Regla por defecto: si no hay (U evitar A) -> (U comer A)
         for u in usuarios:
             for a in candidatos:
-                # ¿hay alguna evidencia de que U evita A?
-                evita = self.consultar((u, "evitar", a))
-                if evita:
-                    continue  # si hay al menos una, no generamos "comer"
+                if (u, a) in evitar_pairs:
+                    continue
                 trip = (u, "comer", a)
                 if trip not in self.hechos:
                     self.hechos.add(trip)
                     self.grados[trip] = 1.0
                     nuevos += 1
+
         return nuevos
 
+    def _generar_vegetales_por_defecto(self):
+        # 1) posibles platos: cualquier cosa que contenga algo
+        platos = set()
+        for s, r, o in self.hechos:
+            if r == "contiene":
+                platos.add(s)
+
+        nuevos = 0
+
+        for p in platos:
+            # ¿Alguna evidencia de carne / pescado / marisco?
+            tiene_carne = bool(self.consultar((p, "tiene_presencia_de", "carne")))
+            tiene_pescado = bool(self.consultar((p, "tiene_presencia_de", "pescado")))
+            tiene_marisco = bool(self.consultar((p, "tiene_presencia_de", "marisco")))
+
+            es_carne = bool(self.consultar((p, "es", "carne")))
+            es_pescado = bool(self.consultar((p, "es", "pescado")))
+            es_marisco = bool(self.consultar((p, "es", "marisco")))
+
+            if tiene_carne or tiene_pescado or tiene_marisco or es_carne or es_pescado or es_marisco:
+                # No es vegetal, saltamos
+                continue
+
+            trip = (p, "es_tipo_comida", "vegetal")
+            if trip not in self.hechos:
+                self.hechos.add(trip)
+                self.grados[trip] = 1.0
+                nuevos += 1
+
+        return nuevos
+
+    # =====================================================
+    #  Encadenamiento hacia delante (solo reglas positivas)
+    # =====================================================
     def encadenar_adelante(self):
         """
         Encadenamiento hacia delante difuso.
@@ -327,7 +380,9 @@ class BaseConocimiento:
             if not hubo_cambio and total_nuevos == 0:
                 break
 
+        # Reglas por defecto (comer + vegetal)
         total_nuevos += self._generar_comer_por_defecto()
+        total_nuevos += self._generar_vegetales_por_defecto()
 
         self._reconstruir_vocabulario()
         return total_nuevos
