@@ -1065,6 +1065,13 @@ P es_tipo_comida postre <- P contiene I, I es mantequilla.
 P es_tipo_comida postre <- P contiene I, I es leche.
 
 # --------------------------------------------------------------------------#
+# (DOCUMENTACIÓN) Regla por defecto implementada en el motor
+# --------------------------------------------------------------------------#
+# U comer A <- not (U evitar A).
+# Esta regla NO se evalúa como regla lógica, sino de forma
+# procedimental en el motor (método _generar_comer_por_defecto).
+
+# --------------------------------------------------------------------------#
 # REGLAS DE PREFERENCIA Y RECOMENDACIÓN (Lógica Positiva 'comer')
 # --------------------------------------------------------------------------#
 
