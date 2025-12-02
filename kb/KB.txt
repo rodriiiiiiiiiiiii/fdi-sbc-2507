@@ -937,6 +937,27 @@ vino_blanco_seco marida marisco [0.95]
 manzanilla marida jamon [0.95]
 vino_dulce marida postre [0.9]
 
+# Maridajes Gourmet / Clásicos de Alto Nivel
+sauternes marida foie [1.0]
+porto marida queso_azul [0.95]
+champagne marida caviar [1.0]
+chardonnay marida langosta [0.9]
+rioja marida cordero [0.95]
+
+# Maridajes Modernos y Curiosos
+cava marida pollo_frito [0.9]
+riesling marida comida_picante [0.85]
+pinot_noir marida setas [0.9]
+cerveza_trigo marida ensalada [0.75]
+vermut marida aperitivos [0.9]
+
+# Maridajes Internacionales
+sake marida sushi [0.9]
+te_verde marida sushi [0.8]
+cerveza_clara marida tacos [0.85]
+malbec marida asado [0.95]
+chianti marida pasta [0.85]
+
 # Buenas combinaciones
 vino_rosado marida ensalada_cesar [0.8]
 cerveza_lager marida hamburguesa [0.85]
@@ -946,6 +967,13 @@ vino_tinto_joven marida pizza [0.8]
 vermut marida aceitunas [0.85]
 vino_blanco marida pollo [0.75]
 cerveza marida hamburguesa [0.9]
+
+# Postres y Desayunos (No Alcohólicos y Dulces)
+leche marida galletas [1.0]
+cafe marida tarta_de_queso [0.85]
+sidra marida tarta_manzana [0.9]
+zumo_naranja marida tostada [0.7]
+batido_vainilla marida hamburguesa [0.65]
 
 # Maridajes por Contraste
 cerveza_ipa marida curry [0.9]
@@ -957,6 +985,10 @@ gin_tonic marida pepino [0.7]
 # Maridajes "Aceptables"
 agua marida todo [0.5]
 cola marida pizza [0.6]
+
+# Maridajes "De Supervivencia"
+agua_con_gas marida marisco [0.4]
+limonada marida barbacoa [0.6]
 
 
 #########################################################
