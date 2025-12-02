@@ -361,8 +361,15 @@ def repl():
                 r = normalizar_relacion(r_raw)
                 o = normalizar_palabra(o_raw)
 
-                sustituciones = kb.consultar((s, r, o))
+                if r == "grado":
+                    g_sug = kb.obtener_grado((s, "sugerencia_maridaje", o))
+                    g_mb = kb.obtener_grado((s, "marida_bien_con", o))
+                    g_base = kb.obtener_grado((s, "marida", o))
+                    grado_final = max(g_sug, g_mb, g_base)
+                    print(f"Grado: {grado_final}", flush=True)
+                    continue
 
+                sustituciones = kb.consultar((s, r, o))
                 print_sustituciones(sustituciones)
                 continue
 
