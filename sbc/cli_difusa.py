@@ -111,7 +111,7 @@ def parsea_comandos(entrada: str):
             return ("retract", trip) if trip else (None, None)
         trip = partir_tripleta(com_sin_punto)
         return ("assert", trip) if trip else (None, None)
-    
+
     # --- LÓGICA DIFUSA: comando 'grado ... ?' ---
     if comando_low.startswith("grado "):
         resto = comando[len("grado ") :].strip()
@@ -246,6 +246,7 @@ def convierte_consulta_a_patron(trip, kb):
 
     return (conv(s, 0), conv(r, 1), conv(o, 2))
 
+
 def filtrar_por_grado_maridaje(kb, patron, sustituciones):
     """
     Mantiene solo las sustituciones cuyo hecho instanciado tiene grado >= umbral,
@@ -262,6 +263,7 @@ def filtrar_por_grado_maridaje(kb, patron, sustituciones):
         if grado >= FUZZY_UMBRAL_MARIDAJE:
             filtradas.append(theta)
     return filtradas
+
 
 # ---------- REPL ----------
 
@@ -324,21 +326,20 @@ def repl():
             kb.encadenar_adelante()  # limpiar deducciones dependientes
             print("Eliminado." if ok else "No existía.")
             continue
-        
+
         if cmd == "fuzzy":
             trip = payload
             s_raw, r_raw, o_raw = trip
             s = normalizar_palabra(s_raw)
             r = normalizar_relacion(r_raw)
             o = normalizar_palabra(o_raw)
-            
+
             certeza = kb.obtener_grado((s, r, o))
             if certeza >= FUZZY_UMBRAL_MARIDAJE:
                 print(f"Buen maridaje (Grado: {certeza})", flush=True)
             else:
                 print(f"Mal maridaje (Grado: {certeza})", flush=True)
             continue
-        
 
         if cmd == "query":
             trip = payload  # viene preservando mayúsculas
