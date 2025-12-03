@@ -1101,6 +1101,11 @@ PLATO sugerencia_maridaje agua <- PLATO contiene I, agua marida todo.
 PLATO marida_bien_con BEBIDA <- BEBIDA es TIPO_BEBIDA, TIPO_BEBIDA marida PLATO.
 PLATO marida_bien_con BEBIDA <- BEBIDA marida PLATO.
 
+# Propagación de maridaje desde tipos a platos concretos
+BEBIDA marida PLATO <- BEBIDA marida TIPO, PLATO tiene_presencia_de TIPO.
+BEBIDA marida PLATO <- BEBIDA marida TIPO, PLATO es TIPO.
+
+
 # --------------------------------------------------------------------------#
 # OTRAS REGLAS DE CLASIFICACIÓN
 # --------------------------------------------------------------------------#
