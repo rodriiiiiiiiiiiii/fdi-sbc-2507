@@ -230,7 +230,7 @@ Los tests verifican:
 |--------|------------|----------------|
 | Alberto Diez | albdie05@ucm.es | @Alberto10AI |
 | Rodrigo Jesús Portanet | rjesuspo@ucm.es | @RodriGh23 |
-| Rodrigo Mendoza | rodrimen@ucm.es | @rodriiiiii |
+| Rodrigo Mendoza | rodrimen@ucm.es | @rodriiiiiiiiiiiii |
 | Diego Alonso | diegal04@ucm.es | @diegal04 |
 | Pablo Sánchez | pablsa22@ucm.es | @pablsa22 |
 | João Pereira | joaofras@ucm.es | @joaofspereira2406|
