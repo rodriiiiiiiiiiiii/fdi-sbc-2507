@@ -1,13 +1,230 @@
-# Sistema Experto – Proyecto SBC 2025/26
+# 📘 **Sistema Experto Culinario – Proyecto SBC 2025/26**
 
-Este repositorio contiene el desarrollo del proyecto de la asignatura **Sistemas Basados en Conocimiento** (curso 2025/26). El objetivo es construir:
+*(Grupo 07 – fdi-sbc-2507)*
 
-1. **Un motor de inferencia estándar** capaz de ejecutar cualquier base de conocimiento definida con la sintaxis indicada en la asignatura.
-2. **Una base de conocimiento** específica para un dominio concreto, compatible con los motores de otros grupos.
+> Sistema experto modular capaz de razonar sobre alimentación, alergias, restricciones dietéticas, ingredientes, recetas, maridajes y despensa.
+> Compatible con cualquier base de conocimiento del curso gracias a un motor de inferencia estándar totalmente en español.
 
 ---
 
-## 👥 Equipo 7
+## 🧠 **1. Descripción del Proyecto**
+
+Este repositorio contiene:
+
+1. **Un motor de inferencia estándar** (`sbc/`) capaz de procesar:
+
+   * Hechos
+   * Reglas de producción
+   * Encadenamiento hacia delante
+   * Encadenamiento hacia atrás
+   * Lógica difusa
+   * Regla por defecto “si no evita → puede comer”
+
+2. **Una base de conocimiento culinaria avanzada** (`kb/KB.txt`) que cubre 4 grandes dominios:
+
+   * 🥗 Gestión de alergias y restricciones dietéticas
+   * 🧅 Composición de ingredientes y recetas
+   * 🍷 Maridajes clásicos y modernos (con lógica difusa)
+   * 🏡 Gestión básica de despensa y cantidades
+
+3. **Una CLI interactiva** que permite al usuario consultar, añadir hechos, razonarlos y derivar conocimiento.
+
+Todo el proyecto funciona con:
+
+```
+uv run -m sbc.cli
+```
+
+---
+
+## ⚙️ **2. Arquitectura del Sistema**
+
+```
+📦 fdi-sbc-2507
+ ┣ 📂 kb/                # Base de conocimiento (hechos + reglas)
+ ┣ 📂 sbc/               # Motor de inferencia
+ │   ┣ cli.py            # Interfaz de línea de comandos
+ │   ┣ engine.py         # Encadenamiento, lógica difusa, reglas por defecto
+ │   ┗ unify.py          # Unificación de tripletas (variables, patrón)
+ ┣ 📂 doc/               # Documentación del proyecto
+ ┣ 📂 test/              # Tests funcionales
+ ┣ README.md             # Este documento
+ ┗ pyproject.toml        # Configuración para uv
+```
+
+---
+
+## 🚀 **3. Cómo ejecutar**
+
+### **Requisitos**
+
+* `uv`
+* Python 3.10–3.13
+
+### **Ejecutar el sistema experto**
+
+```bash
+uv run -m sbc.cli
+```
+
+### **Comandos principales**
+
+| Acción                                | Ejemplo                                      |
+| ------------------------------------- | -------------------------------------------- |
+| Añadir hecho                          | `pizza contiene queso.`                      |
+| Eliminar hecho                        | `no pizza contiene queso.`                   |
+| Consulta simple                       | `pizza contiene queso?`                      |
+| Consulta con variables                | `X contiene queso?`                          |
+| Consulta con razonamiento hacia atrás | `razona si gazpacho es_tipo_comida vegetal?` |
+| Grado difuso                          | `grado vino_tinto marida estofado_ternera?`  |
+| Encadenamiento hacia delante          | `descubrir!`                                 |
+| Recargar KB                           | `cargar!`                                    |
+| Ayuda                                 | `ayuda`                                      |
+| Salir                                 | `salir`                                      |
+
+---
+
+## 🍽️ **4. Ejemplos visuales de uso**
+
+### **✔ Consulta básica**
+
+```
+> pizza contiene queso?
+Sí.
+```
+
+### **✔ Uso de variables**
+
+```
+> A contiene queso?
+1) A = pizza
+2) A = lasaña
+3) A = hamburguesa
+```
+
+### **✔ Razonamiento hacia atrás**
+
+```
+> razona si gazpacho es_tipo_comida vegetal?
+Sí.
+```
+
+### **✔ Maridaje difuso**
+
+```
+> vino_tinto marida estofado_ternera?
+Sí. (grado 0.8)
+```
+
+### **✔ Obtener grado exacto**
+
+```
+> grado cava marida pollo_frito?
+Grado: 0.9
+```
+
+---
+
+## 📦 **5. Funcionalidades Implementadas**
+
+### 🧩 **Motor de inferencia completo**
+
+* Encadenamiento hacia adelante con propagación de grados
+* Encadenamiento hacia atrás con unificación
+* Normalización automática de acentos, mayúsculas y comillas
+* Filtro especial para consultas de maridaje
+
+---
+
+### 🧪 **Lógica difusa**
+
+Los hechos pueden incluir grados:
+
+```
+vino_blanco_seco marida marisco [0.95]
+```
+
+El motor:
+
+* Propaga grados con `min()`
+* Combina múltiples reglas usando `max()`
+* Filtra maridajes con un umbral configurable (por defecto 0.5)
+
+---
+
+### 🔄 **Regla por defecto: “si no evita → puede comer”**
+
+Implementada de forma **procedimental**:
+
+```
+U comer A <- not (U evitar A).
+```
+
+Esto permite obtener recomendaciones automáticas para cualquier alimento o plato de la KB.
+
+---
+
+### 🥬 **Clasificación automática de platos vegetales**
+
+Si un plato:
+
+* no contiene carne, pescado ni marisco,
+  se añade automáticamente:
+
+```
+PLATO es_tipo_comida vegetal.
+```
+
+---
+
+## 📚 **6. Base de Conocimiento Culinaria**
+
+Incluye información sobre:
+
+### 🧂 **Alergias y restricciones**
+
+* celiaco, vegetariano, vegano, diabético…
+* intolerancias, alergias, restricciones culturales
+
+### 🧅 **Ingredientes y recetas**
+
+* cientos de ingredientes
+* 60+ recetas completas
+* relaciones contiene / necesita / es
+
+### 🍷 **Maridajes**
+
+* clásicos (vino tinto ↔ carne roja)
+* gourmet
+* internacionales
+* contrastes
+* aceptables
+* difusos con grados de 0.4 a 1.0
+
+### 🏡 **Despensa**
+
+* `ingrediente hay_unidades cantidad`
+* reglas que derivan tipos de stock
+
+---
+
+## 🧪 **7. Tests**
+
+Los tests verifican:
+
+* parsing de tripletas
+* unificación
+* consultas básicas
+* consultas con variables
+* encadenamiento hacia adelante
+* encadenamiento hacia atrás
+* propagación de grados en lógica difusa
+* reglas por defecto
+
+---
+
+## 👥 **8. Autores**
+
 
 | Nombre | Correo UCM | Usuario GitHub |
 |--------|------------|----------------|
@@ -20,52 +237,4 @@ Este repositorio contiene el desarrollo del proyecto de la asignatura **Sistemas
 
 **Grupo:** 7  
 **Repositorio:** `fdi-sbc-2507`
-
----
-
-## 🎯 Objetivo del Proyecto
-
-Diseñar e implementar un **sistema experto en Python**, capaz de:
-
-- Cargar y procesar bases de conocimiento (`kb/`)
-- Ejecutar consultas con encadenamiento hacia atrás
-- Descubrir nueva información mediante encadenamiento hacia adelante
-- Permitir interacción mediante CLI (`uv run -m sbc.cli`)
-- Mantener memoria de trabajo de hechos
-- Gestionar reglas, consultas, negaciones y extensiones opcionales
-
----
-
-## 🍽️ Dominio del proyecto: Culinario
-
-La base de conocimiento desarrollada se centra en el **dominio culinario**, permitiendo al sistema experto razonar sobre alimentos, ingredientes, dietas, recetas y alergias.
-
-Tareas abordadas dentro del dominio:
-
-- **Gestión de alérgenos y restricciones dietéticas**  
-- **Composición de ingredientes y recetas**
-
-El sistema será capaz de responder a consultas como:
-
-> *¿Un plato es apto para una persona celiaca?*  
-> *¿Qué ingredientes contiene una receta?*  
-
-Además, podrá generar nuevo conocimiento mediante reglas culinarias previamente definidas.
-
----
-
-## 📂 Estructura del repositorio
-```
-├── kb/                        # Base de conocimiento del dominio
-│   ├── ingredientes.txt
-├── sbc/                       # Motor del sistema experto (paquete Python)
-│   ├── cli.py                # Interfaz CLI
-│   ├── engine.py             # Encadenamiento hacia adelante y atrás
-│   ├── __init__.py
-│   └── unify.py              # Unificación / parser sintaxis EBNF
-├── doc/                      # Documentación del proyecto
-├── test/                     # Tests funcionales
-├── README.md                 # Descripción del proyecto
-└── pyproject.toml            # Configuración de proyecto + uv
-```
 
