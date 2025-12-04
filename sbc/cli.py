@@ -128,8 +128,17 @@ def parsea_comandos(entrada: str):
         if not resto.endswith("?"):
             return None, None
         sin_q = resto[:-1].strip()
-        trip = convertir_linea_a_tripleta_preservando(sin_q)
-        return ("bquery", trip) if trip else (None, None)
+
+        partes_consulta = sin_q.split(",")
+        metas = []
+        for parte in partes_consulta:
+            trip = convertir_linea_a_tripleta_preservando(parte.strip())
+            if trip:
+                metas.append(trip)
+            else:
+                return None, None
+
+        return ("bquery", metas) if metas else (None, None)
 
     # Consulta explícita: "... ?"
     if comando.endswith("?"):
@@ -367,15 +376,27 @@ def repl():
             continue
 
         if cmd == "bquery":
-            trip = payload
-            if trip is None:
+            lista_tripletas = payload
+            if not lista_tripletas:
                 print("Formato de consulta invalido")
                 continue
-            patron = convierte_consulta_a_patron(trip, kb)
-            sustituciones = kb.consultar_atras(patron)
-            sustituciones = filtrar_por_grado_maridaje(kb, patron, sustituciones)
-            print_sustituciones(sustituciones)
+
+            patrones = []
+            vars_interes = set()
+
+            for trip in lista_tripletas:
+                pat = convierte_consulta_a_patron(trip, kb)
+                patrones.append(pat)
+                # Recolectamos variables de todos los patrones
+                vars_interes.update({x for x in pat if x[0].isupper()})
+
+            soluciones = []
+            visited = set()
+            kb._buscar_atras(patrones, {}, soluciones, visited)
+
+            print_sustituciones(soluciones, vars_interes)
             continue
+
 
 
 def main():
