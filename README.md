@@ -41,15 +41,18 @@ uv run -m sbc.cli
 
 ```
 📦 fdi-sbc-2507
- ┣ 📂 kb/                # Base de conocimiento (hechos + reglas)
- ┣ 📂 sbc/               # Motor de inferencia
- │   ┣ cli.py            # Interfaz de línea de comandos
- │   ┣ engine.py         # Encadenamiento, lógica difusa, reglas por defecto
- │   ┗ unify.py          # Unificación de tripletas (variables, patrón)
- ┣ 📂 doc/               # Documentación del proyecto
- ┣ 📂 test/              # Tests funcionales
- ┣ README.md             # Este documento
- ┗ pyproject.toml        # Configuración para uv
+ ┣ 📂 kb/                       # Base de conocimiento (hechos + reglas)
+ ┣ 📂 sbc/                      # Motor de inferencia
+ │   ┣ cli.py                   # Interfaz de línea de comandos
+ │   ┣ engine.py                # Encadenamiento, lógica difusa, reglas por defecto
+ │   ┗ unify.py                 # Unificación de tripletas (variables, patrón)
+ ┣ 📂 doc/                      # Documentación del proyecto
+ ┣ 📂 test/                     # Tests funcionales
+ │   ┣ test_cli_integration.py  # Test de funcionamiento del programa completo
+ │   ┣ test_engine.py           # Test de funcionamiento del fichero engine
+ │   ┗ test_unify.py            # Test de funcionamiento del fichero unify
+ ┣ README.md                    # Este documento
+ ┗ pyproject.toml               # Configuración para uv
 ```
 
 ---
@@ -76,6 +79,8 @@ uv run -m sbc.cli
 | Consulta simple                       | `pizza contiene queso?`                      |
 | Consulta con variables                | `X contiene queso?`                          |
 | Consulta con razonamiento hacia atrás | `razona si gazpacho es_tipo_comida vegetal?` |
+| Consultas combinadas                  | `razona si lasaña contiene ING,              |
+|                                       |  ING es lacteo, usuario evitar ING?`         |                        
 | Grado difuso                          | `grado vino_tinto marida estofado_ternera?`  |
 | Encadenamiento hacia delante          | `descubrir!`                                 |
 | Recargar KB                           | `cargar!`                                    |
@@ -152,31 +157,6 @@ El motor:
 
 ---
 
-### 🔄 **Regla por defecto: “si no evita → puede comer”**
-
-Implementada de forma **procedimental**:
-
-```
-U comer A <- not (U evitar A).
-```
-
-Esto permite obtener recomendaciones automáticas para cualquier alimento o plato de la KB.
-
----
-
-### 🥬 **Clasificación automática de platos vegetales**
-
-Si un plato:
-
-* no contiene carne, pescado ni marisco,
-  se añade automáticamente:
-
-```
-PLATO es_tipo_comida vegetal.
-```
-
----
-
 ## 📚 **6. Base de Conocimiento Culinaria**
 
 Incluye información sobre:
@@ -199,7 +179,7 @@ Incluye información sobre:
 * internacionales
 * contrastes
 * aceptables
-* difusos con grados de 0.4 a 1.0
+* difusos con grados de 0.3 a 1.0
 
 ### 🏡 **Despensa**
 
