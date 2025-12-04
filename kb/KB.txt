@@ -1,0 +1,1120 @@
+#########################################################
+####################### HECHOS ##########################
+#########################################################
+
+#-------------------------------------------------------#
+# -- GESTIÓN DE ALÉRGENOS Y RESTRICCIONES DIETÉTICAS -- #
+#-------------------------------------------------------#
+# Restricciones del Usuario
+usuario intolerante gluten
+usuario intolerante lactosa
+usuario alergico frutos_secos
+usuario evitar alcohol
+usuario intolerante soja
+usuario evitar picante
+usuario evitar yodo
+usuario es celiaco
+usuario es vegetariano
+usuario es diabetico
+
+# Clasificación de Dietas / Restricciones
+celiaco alergico gluten
+diabetico evitar azucar
+vegetariano evitar carne
+vegetariano evitar pescado
+vegetariano evitar marisco
+vegano evitar carne
+vegano evitar pescado
+vegano evitar marisco
+vegano evitar lacteo
+vegano evitar huevo
+vegano evitar miel
+musulman evitar cerdo
+musulman evitar alcohol
+judio evitar cerdo
+judio evitar marisco
+carnivoro comer carne
+carnivoro comer carne_roja
+paleo comer carne
+paleo comer pescado
+paleo comer fruta
+paleo comer verdura
+cetogenica comer grasa
+cetogenica comer carne
+cetogenica comer pescado
+deportista comer proteina
+deportista comer carbohidrato
+goloso comer dulce
+infantil comer pasta
+infantil comer dulce
+
+
+#-------------------------------------------------------#
+# ------ COMPOSICIÓN DE INGREDIENTES Y RECETAS  ------- #
+#-------------------------------------------------------#
+# Composición de Ingredientes
+pan contiene harina
+queso contiene leche
+salchicha contiene cerdo
+bechamel contiene leche
+leche contiene lactosa
+mantequilla contiene lactosa
+salsa_soja contiene soja
+tarta contiene harina
+tarta contiene azucar
+harina contiene gluten
+chocolate contiene cacao
+chocolate contiene leche
+pistacho contiene frutos_secos
+nuez contiene frutos_secos
+almendra contiene frutos_secos
+marisco contiene yodo
+cerveza contiene alcohol
+vino contiene alcohol
+ron contiene alcohol
+chorizo contiene cerdo
+pasta contiene harina
+malta contiene gluten
+masa contiene harina
+atun contiene pescado
+salsa_cesar contiene huevo
+salsa_cesar contiene anchoa
+anchoa contiene pescado
+mermelada contiene fruta
+tortilla contiene harina
+tortilla contiene maiz
+
+# Composición de Recetas
+pizza contiene salsa_pizza
+salsa_pizza necesita 100ml
+salsa_pizza es salsa
+pizza contiene pan_pizza
+pan_pizza necesita 1u
+pan_pizza es pan
+pizza contiene bacon_pizza
+bacon_pizza necesita 50g
+bacon_pizza es bacon
+pizza contiene queso_pizza
+queso_pizza necesita 150g
+queso_pizza es queso
+
+lasaña contiene carne_picada
+carne_picada necesita 100g
+carne_picada es carne
+lasaña contiene bechamel_lasana
+bechamel_lasana necesita 50ml
+bechamel_lasana es bechamel
+lasaña contiene queso_lasana
+queso_lasana necesita 6u
+queso_lasana es queso
+lasaña contiene pasta_lasana
+pasta_lasana necesita 150g
+pasta_lasana es pasta
+
+cangrejo contiene marisco
+percebe contiene marisco
+langosta contiene marisco
+necora contiene marisco
+cigala contiene marisco
+
+hamburguesa contiene pan_hamburguesa
+pan_hamburguesa necesita 1u
+pan_hamburguesa es pan
+hamburguesa contiene carne_hamburguesa
+carne_hamburguesa necesita 200g
+carne_hamburguesa es carne
+hamburguesa contiene queso_hamburguesa
+queso_hamburguesa necesita 1u
+queso_hamburguesa es queso
+hamburguesa contiene bacon_hamburguesa
+bacon_hamburguesa necesita 20g
+bacon_hamburguesa es bacon
+
+tarta_de_chocolate contiene chocolate_tarta
+chocolate_tarta necesita 200g
+chocolate_tarta es chocolate
+tarta_de_chocolate contiene mantequilla_tarta
+mantequilla_tarta necesita 100g
+mantequilla_tarta es mantequilla
+tarta_de_chocolate contiene harina_tarta
+harina_tarta necesita 150g
+harina_tarta es harina
+
+sushi contiene arroz_sushi
+arroz_sushi necesita 300g
+arroz_sushi es arroz
+sushi contiene pescado_sushi
+pescado_sushi necesita 100g
+pescado_sushi es pescado
+sushi contiene salsa_soja_sushi
+salsa_soja_sushi necesita 20ml
+salsa_soja_sushi es salsa_soja
+sushi contiene algas_sushi
+algas_sushi necesita 5u
+algas_sushi es algas
+
+cerveza_sin_alcohol contiene malta
+cerveza_sin_alcohol contiene agua
+
+gazpacho contiene tomate_gazpacho
+tomate_gazpacho necesita 500g
+tomate_gazpacho es tomate
+gazpacho contiene aceite_gazpacho
+aceite_gazpacho necesita 100ml
+aceite_gazpacho es aceite
+gazpacho contiene pepino_gazpacho
+pepino_gazpacho necesita 1u
+pepino_gazpacho es pepino
+gazpacho contiene ajo_gazpacho
+ajo_gazpacho necesita 1u
+ajo_gazpacho es ajo
+
+paella contiene arroz_paella
+arroz_paella necesita 400g
+arroz_paella es arroz
+paella contiene marisco_paella
+marisco_paella necesita 300g
+marisco_paella es marisco
+paella contiene pollo_paella
+pollo_paella necesita 300g
+pollo_paella es pollo
+
+ensalada_cesar contiene lechuga_cesar
+lechuga_cesar necesita 1u
+lechuga_cesar es lechuga
+ensalada_cesar contiene pollo_cesar
+pollo_cesar necesita 150g
+pollo_cesar es pollo
+ensalada_cesar contiene queso_cesar
+queso_cesar necesita 50g
+queso_cesar es queso
+ensalada_cesar contiene salsa_cesar
+salsa_cesar necesita 50ml
+
+tostada contiene pan_tostada
+pan_tostada necesita 1u
+pan_tostada es pan
+tostada contiene mantequilla_tostada
+mantequilla_tostada necesita 10g
+mantequilla_tostada es mantequilla
+tostada contiene mermelada_tostada
+mermelada_tostada necesita 15g
+mermelada_tostada es mermelada
+
+batido_de_chocolate contiene leche_batido
+leche_batido necesita 200ml
+leche_batido es leche
+batido_de_chocolate contiene chocolate_batido
+chocolate_batido necesita 50g
+chocolate_batido es chocolate
+
+tortilla_de_patatas contiene huevo_tortilla
+huevo_tortilla necesita 4u
+huevo_tortilla es huevo
+tortilla_de_patatas contiene patata_tortilla
+patata_tortilla necesita 500g
+patata_tortilla es patata
+tortilla_de_patatas contiene aceite_tortilla
+aceite_tortilla necesita 100ml
+aceite_tortilla es aceite
+
+croissant contiene harina_croissant
+harina_croissant necesita 500g
+harina_croissant es harina
+croissant contiene mantequilla_croissant
+mantequilla_croissant necesita 250g
+mantequilla_croissant es mantequilla
+croissant contiene huevo_croissant
+huevo_croissant necesita 1u
+huevo_croissant es huevo
+
+helado contiene leche_helado
+leche_helado necesita 500ml
+leche_helado es leche
+helado contiene azucar_helado
+azucar_helado necesita 200g
+azucar_helado es azucar
+helado contiene cacao_helado
+cacao_helado necesita 50g
+cacao_helado es cacao
+helado contiene frutos_secos_helado
+frutos_secos_helado necesita 30g
+frutos_secos_helado es frutos_secos
+
+empanada contiene masa_empanada
+masa_empanada necesita 1u
+masa_empanada es masa
+empanada contiene atun_empanada
+atun_empanada necesita 200g
+atun_empanada es atun
+empanada contiene tomate_empanada
+tomate_empanada necesita 100g
+tomate_empanada es tomate
+
+quesadilla contiene tortilla_quesadilla
+tortilla_quesadilla necesita 2u
+tortilla_quesadilla es tortilla
+quesadilla contiene queso_quesadilla
+queso_quesadilla necesita 100g
+queso_quesadilla es queso
+quesadilla contiene pollo_quesadilla
+pollo_quesadilla necesita 100g
+pollo_quesadilla es pollo
+
+tacos contiene tortilla_taco
+tortilla_taco necesita 3u
+tortilla_taco es tortilla
+tacos contiene carne_taco
+carne_taco necesita 200g
+carne_taco es carne
+tacos contiene salsa_taco
+salsa_taco necesita 50ml
+salsa_taco es salsa
+tacos contiene queso_taco
+queso_taco necesita 50g
+queso_taco es queso
+
+bocadillo contiene pan_bocadillo
+pan_bocadillo necesita 1u
+pan_bocadillo es pan
+bocadillo contiene jamon_bocadillo
+jamon_bocadillo necesita 50g
+jamon_bocadillo es jamon
+bocadillo contiene queso_bocadillo
+queso_bocadillo necesita 30g
+queso_bocadillo es queso
+
+sandwich contiene pan_sandwich
+pan_sandwich necesita 2u
+pan_sandwich es pan
+sandwich contiene jamon_sandwich
+jamon_sandwich necesita 30g
+jamon_sandwich es jamon
+sandwich contiene queso_sandwich
+queso_sandwich necesita 30g
+queso_sandwich es queso
+sandwich contiene lechuga_sandwich
+lechuga_sandwich necesita 1u
+lechuga_sandwich es lechuga
+
+tarta_de_queso contiene queso_fresco_tarta
+queso_fresco_tarta necesita 400g
+queso_fresco_tarta es queso
+tarta_de_queso contiene leche_tarta
+leche_tarta necesita 100ml
+leche_tarta es leche
+tarta_de_queso contiene huevo_tarta
+huevo_tarta necesita 3u
+huevo_tarta es huevo
+tarta_de_queso contiene azucar_tarta
+azucar_tarta necesita 200g
+azucar_tarta es azucar
+
+macedonia contiene manzana_macedonia
+manzana_macedonia necesita 1u
+manzana_macedonia es manzana
+macedonia contiene platano_macedonia
+platano_macedonia necesita 1u
+platano_macedonia es platano
+macedonia contiene fresa_macedonia
+fresa_macedonia necesita 100g
+fresa_macedonia es fresa
+macedonia contiene naranja_macedonia
+naranja_macedonia necesita 1u
+naranja_macedonia es naranja
+
+cafe_con_leche contiene cafe_bebida
+cafe_bebida necesita 10g
+cafe_bebida es cafe
+cafe_con_leche contiene leche_cafe
+leche_cafe necesita 100ml
+leche_cafe es leche
+
+chocolate_caliente contiene chocolate_taza
+chocolate_taza necesita 50g
+chocolate_taza es chocolate
+chocolate_caliente contiene leche_choco
+leche_choco necesita 200ml
+leche_choco es leche
+chocolate_caliente contiene azucar_choco
+azucar_choco necesita 10g
+azucar_choco es azucar
+
+paella_valenciana contiene arroz_valencia
+arroz_valencia necesita 500g
+arroz_valencia es arroz
+paella_valenciana contiene pollo_valencia
+pollo_valencia necesita 500g
+pollo_valencia es pollo
+paella_valenciana contiene tomate_valencia
+tomate_valencia necesita 2u
+tomate_valencia es tomate
+paella_valenciana contiene aceite_valencia
+aceite_valencia necesita 50ml
+aceite_valencia es aceite
+
+boloñesa contiene carne_bolo
+carne_bolo necesita 300g
+carne_bolo es carne
+boloñesa contiene tomate_bolo
+tomate_bolo necesita 400g
+tomate_bolo es tomate
+boloñesa contiene cebolla_bolo
+cebolla_bolo necesita 1u
+cebolla_bolo es cebolla
+boloñesa contiene ajo_bolo
+ajo_bolo necesita 1u
+ajo_bolo es ajo
+boloñesa contiene vino_bolo
+vino_bolo necesita 100ml
+vino_bolo es vino
+
+chuleton_buey contiene buey_chuleton
+buey_chuleton necesita 500g
+buey_chuleton es buey
+
+estofado_ternera contiene ternera_estofado
+ternera_estofado necesita 300g
+ternera_estofado es ternera
+estofado_ternera contiene patata_estofado
+patata_estofado necesita 2u
+patata_estofado es patata
+estofado_ternera contiene zanahoria_estofado
+zanahoria_estofado necesita 1u
+zanahoria_estofado es zanahoria
+
+pollo_al_ajillo contiene pollo_ajillo
+pollo_ajillo necesita 400g
+pollo_ajillo es pollo
+pollo_al_ajillo contiene ajo_ajillo
+ajo_ajillo necesita 4u
+ajo_ajillo es ajo
+
+lomo_cerdo_horno contiene cerdo_lomo
+cerdo_lomo necesita 600g
+cerdo_lomo es cerdo
+
+tataki_atun contiene atun_tataki
+atun_tataki necesita 200g
+atun_tataki es atun
+
+salmon_papillote contiene salmon_papillote_ing
+salmon_papillote_ing necesita 200g
+salmon_papillote_ing es salmon
+salmon_papillote_ing es pescado
+salmon_papillote contiene limon_papillote
+limon_papillote necesita 1u
+limon_papillote es limon
+
+merluza_a_la_vasca contiene merluza_vasca_ing
+merluza_vasca_ing necesita 250g
+merluza_vasca_ing es merluza
+merluza_vasca_ing es pescado
+merluza_a_la_vasca contiene almejas_vasca
+almejas_vasca necesita 100g
+almejas_vasca es almejas
+merluza_a_la_vasca contiene esparragos_vasca
+esparragos_vasca necesita 4u
+esparragos_vasca es esparragos
+
+bacalao_pilpil contiene bacalao_pilpil_ing
+bacalao_pilpil_ing necesita 300g
+bacalao_pilpil_ing es bacalao
+bacalao_pilpil_ing es pescado
+bacalao_pilpil contiene aceite_pilpil
+aceite_pilpil necesita 100ml
+aceite_pilpil es aceite
+bacalao_pilpil contiene ajo_pilpil
+ajo_pilpil necesita 3u
+ajo_pilpil es ajo
+
+sopa_marisco contiene gamba_sopa
+gamba_sopa necesita 100g
+gamba_sopa es gamba
+sopa_marisco contiene almejas_sopa
+almejas_sopa necesita 100g
+almejas_sopa es almejas
+sopa_marisco contiene mejillones_sopa
+mejillones_sopa necesita 100g
+mejillones_sopa es mejillones
+
+salpicon_marisco contiene pulpo_salpicon
+pulpo_salpicon necesita 100g
+pulpo_salpicon es pulpo
+salpicon_marisco contiene pimiento_salpicon
+pimiento_salpicon necesita 1u
+pimiento_salpicon es pimiento
+salpicon_marisco contiene vinagre_salpicon
+vinagre_salpicon necesita 20ml
+vinagre_salpicon es vinagre
+
+ceviche_gambas contiene gamba_ceviche
+gamba_ceviche necesita 200g
+gamba_ceviche es gamba
+ceviche_gambas contiene limon_ceviche
+limon_ceviche necesita 2u
+limon_ceviche es limon
+ceviche_gambas contiene cilantro_ceviche
+cilantro_ceviche necesita 1u
+cilantro_ceviche es cilantro
+
+ensalada_tomate_aliñada contiene tomate_aliñado
+tomate_aliñado necesita 2u
+tomate_aliñado es tomate
+ensalada_tomate_aliñada contiene vinagre_aliñado
+vinagre_aliñado necesita 15ml
+vinagre_aliñado es vinagre
+
+brocheta_frutas contiene piña_brocheta
+piña_brocheta necesita 50g
+piña_brocheta es piña
+brocheta_frutas contiene fresas_brocheta
+fresas_brocheta necesita 50g
+fresas_brocheta es fresas
+brocheta_frutas contiene melon_brocheta
+melon_brocheta necesita 50g
+melon_brocheta es melon
+
+batido_tropical contiene mango_batido
+mango_batido necesita 1u
+mango_batido es mango
+batido_tropical contiene coco_batido
+coco_batido necesita 50g
+coco_batido es coco
+batido_tropical contiene leche_tropical
+leche_tropical necesita 200ml
+leche_tropical es leche
+
+alcachofas_con_jamon contiene alcachofa_jamon
+alcachofa_jamon necesita 4u
+alcachofa_jamon es alcachofa
+alcachofas_con_jamon contiene jamon_alcachofa
+jamon_alcachofa necesita 50g
+jamon_alcachofa es jamon
+
+ensalada_amarga contiene rucula_amarga
+rucula_amarga necesita 50g
+rucula_amarga es rucula
+ensalada_amarga contiene queso_azul_amarga
+queso_azul_amarga necesita 30g
+queso_azul_amarga es queso_azul
+queso_azul_amarga es queso
+ensalada_amarga contiene nuez_amarga
+nuez_amarga necesita 20g
+nuez_amarga es nuez
+
+tiramisu contiene cafe_tiramisu
+cafe_tiramisu necesita 50ml
+cafe_tiramisu es cafe
+tiramisu contiene cacao_tiramisu
+cacao_tiramisu necesita 10g
+cacao_tiramisu es cacao
+tiramisu contiene queso_tiramisu
+queso_tiramisu necesita 250g
+queso_tiramisu es queso
+tiramisu contiene azucar_tiramisu
+azucar_tiramisu necesita 50g
+azucar_tiramisu es azucar
+
+flan_de_huevo contiene huevo_flan
+huevo_flan necesita 4u
+huevo_flan es huevo
+flan_de_huevo contiene leche_flan
+leche_flan necesita 500ml
+leche_flan es leche
+flan_de_huevo contiene azucar_flan
+azucar_flan necesita 100g
+azucar_flan es azucar
+flan_de_huevo contiene caramelo_flan
+caramelo_flan necesita 1u
+caramelo_flan es caramelo
+flan_de_huevo contiene vainilla_flan
+vainilla_flan necesita 1u
+vainilla_flan es vainilla
+
+pastel_de_boniato contiene batata_pastel
+batata_pastel necesita 2u
+batata_pastel es batata
+pastel_de_boniato contiene almendra_pastel
+almendra_pastel necesita 50g
+almendra_pastel es almendra
+pastel_de_boniato contiene azucar_pastel
+azucar_pastel necesita 50g
+azucar_pastel es azucar
+
+#-------------------------------------------------------#
+# --- GESTIÓN DE DESPENSA Y PLANIFICACIÓN DE MENÚS  --- #
+#-------------------------------------------------------#
+# Gestión de despensa
+harina hay_unidades 3000g
+azucar hay_unidades 1500g
+pasta hay_unidades 800g
+arroz hay_unidades 2000g
+aceite hay_unidades 500ml
+vinagre hay_unidades 250ml
+sal hay_unidades 1u
+pimienta hay_unidades 1u
+
+tomate hay_unidades 5u
+cebolla hay_unidades 3u
+patata hay_unidades 2000g
+ajo hay_unidades 3u
+pepino hay_unidades 2u
+pimiento hay_unidades 2u
+zanahoria hay_unidades 500g
+esparragos hay_unidades 1u
+batata hay_unidades 2u
+rucula hay_unidades 100g
+alcachofa hay_unidades 4u
+
+manzana hay_unidades 4u
+platano hay_unidades 3u
+naranja hay_unidades 2u
+melon hay_unidades 1u
+piña hay_unidades 1u
+limon hay_unidades 3u
+coco hay_unidades 1u
+mango hay_unidades 1u
+
+jamon hay_unidades 200g
+bacon hay_unidades 150g
+chorizo hay_unidades 1u
+ternera hay_unidades 400g
+cerdo hay_unidades 500g
+buey hay_unidades 500g
+pollo hay_unidades 500g
+
+atun hay_unidades 3u
+gamba hay_unidades 300g
+merluza hay_unidades 2u
+bacalao hay_unidades 300g
+mejillones hay_unidades 500g
+pulpo hay_unidades 1u
+salmon hay_unidades 2u
+
+leche hay_unidades 500ml
+huevo hay_unidades 6u
+queso hay_unidades 300g
+yogur hay_unidades 4u
+cafe hay_unidades 250g
+caramelo hay_unidades 1u
+
+mantequilla hay_unidades 250g
+chocolate hay_unidades 200g
+cacao hay_unidades 100g
+miel hay_unidades 1u
+vainilla hay_unidades 1u
+nuez hay_unidades 100g
+almendra hay_unidades 100g
+salsa_soja hay_unidades 1u
+vino hay_unidades 1u
+cerveza hay_unidades 6u
+
+
+# Tareas de Preparación
+tomate cortar rodajas
+cebolla cortar juliana
+patata pelar no
+salchicha hervir olla
+ajo restregar pan
+aguacate cortar cuadrados
+pollo quemar piel
+pan hacer masa
+pan tostar horno
+vino guardar bodega
+aceitunas meter bote
+leche calentar cazo
+leche enfriar nevera
+huevos batir bol
+huevos hervir olla
+harina tamizar colador
+harina mezclar bol
+mantequilla derretir microondas
+mantequilla untar pan
+queso rallar rallador
+queso fundir sarten
+zanahoria pelar cuchillo
+zanahoria cortar rodajas
+pepino cortar tiras
+pepino salar bol
+limon exprimir exprimidor
+limon añadir ensalada
+pimiento cortar cuadrados
+pimiento asar horno
+champiñones limpiar paño
+champiñones saltear sarten
+lechuga lavar agua
+lechuga cortar trozos
+espinaca hervir agua
+espinaca freir sarten
+tomate pelar agua_caliente
+tomate salpicar aceite
+cebolla sofreir sarten
+cebolla caramelizar sarten
+ajo picar cuchillo
+ajo freir sarten
+patata cocer olla
+patata freir sarten
+sal salar plato
+pimienta moler mortero
+aceite calentar sarten
+aceite verter ensalada
+vinagre añadir ensalada
+azucar espolvorear pastel
+azucar disolver agua
+chocolate fundir baño_maria
+chocolate rallar rallador
+cafe moler molinillo
+cafe infusionar cafetera
+te infusionar tetera
+te endulzar azucar
+pan cortar cuchillo
+pan rellenar sandwich
+pan hornear horno
+pollo marinar bol
+pollo asar parrilla
+pollo desmenuzar manos
+salchicha cortar rodajas
+salchicha freir sarten
+jamon enrollar bandeja
+jamon freir sarten
+bacon tostar sarten
+bacon enrollar tortilla
+pasta hervir olla
+pasta mezclar salsa
+arroz cocer olla
+arroz sofreir sarten
+lentejas cocer olla
+lentejas escurrir colador
+garbanzos remojar agua
+garbanzos cocer olla
+atun abrir lata
+atun escurrir colador
+salmon hornear horno
+salmon marinar bol
+merluza freir sarten
+merluza hervir olla
+gambas pelar manos
+gambas saltear sarten
+mejillones cocer olla
+mejillones limpiar agua
+nata batir varilla
+nata añadir postre
+miel verter cucharilla
+miel calentar microondas
+mostaza untar pan
+mostaza mezclar ensalada
+yogur batir bol
+yogur endulzar azucar
+frambuesas lavar agua
+frambuesas aplastar mortero
+fresas cortar rodajas
+fresas mezclar ensalada
+platano pelar manos
+platano cortar rodajas
+manzana pelar cuchillo
+manzana cortar cubos
+naranja exprimir exprimidor
+naranja pelar manos
+melon cortar cubos
+melon servir bol
+sandia cortar triangulos
+sandia enfriar nevera
+piña pelar cuchillo
+piña cortar rodajas
+coco rallar rallador
+uvas lavar agua
+uvas congelar nevera
+kiwi pelar cuchillo
+kiwi cortar rodajas
+mango pelar cuchillo
+mango cortar cubos
+pera cortar cuartos
+pera cocer olla
+brocoli cortar ramitos
+brocoli cocer vapor
+coliflor separar ramitos
+coliflor gratinar horno
+calabacin cortar rodajas
+calabacin saltear sarten
+berenjena cortar cubos
+berenjena asar horno
+esparragos cocer olla
+esparragos saltear sarten
+ternera marinar bol
+ternera asar parrilla
+cerdo adobar nevera
+cerdo guisar olla
+cordero trocear tabla
+cordero hornear horno
+bacalao desalar agua
+bacalao cocer vapor
+sardinas eviscerar manos
+sardinas grillar parrilla
+calamares limpiar agua
+calamares freir sarten
+almejas lavar agua
+almejas cocer olla
+queso cortar cuñas
+queso gratinar horno
+huevos escalfar agua
+huevos revolver sarten
+yogur colar paño
+yogur congelar molde
+canela moler molinillo
+canela espolvorear postre
+oregano picar mortero
+oregano añadir pizza
+albahaca cortar tijeras
+albahaca decorar plato
+pan remojar leche
+pan rebozar alimentos
+cerveza enfriar nevera
+cerveza marinar carne
+vino reducir sarten
+
+#-------------------------------------------------------#
+# ------------- CLASIFIACIÓN DE ALIMENTOS  ------------ #
+#-------------------------------------------------------#
+# Carnes
+hamburguesa es carne
+jamon es carne
+bacon es carne
+chorizo es carne
+ternera es carne_roja
+buey es carne_roja
+pollo es carne_blanca
+cerdo es carne_blanca
+carne_blanca es carne
+carne_roja es carne
+
+# Pescados y Mariscos
+salmon es pescado
+atun es pescado
+merluza es pescado
+bacalao es pescado
+anchoa es pescado
+salmon es pescado_azul
+atun es pescado_azul
+merluza es pescado_blanco
+bacalao es pescado_blanco
+gamba es marisco
+mejillones es marisco
+almejas es marisco
+cigala es marisco
+langosta es marisco
+pescado_azul es pescado
+pescado_blanco es pescado
+
+# Vegetales y Verduras
+alcachofa es verdura
+rucula es verdura
+tomate es verdura
+lechuga es verdura
+cebolla es verdura
+pimiento es verdura
+pepino es verdura
+zanahoria es verdura
+calabacin es verdura
+berenjena es verdura
+espinaca es verdura
+brocoli es verdura
+coliflor es verdura
+esparragos es verdura
+ajo es verdura
+
+# Frutas
+manzana es fruta
+platano es fruta
+fresa es fruta
+naranja es fruta
+melon es fruta
+sandia es fruta
+piña es fruta
+uvas es fruta
+kiwi es fruta
+mango es fruta
+pera es fruta
+limon es fruta
+coco es fruta
+
+# Lácteos y Derivados
+leche es lacteo
+queso es lacteo
+mantequilla es lacteo
+nata es lacteo
+yogur es lacteo
+helado es lacteo
+bechamel es lacteo
+
+# Cereales y Carbohidratos
+pan es cereal
+pasta es cereal
+arroz es cereal
+harina es cereal
+maiz es cereal
+masa es cereal
+
+# Otros
+huevo es proteina
+azucar es dulce
+chocolate es dulce
+miel es dulce
+mermelada es dulce
+caramelo es dulce
+vainilla es dulce
+datil es dulce
+batata es dulce
+vinagre es acido
+limon es acido
+tomate es acido
+sal es condimento
+pimienta es condimento
+aceite es grasa
+esparragos es amargo
+alcachofa es amargo
+rucula es amargo
+cafe es amargo
+cacao_puro es amargo
+pomelo es amargo
+
+# Bebidas (Para maridajes)
+vino_tinto es vino
+vino_blanco_seco es vino
+vino_blanco_dulce es vino
+vino_rosado es vino
+vino_dulce es vino
+cava es vino
+manzanilla es vino
+vermut es vino
+cerveza_lager es cerveza
+cerveza_ipa es cerveza
+cerveza_negra es cerveza
+cerveza_trigo es cerveza
+ron es destilado
+tequila es destilado
+gin es destilado
+whisky es destilado
+agua es bebida_neutra
+cola es refresco
+
+#-------------------------------------------------------#
+# -------------- MARIDAJES LÓGICA DIFUSA  ------------- #
+#-------------------------------------------------------#
+# Clasicos
+vino_tinto marida carne_roja
+cava marida ostras
+vino_blanco_seco marida marisco
+manzanilla marida jamon
+vino_dulce marida postre
+
+# Buenas combinaciones
+vino_rosado marida ensalada_cesar
+cerveza_lager marida hamburguesa
+ron marida chocolate
+vino_blanco_seco marida pescado_azul
+vino_tinto_joven marida pizza
+vermut marida aceitunas
+vino_blanco marida pollo
+cerveza marida hamburguesa
+
+# Maridajes por Contraste
+cerveza_ipa marida curry
+tequila marida picante
+vino_blanco_dulce marida queso_azul
+cerveza_negra marida estofado_ternera
+gin_tonic marida pepino
+
+# Maridajes "Aceptables"
+agua marida todo
+cola marida pizza
+
+#-------------------------------------------------------#
+# -------------- MARIDAJES LÓGICA DIFUSA  ------------- #
+#-------------------------------------------------------#
+# Clasicos
+vino_tinto marida carne_roja [1.0]
+cava marida ostras [1.0]
+vino_blanco_seco marida marisco [0.95]
+manzanilla marida jamon [0.95]
+vino_dulce marida postre [0.9]
+
+# Maridajes Gourmet / Clásicos de Alto Nivel
+sauternes marida foie [1.0]
+porto marida queso_azul [0.95]
+champagne marida caviar [1.0]
+chardonnay marida langosta [0.9]
+rioja marida cordero [0.95]
+
+# Maridajes Modernos y Curiosos
+cava marida pollo_frito [0.9]
+riesling marida comida_picante [0.85]
+pinot_noir marida setas [0.9]
+cerveza_trigo marida ensalada [0.75]
+vermut marida aperitivos [0.9]
+
+# Maridajes Internacionales
+sake marida sushi [0.9]
+te_verde marida sushi [0.8]
+cerveza_clara marida tacos [0.85]
+malbec marida asado [0.95]
+chianti marida pasta [0.85]
+
+# Buenas combinaciones
+vino_rosado marida ensalada_cesar [0.8]
+cerveza_lager marida hamburguesa [0.85]
+ron marida chocolate [0.85]
+vino_blanco_seco marida pescado_azul [0.7]
+vino_tinto_joven marida pizza [0.8]
+vermut marida aceitunas [0.85]
+vino_blanco marida pollo [0.75]
+cerveza marida hamburguesa [0.9]
+
+# Postres y Desayunos (No Alcohólicos y Dulces)
+leche marida galletas [1.0]
+cafe marida tarta_de_queso [0.85]
+sidra marida tarta_manzana [0.9]
+zumo_naranja marida tostada [0.7]
+batido_vainilla marida hamburguesa [0.65]
+
+# Maridajes por Contraste
+cerveza_ipa marida curry [0.9]
+tequila marida picante [0.75]
+vino_blanco_dulce marida queso_azul [0.9]
+cerveza_negra marida estofado [0.85]
+gin_tonic marida pepino [0.7]
+
+# Maridajes "Aceptables"
+agua marida todo [0.5]
+cola marida pizza [0.6]
+
+# Maridajes "De Supervivencia"
+agua_con_gas marida marisco [0.4]
+limonada marida barbacoa [0.6]
+
+
+#########################################################
+####################### REGLAS ##########################
+#########################################################
+
+# --------------------------------------------------------------------------#
+# REGLA DE TRANSITIVIDAD
+# --------------------------------------------------------------------------#
+
+A contiene C <- A contiene B, B contiene C.
+A contiene C <- A es B, B contiene C.
+A es C <- A es B, B es C.
+
+A tiene_presencia_de T <- A contiene B, B es T.
+PLATO usa_ingrediente I <- PLATO contiene I, I necesita C.
+
+I se_usa_en P <- P usa_ingrediente I.
+T se_usa_en P <- P usa_ingrediente I, I es T.
+
+# --------------------------------------------------------------------------#
+# REGLAS DE GESTIÓN DE RESTRICCIONES Y ALERGENOS
+# --------------------------------------------------------------------------#
+
+# Evitar por restricción directa (hecho base)
+U evitar S <- U alergico S.
+U evitar S <- U intolerante S.
+
+# Evitar por clasificación de dieta
+U evitar SUSTANCIA <- U es TIPO, TIPO evitar SUSTANCIA.
+
+# Evitar por contenido de ingrediente prohibido
+U evitar A <- U alergico S, A contiene S.
+U evitar A <- U intolerante S, A contiene S.
+U evitar A <- U prohibido S, A contiene S.
+
+# Evitar por clasificación + ingrediente
+U evitar A <- U es C, C alergico S, A contiene S.
+U evitar A <- U es C, C evitar S, A contiene S.
+
+# Propagación de evitación
+U evitar P <- U evitar A, P contiene A.
+A evitar S <- A contiene B, B evitar S.
+U evitar SUBTIPO <- U evitar CATEGORIA, SUBTIPO es CATEGORIA.
+U evitar SUBTIPO <- U es CATEGORIA_USUARIO, CATEGORIA_USUARIO evitar GENERAL, SUBTIPO es GENERAL.
+
+# --------------------------------------------------------------------------#
+# REGLAS DE GESTIÓN DE DESPENSA Y CANTIDADES
+# --------------------------------------------------------------------------#
+
+PLATO necesita CANTIDAD <- PLATO contiene INGREDIENTE, INGREDIENTE necesita CANTIDAD.
+despensa tiene_stock TIPO <- INGREDIENTE hay_unidades CANTIDAD, INGREDIENTE es TIPO.
+
+# --------------------------------------------------------------------------#
+# REGLAS DE CLASIFICACIÓN Y TIPOLOGÍA
+# --------------------------------------------------------------------------#
+
+# Basado en Dietas
+P es_tipo_comida carnivoro <- P contiene carne.
+P es_tipo_comida del_mar <- P contiene pescado.
+P es_tipo_comida del_mar <- P contiene marisco.
+P es_tipo_comida carnivoro <- P es carne.
+P es_tipo_comida del_mar <- P es pescado.
+P es_tipo_comida del_mar <- P es marisco.
+
+# Clasificacion inferida
+P es_tipo_comida plato_fuerte <- P contiene I, I es carne.
+P es_tipo_comida plato_fuerte <- P contiene I, I es pescado.
+P es_tipo_comida postre <- P contiene I, I es azucar.
+P es_tipo_comida postre <- P contiene I, I es chocolate.
+P es_tipo_comida postre <- P contiene I, I es mantequilla.
+P es_tipo_comida postre <- P contiene I, I es leche.
+
+# --------------------------------------------------------------------------#
+# (DOCUMENTACIÓN) Regla por defecto implementada en el motor
+# --------------------------------------------------------------------------#
+# U comer A <- not (U evitar A).
+# Esta regla NO se evalúa como regla lógica, sino de forma
+# procedimental en el motor (método _generar_comer_por_defecto).
+
+# --------------------------------------------------------------------------#
+# REGLAS DE PREFERENCIA Y RECOMENDACIÓN (Lógica Positiva 'comer')
+# --------------------------------------------------------------------------#
+
+U preferencia A <- U comer TIPO, A es TIPO.
+U preferencia P <- U comer INGREDIENTE, P contiene INGREDIENTE.
+U preferencia P <- U comer INGREDIENTE, P contiene I, I es INGREDIENTE.
+U preferencia P <- U comer TIPO, P es_tipo_comida TIPO.
+
+# --------------------------------------------------------------------------#
+# REGLAS DE MARIDAJES Y COMBINACIONES GASTRONÓMICAS
+# --------------------------------------------------------------------------#
+
+PLATO sugerencia_maridaje vino_tinto <- PLATO contiene I, I es carne_roja.
+PLATO sugerencia_maridaje vino_blanco <- PLATO contiene I, I es carne_blanca.
+PLATO sugerencia_maridaje vino_blanco_seco <- PLATO contiene I, I es pescado_blanco.
+PLATO sugerencia_maridaje vino_blanco_seco <- PLATO contiene I, I es pescado_azul.
+PLATO sugerencia_maridaje vino_blanco_seco <- PLATO contiene I, I es marisco.
+PLATO sugerencia_maridaje vino_blanco_dulce <- PLATO contiene I, I es acido.
+PLATO sugerencia_maridaje ron <- PLATO contiene I, I es dulce.
+PLATO sugerencia_maridaje vino_dulce <- PLATO contiene I, I es dulce.
+PLATO sugerencia_maridaje cerveza_ipa <- PLATO contiene I, I es amargo.
+PLATO sugerencia_maridaje vermut <- PLATO contiene I, I es amargo.
+PLATO sugerencia_aderezo miel <- PLATO contiene INGREDIENTE, INGREDIENTE es fruta.
+PLATO sugerencia_maridaje agua <- PLATO contiene I, agua marida todo.
+
+# Propagación de maridaje
+PLATO marida_bien_con BEBIDA <- BEBIDA es TIPO_BEBIDA, TIPO_BEBIDA marida PLATO.
+PLATO marida_bien_con BEBIDA <- BEBIDA marida PLATO.
+
+# Propagación de maridaje desde tipos a platos concretos
+BEBIDA marida PLATO <- BEBIDA marida TIPO, PLATO tiene_presencia_de TIPO.
+BEBIDA marida PLATO <- BEBIDA marida TIPO, PLATO es TIPO.
+
+
+# --------------------------------------------------------------------------#
+# OTRAS REGLAS DE CLASIFICACIÓN
+# --------------------------------------------------------------------------#
+
+# Clasificación recursiva: Si un plato contiene algo que es un tipo de comida, el plato también lo es.
+X es_tipo_comida Y <- X contiene Z, Z es_tipo_comida Y.
+
+
+# Puente entre 'es_tipo_comida' y 'es' para usar tipos en maridajes, etc.
+P es TIPO <- P es_tipo_comida TIPO.
+# Propagación especial: si una bebida marida 'todo', marida cualquier plato.
+BEBIDA marida PLATO <- BEBIDA marida todo.
