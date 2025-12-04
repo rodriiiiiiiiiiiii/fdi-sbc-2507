@@ -79,8 +79,8 @@ uv run -m sbc.cli
 | Consulta simple                       | `pizza contiene queso?`                      |
 | Consulta con variables                | `X contiene queso?`                          |
 | Consulta con razonamiento hacia atrás | `razona si gazpacho es_tipo_comida vegetal?` |
-| Consultas combinadas                  | `razona si lasaña contiene ING,              |
-|                                       |  ING es lacteo, usuario evitar ING?`         |                        
+| Consultas combinadas                  | `razona si lasaña contiene ING,`              |
+|                                       | `ING es lacteo, usuario evitar ING?`         |                        
 | Grado difuso                          | `grado vino_tinto marida estofado_ternera?`  |
 | Encadenamiento hacia delante          | `descubrir!`                                 |
 | Recargar KB                           | `cargar!`                                    |
