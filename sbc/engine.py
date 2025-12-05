@@ -2,8 +2,8 @@ from pathlib import Path
 import unicodedata
 
 from .unify import unificar_tripleta, aplicar_sustituciones
-# OJO: usamos el unify normal, porque solo trabaja con tripletas (s,r,o)
 
+DEFAULT_GRADO = 1.0
 
 def quitar_tildes(texto: str) -> str:
     texto_norm = unicodedata.normalize("NFD", texto)
@@ -30,12 +30,6 @@ def normalizar_relacion(relacion: str) -> str:
 
 
 def partir_tripleta(linea: str):
-    """
-    Devuelve (s, r, o, grado)
-
-    - Si no hay [x] al final, grado = 1.0
-    - Si hay [0.8], lo parsea como float y lo quita de la línea.
-    """
     if linea is None:
         return None
 
@@ -43,7 +37,7 @@ def partir_tripleta(linea: str):
     if not linea or linea.startswith("#") or linea.startswith("-"):
         return None
 
-    grado = 1.0
+    grado = DEFAULT_GRADO
     if "]" in linea and "[" in linea:
         try:
             idx_inicio = linea.rfind("[")
@@ -68,10 +62,6 @@ def partir_tripleta(linea: str):
 
 
 def parsear_regla(linea: str):
-    """
-    Las reglas se parsean como antes, ignorando cualquier [grado] al final.
-    Devuelve (premisas, conclusion), donde premisas y conclusión son tripletas (s,r,o).
-    """
     if linea is None:
         return None
 
@@ -79,7 +69,6 @@ def parsear_regla(linea: str):
     if linea == "":
         return None
 
-    # Quitamos posible [ ... ] de la regla (de momento no usamos grados en reglas)
     if "[" in linea:
         linea = linea.split("[", 1)[0].strip()
 
@@ -96,7 +85,7 @@ def parsear_regla(linea: str):
     res = partir_tripleta(cabeza_txt)
     if res is None:
         return None
-    conclusion = (res[0], res[1], res[2])  # ignoramos el grado
+    conclusion = (res[0], res[1], res[2])
 
     premisas = []
     for parte in cuerpo_txt.split(","):
@@ -107,7 +96,7 @@ def parsear_regla(linea: str):
         t = partir_tripleta(parte)
         if t is None:
             return None
-        premisas.append((t[0], t[1], t[2]))  # otra vez solo (s,r,o)
+        premisas.append((t[0], t[1], t[2]))
 
     if not premisas:
         return None
@@ -117,26 +106,25 @@ def parsear_regla(linea: str):
 
 class BaseConocimiento:
     """
-    Motor en español con lógica difusa:
-
-      - hechos_base: set de tripletas (s,r,o) dadas por fichero o usuario
-      - hechos:      set de tripletas (s,r,o) base ∪ deducidas por reglas
-      - grados:      dict {(s,r,o): grado ∈ [0,1]}
-      - reglas:      lista de (premisas, conclusion)
-      - vocab:       conjunto de tokens vistos en S, R y palabras de O (para el CLI)
+    Motor en español:
+      - hechos_base: hechos dados por ficheros o afirmados por el usuario
+      - hechos: hechos_base ∪ deducidos por reglas
+      - grados: dict {(s,r,o): grado ∈ [0,1]}
+      - reglas: lista de (premisas, conclusion)
+      - vocab: conjunto de tokens vistos en S, R y palabras de O (para el CLI)
     """
 
     def __init__(self):
-        self.hechos_base = set()      # (s,r,o)
-        self.hechos = set()           # (s,r,o)
-        self.reglas = []              # [(premisas, conclusion)]
+        self.hechos_base = set()
+        self.hechos = set()
+        self.reglas = []
         self.vocab = set()
-        self.grados = {}              # {(s,r,o): float}
+        self.grados = {}
 
     # ----------------- util interno -----------------
     def _reconstruir_vocabulario(self):
         v = set()
-        for s, r, o in self.hechos:   # ahora hechos siempre son tripletas
+        for s, r, o in self.hechos:
             v.add(s)
             v.add(r)
             for tok in o.split():
@@ -155,7 +143,7 @@ class BaseConocimiento:
 
         try:
             texto = Path(ruta).read_text(encoding="utf-8")
-        except Exception:
+        except Exception as e:
             return 0, 0
 
         lineas = texto.splitlines()
@@ -167,14 +155,15 @@ class BaseConocimiento:
             if not linea_strip or linea_strip.startswith("#"):
                 continue
 
-            # Detectar si es una REGLA
+            # Detectar si es una REGLA (contiene ' <- ')
             if "<-" in linea_strip:
                 r = parsear_regla(linea_strip)
                 if r is not None:
                     self.reglas.append(r)
                     nuevas_reglas += 1
+
+            # Si NO es una regla, intentar parsear como HECHO
             else:
-                # HECHO difuso
                 t = partir_tripleta(linea_strip)
                 if t is not None:
                     s, r, o, grado = t
@@ -183,25 +172,21 @@ class BaseConocimiento:
                         self.hechos_base.add(trip)
                         self.grados[trip] = grado
                         nuevos_hechos += 1
+                    else:
+                        if grado != 1.0:
+                            self.grados[trip] = grado
 
-        # Inicialmente, hechos = hechos_base
         self.hechos = set(self.hechos_base)
         self._reconstruir_vocabulario()
         return nuevos_hechos, nuevas_reglas
 
     # ----------------- edición de hechos -------------
     def afirmar_hecho(self, tripleta):
-        """
-        tripleta puede venir como:
-          - (s,r,o)
-          - (s,r,o,grado)
-        Por defecto usamos grado 1.0 si no se especifica.
-        """
         if len(tripleta) == 4:
             s, r, o, g = tripleta
         else:
             s, r, o = tripleta
-            g = 1.0
+            g = DEFAULT_GRADO
 
         trip = (s, r, o)
 
@@ -214,10 +199,6 @@ class BaseConocimiento:
         return True
 
     def eliminar_hecho(self, tripleta):
-        """
-        tripleta puede venir con o sin grado; siempre trabajamos internamente
-        con (s,r,o).
-        """
         if len(tripleta) == 4:
             trip = (tripleta[0], tripleta[1], tripleta[2])
         else:
@@ -235,18 +216,14 @@ class BaseConocimiento:
 
     # ----------------- consulta / inferencia ---------
     def consultar(self, patron):
-        """
-        patron es una tripleta (s,r,o) con posibles variables.
-        Devuelve lista de sustituciones como antes (sin grados).
-        """
         resultados = []
-        for hecho in self.hechos:  # hechos son tripletas (s,r,o)
+        for hecho in self.hechos:
             sustitucion = unificar_tripleta(patron, hecho)
             if sustitucion is not None:
                 resultados.append(sustitucion)
         return resultados
-
-    def obtener_grado(self, tripleta):
+    
+    def obtener_grado(self, tripleta, visited=None):
         """
         Devuelve el grado de verdad de una tripleta concreta (s,r,o).
 
@@ -261,11 +238,8 @@ class BaseConocimiento:
         if trip in self.hechos:
             return self.grados.get(trip, 1.0)
         return 0.0
+    
 
-    # ------------------------------------------------
-    #  Regla por defecto U comer A <- not (U evitar A)
-    #  implementada de forma procedimental y eficiente
-    # ------------------------------------------------
     def _generar_comer_por_defecto(self):
         """
         Implementa la política por defecto:
@@ -279,20 +253,17 @@ class BaseConocimiento:
         """
 
         # 1) Usuarios = sujetos que en la KB base tienen restricciones
-        #    (intolerante / alergico / evitar). Esto incluye:
-        #    - usuario
-        #    - musulman, judio
-        #    - celiaco, vegano, vegetariano, diabetico, ...
         usuarios = set()
         for s, r, o in self.hechos_base:
             if r in ("intolerante", "alergico", "evitar"):
+                usuarios.add(s)
+            if r == "es" and o == "persona":
                 usuarios.add(s)
 
         if not usuarios:
             return 0
 
         # 2) Candidatos a comida = cosas que aparecen como sujeto
-        #    de 'contiene' o 'hay_unidades' en la KB base.
         candidatos = set()
         for s, r, o in self.hechos_base:
             if r in ("contiene", "hay_unidades"):
@@ -302,14 +273,12 @@ class BaseConocimiento:
             return 0
 
         # 3) Todas las parejas (U, A) que se deben evitar,
-        #    usando los hechos YA deducidos (base + reglas).
         evitar_pairs = set()
         for s, r, o in self.hechos:
             if r == "evitar":
                 evitar_pairs.add((s, o))
 
         nuevos = 0
-
         # 4) Regla por defecto: si no hay (U evitar A) -> (U comer A)
         for u in usuarios:
             for a in candidatos:
@@ -323,79 +292,27 @@ class BaseConocimiento:
 
         return nuevos
 
-    def _generar_vegetales_por_defecto(self):
-        # 1) posibles platos: cualquier cosa que contenga algo
-        platos = set()
-        for s, r, o in self.hechos:
-            if r == "contiene":
-                platos.add(s)
-
-        nuevos = 0
-
-        for p in platos:
-            # ¿Alguna evidencia de carne / pescado / marisco?
-            tiene_carne = bool(self.consultar((p, "tiene_presencia_de", "carne")))
-            tiene_pescado = bool(self.consultar((p, "tiene_presencia_de", "pescado")))
-            tiene_marisco = bool(self.consultar((p, "tiene_presencia_de", "marisco")))
-
-            es_carne = bool(self.consultar((p, "es", "carne")))
-            es_pescado = bool(self.consultar((p, "es", "pescado")))
-            es_marisco = bool(self.consultar((p, "es", "marisco")))
-
-            if tiene_carne or tiene_pescado or tiene_marisco or es_carne or es_pescado or es_marisco:
-                # No es vegetal, saltamos
-                continue
-
-            trip = (p, "es_tipo_comida", "vegetal")
-            if trip not in self.hechos:
-                self.hechos.add(trip)
-                self.grados[trip] = 1.0
-                nuevos += 1
-
-        return nuevos
-
-    # =====================================================
-    #  Encadenamiento hacia delante (solo reglas positivas)
-    # =====================================================
     def encadenar_adelante(self):
-        """
-        Encadenamiento hacia delante difuso.
-
-        - Se parte de los hechos_base.
-        - Cada vez que se disparan reglas, se propaga el grado:
-            grado_conclusion = min(grados_premisas)
-        - Si una conclusión se obtiene varias veces, se queda con el máximo.
-        """
         self.hechos = set(self.hechos_base)
         hubo_cambio = True
-        total_nuevos = 0
 
         while hubo_cambio:
             hubo_cambio = False
             for premisas, conclusion in self.reglas:
                 añadidos = self._retroceso(0, premisas, conclusion, {}, 1.0)
                 if añadidos > 0:
-                    total_nuevos += añadidos
                     hubo_cambio = True
-            if not hubo_cambio and total_nuevos == 0:
-                break
 
-        # Reglas por defecto (comer + vegetal)
+        total_nuevos = len(self.hechos) - len(self.hechos_base)
         total_nuevos += self._generar_comer_por_defecto()
-        total_nuevos += self._generar_vegetales_por_defecto()
-
         self._reconstruir_vocabulario()
         return total_nuevos
 
     def _retroceso(self, indice, premisas, conclusion, sustitucion, grado_acc):
-        """
-        Versión difusa de la búsqueda hacia delante:
-
-        - grado_acc acumula el "mínimo" de los grados de las premisas vistas.
-        """
         if indice == len(premisas):
-            hecho_nuevo = aplicar_sustituciones(sustitucion, conclusion)  # (s,r,o)
+            hecho_nuevo = aplicar_sustituciones(sustitucion, conclusion)
             g_old = self.grados.get(hecho_nuevo, 0.0)
+            
             if hecho_nuevo not in self.hechos or grado_acc > g_old:
                 self.hechos.add(hecho_nuevo)
                 self.grados[hecho_nuevo] = grado_acc
@@ -404,18 +321,17 @@ class BaseConocimiento:
 
         total_añadidos = 0
         patron = premisas[indice]
-
+        
         for hecho in list(self.hechos):
             nueva_sust = unificar_tripleta(patron, hecho, sustitucion)
             if nueva_sust is not None:
-                g_h = self.grados.get(hecho, 1.0)
+                g_h = self.grados.get(hecho, DEFAULT_GRADO)
                 g_new = min(grado_acc, g_h)
                 total_añadidos += self._retroceso(
                     indice + 1, premisas, conclusion, nueva_sust, g_new
                 )
         return total_añadidos
 
-    # ---------- encadenamiento hacia atrás (sin difusa) ----------
     def _buscar_atras(self, metas, sustitucion_actual, soluciones, metas_visitadas):
         if not metas:
             soluciones.append(sustitucion_actual)
@@ -427,6 +343,7 @@ class BaseConocimiento:
         objetivo_inst = aplicar_sustituciones(sustitucion_actual, objetivo)
         objetivo_hash = tuple(objetivo_inst)
 
+        # Si la meta ya está en el historial, Paramos la recursión.
         if objetivo_hash in metas_visitadas:
             return
 
@@ -464,3 +381,4 @@ class BaseConocimiento:
         metas_visitadas = set()
         self._buscar_atras([patron], {}, soluciones, metas_visitadas)
         return soluciones
+    
