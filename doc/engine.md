@@ -47,7 +47,6 @@ def normalizar_palabra(palabra):
     palabra = palabra.strip().lower()
     return quitar_tildes(palabra)
 ```
-`normalizar_relacion(relacion)`
 
 ## Parsing de Tripletas y Reglas
 `partir_tripleta(linea)`
