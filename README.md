@@ -17,8 +17,8 @@ Este repositorio contiene:
    * Reglas de producción
    * Encadenamiento hacia delante
    * Encadenamiento hacia atrás
+   * Concatenación de consultas
    * Lógica difusa
-   * Regla por defecto “si no evita → puede comer”
 
 2. **Una base de conocimiento culinaria avanzada** (`kb/KB.txt`) que cubre 4 grandes dominios:
 
@@ -79,8 +79,8 @@ uv run -m sbc.cli
 | Consulta simple                       | `pizza contiene queso?`                      |
 | Consulta con variables                | `X contiene queso?`                          |
 | Consulta con razonamiento hacia atrás | `razona si gazpacho es_tipo_comida vegetal?` |
-| Consultas combinadas                  | `razona si lasaña contiene ING,`              |
-|                                       | `ING es lacteo, usuario evitar ING?`         |                        
+| Consultas combinadas                  | `razona si lasaña contiene ING,`             |
+|                                       | `ING es lacteo, usuario evitar ING?`         |         
 | Grado difuso                          | `grado vino_tinto marida estofado_ternera?`  |
 | Encadenamiento hacia delante          | `descubrir!`                                 |
 | Recargar KB                           | `cargar!`                                    |
@@ -114,18 +114,11 @@ Sí.
 Sí.
 ```
 
-### **✔ Maridaje difuso**
+### **✔ Maridaje difuso + Grado exacto**
 
 ```
-> vino_tinto marida estofado_ternera?
+> grado vino_tinto marida estofado_ternera?
 Sí. (grado 0.8)
-```
-
-### **✔ Obtener grado exacto**
-
-```
-> grado cava marida pollo_frito?
-Grado: 0.9
 ```
 
 ---
