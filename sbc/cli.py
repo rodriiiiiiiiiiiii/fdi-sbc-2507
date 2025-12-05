@@ -11,9 +11,12 @@ from .engine import (
     normalizar_relacion,
     quitar_tildes,
 )
+from .unify import aplicar_sustituciones
 
 KB_DIR = Path("kb")
 FACTS_AND_RULES_FILE = KB_DIR / "KB.txt"
+
+FUZZY_UMBRAL_MARIDAJE = 0.5
 
 AYUDA_TEXTO = """
 
@@ -27,6 +30,10 @@ Si usas mayúsculas al inicio de un token, se interpreta como variable.
 - Mayúscula = variable
 
 Consultas con razonamiento hacia atrás: razona si 'tripleta'?
+
+Lógica difusa:
+grado TRIPLETA?   → devuelve el grado de verdad (0.0 - 1.0) de la tripleta.
+Para maridajes, el sistema considera "bueno" si grado ≥ 0.5.
 
 Otros comandos:
 descubrir!   → encadenamiento hacia delante (derivar nuevos hechos)
@@ -75,6 +82,7 @@ def parsea_comandos(entrada: str):
       - Hecho que termina en '.'           -> ('assert', tripleta)
       - 'no ' + hecho que termina en '.'   -> ('retract', tripleta)
       - Consulta que termina en '?'        -> ('query', tripleta)
+      - 'grado ' + tripleta '?'            -> ('fuzzy', tripleta)
       - 'descubrir!'                       -> ('forward', None)
       - 'cargar!'                          -> ('reload', None)
       - 'ayuda'/'help'                     -> ('help', None)
@@ -103,6 +111,15 @@ def parsea_comandos(entrada: str):
             return ("retract", trip) if trip else (None, None)
         trip = partir_tripleta(com_sin_punto)
         return ("assert", trip) if trip else (None, None)
+    
+    # --- LÓGICA DIFUSA: comando 'grado ... ?' ---
+    if comando_low.startswith("grado "):
+        resto = comando[len("grado ") :].strip()
+        if not resto.endswith("?"):
+            return None, None
+        sin_q = resto[:-1].strip()
+        trip = convertir_linea_a_tripleta_preservando(sin_q)
+        return ("fuzzy", trip) if trip else (None, None)
 
     # Consulta con encadenamiento hacia atrás: 'razona si'
     if comando_low.startswith("razona si"):
@@ -230,6 +247,23 @@ def convierte_consulta_a_patron(trip, kb):
     return (conv(s, 0), conv(r, 1), conv(o, 2))
 
 
+def filtrar_por_grado_maridaje(kb, patron, sustituciones):
+    """
+    Mantiene solo las sustituciones cuyo hecho instanciado tiene grado >= umbral,
+    pero solo se usa para relaciones de maridaje.
+    """
+    s_pat, r_pat, o_pat = patron
+    if r_pat not in ("marida", "marida_bien_con"):
+        return sustituciones
+
+    filtradas = []
+    for theta in sustituciones:
+        trip_inst = aplicar_sustituciones(theta, patron)
+        grado = kb.obtener_grado(trip_inst)
+        if grado >= FUZZY_UMBRAL_MARIDAJE:
+            filtradas.append(theta)
+    return filtradas
+
 # ---------- REPL ----------
 
 
@@ -292,6 +326,19 @@ def repl():
             print("Eliminado." if ok else "No existía.")
             continue
 
+        if cmd == "fuzzy":
+            s_raw, r_raw, o_raw = payload
+            s = normalizar_palabra(s_raw)
+            r = normalizar_relacion(r_raw)
+            o = normalizar_palabra(o_raw)
+
+            certeza = kb.obtener_grado((s, r, o))
+            if certeza >= FUZZY_UMBRAL_MARIDAJE:
+                print(f"Buen maridaje (Grado: {certeza})", flush=True)
+            else:
+                print(f"Mal maridaje (Grado: {certeza})", flush=True)
+            continue
+
         if cmd == "query":
             trip = payload  # viene preservando mayúsculas
             if trip is None:
@@ -314,7 +361,6 @@ def repl():
                 o = normalizar_palabra(o_raw)
 
                 sustituciones = kb.consultar((s, r, o))
-
                 print_sustituciones(sustituciones)
                 continue
 
