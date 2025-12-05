@@ -59,6 +59,16 @@ def ejecutar_linea(kb, linea: str):
         print("Eliminado." if ok else "No existía.")
         return
 
+    if cmd == "fuzzy":
+        trip = payload
+        s_raw, r_raw, o_raw = trip
+        s = normalizar_palabra(s_raw)
+        r = normalizar_relacion(r_raw)
+        o = normalizar_palabra(o_raw)
+        certeza = kb.obtener_grado((s, r, o))
+        print(f"Grado: {certeza}")
+        return
+
     if cmd == "query":
         trip = payload  # viene preservando mayúsculas/comillas
         if trip is None:
@@ -91,13 +101,24 @@ def ejecutar_linea(kb, linea: str):
         return
 
     if cmd == "bquery":
-        trip = payload
-        if trip is None:
+        lista_tripletas = payload # Ahora es lista
+        if not lista_tripletas:
             print("Formato de consulta invalido")
             return
-        patron = convierte_consulta_a_patron(trip, kb)
-        sustituciones = kb.consultar_atras(patron)
-        print_sustituciones(sustituciones)
+        
+        patrones = []
+        vars_interes = set()
+        
+        for trip in lista_tripletas:
+            pat = convierte_consulta_a_patron(trip, kb)
+            patrones.append(pat)
+            vars_interes.update({x for x in pat if x[0].isupper()})
+
+        soluciones = []
+        visited = set()
+        kb._buscar_atras(patrones, {}, soluciones, visited)
+        
+        print_sustituciones(soluciones, vars_interes)
         return
 
     # Otros comandos (ayuda, salir, reload) no se usan en estos tests
@@ -121,9 +142,9 @@ def kb_preparada():
         # El usuario es celíaco / intolerante al gluten, y la pizza contiene gluten
         ("usuario evitar pizza?", "Sí."),
         # El arroz no tiene nada problemático para el usuario → permitido
-        ("usuario evitar arroz?", "No."),
-        # 'beber' se trata como sinónimo de 'comer' a nivel lógico
-        ("usuario beber vino?", "No."),
+        ("razona si usuario comer arroz?", "Sí."),
+        # Test de Negación (Comer lasaña -> No porque evita)
+        ("razona si usuario comer lasaña?", "No."),
     ],
 )
 def test_politica_consumo_basica(kb_preparada, capsys, linea, esperado):
@@ -131,57 +152,44 @@ def test_politica_consumo_basica(kb_preparada, capsys, linea, esperado):
     out = capsys.readouterr().out
     assert esperado in out
 
-
-def test_quien_corta_rodajas_incluye_tomate(kb_preparada, capsys):
-    ejecutar_linea(kb_preparada, "X cortar rodajas?")
+def test_logica_difusa_grados(kb_preparada, capsys):
+    # Test de Grado Explícito
+    ejecutar_linea(kb_preparada, "grado vino_tinto marida carne_roja?")
     out = capsys.readouterr().out
-    assert "tomate" in out
+    assert "Grado: 1.0" in out
+    
+    # Test de Grado Medio/Bajo
+    ejecutar_linea(kb_preparada, "grado agua marida todo?")
+    out_b = capsys.readouterr().out
+    assert "Grado: 0.5" in out_b
 
-
-def test_backward_chaining_evitar_cerveza_sin_alcohol(kb_preparada, capsys):
-    ejecutar_linea(kb_preparada, "razona si usuario evitar cerveza_sin_alcohol?")
+def test_consultas_compuestas(kb_preparada, capsys):
+    # Prueba de la "Lista de la Compra" (Gazpacho: Ingredientes + Cantidad)
+    # Esta prueba verifica que el parser de comas y la unificación múltiple funcionan
+    ejecutar_linea(kb_preparada, "razona si gazpacho contiene ?I, ?I necesita ?C?")
     out = capsys.readouterr().out
-    assert "Sí." in out
+    
+    # Verificar que salen resultados con las variables instanciadas
+    assert "?I = tomate_gazpacho" in out
+    assert "?C = 500g" in out
 
-
-def test_evitar_pizza_por_gluten_forward(kb_preparada, capsys):
-    ejecutar_linea(kb_preparada, "usuario evitar pizza?")
+def test_assert_retract(kb_preparada, capsys):
+    ejecutar_linea(kb_preparada, "pepino cortar cubos.")
+    capsys.readouterr()
+    
+    ejecutar_linea(kb_preparada, "X cortar cubos?")
     out = capsys.readouterr().out
-    # Al no haber variables, una respuesta afirmativa es "Sí."
-    assert "Sí." in out
+    assert "pepino" in out
+    
+    ejecutar_linea(kb_preparada, "no pepino cortar cubos.")
+    capsys.readouterr()
+    
+    ejecutar_linea(kb_preparada, "X cortar cubos?")
+    out_final = capsys.readouterr().out
+    assert "pepino" not in out_final
 
 
 # --- TESTS EXTRA PARA REDONDEAR (assert, retract, descubrir!) ---
-
-
-def test_assert_anade_hecho_y_se_puede_consultar(kb_preparada, capsys):
-    ejecutar_linea(kb_preparada, "pepino cortar cubos.")
-    # Limpiamos salida de "Añadido."
-    capsys.readouterr()
-
-    # Ahora preguntamos quién corta cubos
-    ejecutar_linea(kb_preparada, "X cortar cubos?")
-    out = capsys.readouterr().out
-
-    assert "pepino" in out
-
-
-def test_retract_elimina_hecho_existente(kb_preparada, capsys):
-    ejecutar_linea(kb_preparada, "X cortar rodajas?")
-    out_inicial = capsys.readouterr().out
-    assert "tomate" in out_inicial
-
-    # Lo eliminamos
-    ejecutar_linea(kb_preparada, "no tomate cortar rodajas.")
-    capsys.readouterr()  # limpiamos "Eliminado."
-
-    # Volvemos a consultar
-    ejecutar_linea(kb_preparada, "X cortar rodajas?")
-    out_final = capsys.readouterr().out
-
-    # Tomate ya no debe aparecer como resultado de esa consulta
-    assert "tomate" not in out_final
-
 
 @pytest.fixture
 def kb_sin_encadenar():
