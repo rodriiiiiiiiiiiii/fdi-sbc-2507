@@ -49,18 +49,6 @@ def normalizar_palabra(palabra):
 ```
 `normalizar_relacion(relacion)`
 
-Normaliza relaciones y mapea sinónimos de "comer" a la forma canónica "comer".
-```python
-verbos_comer = ["comer", "poder", "puede", "beber", "tomar", "consumir", "ingerir", "puede_comer"]
-
-def normalizar_relacion(relacion):
-    r = quitar_tildes(relacion).strip().lower()
-    if r in verbos_comer:
-        return "comer"
-    return r
-```
-Ejemplo: "puede" → "comer", "beber" → "comer"
-
 ## Parsing de Tripletas y Reglas
 `partir_tripleta(linea)`
 
