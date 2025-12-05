@@ -1,0 +1,49 @@
+# Forward Chaining (descubrir!)
+descubrir!
+
+# Comandos de Gestión de Hechos (assert y retract)
+pimiento asar horno.
+ajo picar mortero.
+no ajo picar mortero.
+no patata pelar no.
+no tomate asar parrilla.
+
+# Comandos de Consulta (Existencia y Variables)
+jamon freir sarten?
+salmon es pescado_azul?
+usuario comer pizza?
+usuario evitar arroz?
+queso cortar CUÑAS?
+QUESO rallar HERRAMIENTA?
+
+# Comandos de Inferencia (razona si y descubrir!)
+razona si PIZZA contiene GLUTEN?
+razona si USUARIO evitar HELADO?
+razona si PLATO necesita 100ml?
+razona si despensa tiene_stock TIPO?
+razona si estofado_ternera sugerencia_maridaje VINO?
+razona si PLATO es_tipo_comida del_mar?
+
+# Consultas concatenadas (razona si)
+razona si gazpacho contiene I, I necesita C? 
+razona si PLATO contiene ING, ING es huevo, despensa tiene_stock TIPO, ING es TIPO, ING ACCION HERRAMIENTA?
+razona si PLATO es_tipo_comida carnivoro, PLATO contiene CARNE, CARNE es carne_roja?   
+razona si POSTRE es_tipo_comida postre, POSTRE contiene ING, ING es FRUTA, FRUTA es fruta, FRUTA hay_unidades CANT? 
+razona si POSTRE es_tipo_comida postre, POSTRE contiene FRUTA, FRUTA es fruta, despensa tiene_stock fruta?
+razona si PLATO contiene ING, ING es salmon, PLATO sugerencia_maridaje VINO?  
+razona si lasaña contiene ING, ING es lacteo, usuario evitar ING?   
+razona si PLATO es_tipo_comida plato_fuerte, PLATO contiene INGP, INGP es ING, ING freir sarten? 
+razona si RECETA contiene CEREAL, CEREAL es cereal, RECETA contiene LACTEO, LACTEO es lacteo?   
+razona si P1 sugerencia_maridaje vino_tinto, P2 sugerencia_maridaje vino_blanco_seco?
+razona si paella_valenciana contiene ING, ING necesita 500g, ING es TIPO, despensa tiene_stock TIPO?
+
+# Comprobación de grado de maridajes + lógica difusa
+grado vino_tinto marida estofado_ternera?
+grado chuleton_buey sugerencia_maridaje vino_tinto?
+grado marisco marida_bien_con agua_con_gas? 
+grado porto marida queso_azul?
+
+# Comandos de Control (CLI)
+cargar!
+ayuda / help
+salir
