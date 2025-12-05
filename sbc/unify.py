@@ -8,7 +8,7 @@ def es_variable(x: str) -> bool:
     """Una variable es cualquier token que sea todo mayúsculas y letras."""
     if not isinstance(x, str) or not x:
         return False
-    return x.isupper() and x.isalpha()
+    return x[0].isupper()
 
 
 def unificar_termino(pat: str, val: str, theta: Sust) -> Optional[Sust]:
