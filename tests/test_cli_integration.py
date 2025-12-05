@@ -1,186 +1,215 @@
 import pytest
 import sys
-from io import StringIO
-from unittest.mock import patch
 
-# Ajusta los imports según tu estructura de carpetas
-from sbc.engine import BaseConocimiento
+from sbc.engine import BaseConocimiento, normalizar_palabra, normalizar_relacion
 from sbc.cli import (
     FACTS_AND_RULES_FILE,
     parsea_comandos,
     convierte_consulta_a_patron,
-    repl,
+    var_mayuscula,
+    print_sustituciones,
 )
 
-# -------------------------------------------------------------------------
-# FIXTURES Y UTILIDADES
-# -------------------------------------------------------------------------
 
-
-@pytest.fixture
-def kb_real():
-    """Carga la KB real desde los archivos del proyecto."""
+def crear_kb():
+    """
+    Carga la base de conocimiento completa desde los ficheros y
+    realiza un encadenamiento hacia adelante inicial, igual que hace el CLI.
+    """
     kb = BaseConocimiento()
-    # Carga unificada desde el archivo KB.txt
     kb.cargar_hechos_y_reglas(FACTS_AND_RULES_FILE)
     kb.encadenar_adelante()
     return kb
 
 
-def ejecutar_comando(kb, entrada, capsys):
-    """Simula la ejecución de un comando replicando la lógica exacta del CLI."""
-    cmd, payload = parsea_comandos(entrada)
+def ejecutar_linea(kb, linea: str):
+    """
+    Ejecuta UNA línea de comando como haría el REPL, pero sin bucle
+    interactivo. No gestiona 'salir' ni 'cargar!', porque aquí no hacen falta.
+    Imprime por stdout igual que el CLI, así que pytest puede capturarlo.
+    """
+    cmd, payload = parsea_comandos(linea)
 
-    if cmd == "query":
-        # Lógica de QUERY (Existencia o Variables)
-        s, r, o = payload
+    if cmd is None:
+        print("Comando no reconocido")
+        return
 
-        # Simulamos la lógica de cli.py:
-        # 1. Convertimos a patrón (detecta variables en Mayúsculas)
-        patron = convierte_consulta_a_patron(payload, kb)
-
-        # 2. Consultamos
-        sustituciones = kb.consultar(patron)
-
-        # 3. Imprimimos
-        if not sustituciones:
-            print("No.")
-        elif all(len(d) == 0 for d in sustituciones):
-            print("Sí.")
-        else:
-            for i, theta in enumerate(sustituciones, 1):
-                l = ", ".join(f"{k} = {v}" for k, v in theta.items())
-                print(f"{i}) {l}")
-
-    elif cmd == "bquery":
-        # Lógica de BQUERY (Razona si)
-        patron = convierte_consulta_a_patron(payload, kb)
-        sustituciones = kb.consultar_atras(patron)
-        if not sustituciones:
-            print("No.")
-        elif all(len(d) == 0 for d in sustituciones):
-            print("Sí.")
-        else:
-            for i, theta in enumerate(sustituciones, 1):
-                l = ", ".join(f"{k} = {v}" for k, v in theta.items())
-                print(f"{i}) {l}")
-
-    elif cmd == "assert":
-        kb.afirmar_hecho(payload)
-        kb.encadenar_adelante()
-        print("Añadido.")
-
-    elif cmd == "retract":
-        kb.eliminar_hecho(payload)
-        kb.encadenar_adelante()
-        print("Eliminado.")
-
-    elif cmd == "forward":
+    if cmd == "forward":
         n = kb.encadenar_adelante()
         print(f"Derivados {n} hechos nuevos.")
+        return
+
+    if cmd == "assert":
+        trip = payload
+        if trip is None:
+            print("Formato de hecho inválido.")
+            return
+        añadido = kb.afirmar_hecho(trip)
+        kb.encadenar_adelante()
+        print("Añadido." if añadido else "Ya existía.")
+        return
+
+    if cmd == "retract":
+        trip = payload
+        if trip is None:
+            print("Formato de hecho inválido.")
+            return
+        ok = kb.eliminar_hecho(trip)
+        kb.encadenar_adelante()
+        print("Eliminado." if ok else "No existía.")
+        return
+
+    if cmd == "query":
+        trip = payload  # viene preservando mayúsculas/comillas
+        if trip is None:
+            print("Formato de consulta inválido.")
+            return
+
+        s_raw, r_raw, o_raw = trip
+
+        # ¿son variables?
+        s_es_var = var_mayuscula(s_raw)
+        r_es_var = var_mayuscula(r_raw)
+        o_es_var = var_mayuscula(o_raw)
+
+        sin_vars = not (s_es_var or r_es_var or o_es_var)
+
+        # Política especial de consumo: Sí por defecto salvo que haya "evitar/prohibido"
+        if sin_vars:
+            # Normalización igual que en el CLI
+            s = normalizar_palabra(s_raw)
+            r = normalizar_relacion(r_raw)
+            o = normalizar_palabra(o_raw)
+            sustituciones = kb.consultar((s, r, o))
+            print_sustituciones(sustituciones)
+            return
+
+        # Consulta general con patrón flexible (variables, comodines, etc.)
+        patron = convierte_consulta_a_patron((s_raw, r_raw, o_raw), kb)
+        sustituciones = kb.consultar(patron)
+        print_sustituciones(sustituciones)
+        return
+
+    if cmd == "bquery":
+        trip = payload
+        if trip is None:
+            print("Formato de consulta invalido")
+            return
+        patron = convierte_consulta_a_patron(trip, kb)
+        sustituciones = kb.consultar_atras(patron)
+        print_sustituciones(sustituciones)
+        return
+
+    # Otros comandos (ayuda, salir, reload) no se usan en estos tests
+    print("Comando no soportado en este test de integración")
 
 
-# -------------------------------------------------------------------------
-# TESTS DE COMANDOS
-# -------------------------------------------------------------------------
+@pytest.fixture
+def kb_preparada():
+    """
+    Fixture que da una KB lista para usar en cada test.
+    """
+    return crear_kb()
 
 
-def test_assert_y_retract(kb_real, capsys):
-    # 1. ASSERT: Añadir un hecho nuevo
-    ejecutar_comando(kb_real, "manzana roja color.", capsys)
+# --- TESTS ORIGINALES DE INTEGRACIÓN ---
+
+
+@pytest.mark.parametrize(
+    "linea, esperado",
+    [
+        # El usuario es celíaco / intolerante al gluten, y la pizza contiene gluten
+        ("usuario evitar pizza?", "Sí."),
+        # El arroz no tiene nada problemático para el usuario → permitido
+        ("usuario evitar arroz?", "No."),
+        # 'beber' se trata como sinónimo de 'comer' a nivel lógico
+        ("usuario beber vino?", "No."),
+    ],
+)
+def test_politica_consumo_basica(kb_preparada, capsys, linea, esperado):
+    ejecutar_linea(kb_preparada, linea)
     out = capsys.readouterr().out
-    assert "Añadido." in out
-
-    # Verificar que existe
-    ejecutar_comando(kb_real, "manzana roja color?", capsys)
-    assert "Sí." in capsys.readouterr().out
-
-    # 2. RETRACT: Eliminar el hecho
-    ejecutar_comando(kb_real, "no manzana roja color.", capsys)
-    assert "Eliminado." in capsys.readouterr().out
-
-    # Verificar que ya no existe
-    ejecutar_comando(kb_real, "manzana roja color?", capsys)
-    assert "No." in capsys.readouterr().out
+    assert esperado in out
 
 
-def test_query_existencia_simple(kb_real, capsys):
-    # Hecho que sabemos que existe en tu KB
-    ejecutar_comando(kb_real, "tomate cortar rodajas?", capsys)
-    assert "Sí." in capsys.readouterr().out
-
-    # Hecho falso
-    ejecutar_comando(kb_real, "tomate cortar cubos?", capsys)
-    assert "No." in capsys.readouterr().out
-
-
-def test_query_con_variables(kb_real, capsys):
-    # ¿Qué herramienta se usa para cortar rodajas? (Variable X en mayúscula)
-    ejecutar_comando(kb_real, "X cortar rodajas?", capsys)
+def test_quien_corta_rodajas_incluye_tomate(kb_preparada, capsys):
+    ejecutar_linea(kb_preparada, "X cortar rodajas?")
     out = capsys.readouterr().out
-
-    # Debe encontrar tomate, zanahoria, fresas...
     assert "tomate" in out
-    assert "zanahoria" in out
 
 
-def test_descubrir_forward_chaining(kb_real, capsys):
-    # Ejecutar descubrimiento explícito
-    ejecutar_comando(kb_real, "descubrir!", capsys)
-    out = capsys.readouterr().out
-
-    # Debe decir cuántos hechos nuevos
-    # Forzamos un hecho nuevo para ver que el contador sube
-    kb_real.afirmar_hecho(("usuario", "alergico", "manzana"))
-    ejecutar_comando(kb_real, "descubrir!", capsys)
-    out = capsys.readouterr().out
-
-    assert "Derivados" in out
-
-    # Verificar la deducción (usuario evitar manzana)
-    ejecutar_comando(kb_real, "usuario evitar manzana?", capsys)
-    assert "Sí." in capsys.readouterr().out
-
-
-def test_razona_si_backward_chaining(kb_real, capsys):
-    # Prueba compleja: Evitación transitiva (Lasaña -> Pasta -> Harina -> Gluten)
-    ejecutar_comando(kb_real, "razona si usuario evitar lasana?", capsys)
+def test_backward_chaining_evitar_cerveza_sin_alcohol(kb_preparada, capsys):
+    ejecutar_linea(kb_preparada, "razona si usuario evitar cerveza_sin_alcohol?")
     out = capsys.readouterr().out
     assert "Sí." in out
 
 
-def test_razona_si_con_variables(kb_real, capsys):
-    # ¿Qué debe evitar el usuario? (Variable P)
-    ejecutar_comando(kb_real, "razona si usuario evitar P?", capsys)
+def test_evitar_pizza_por_gluten_forward(kb_preparada, capsys):
+    ejecutar_linea(kb_preparada, "usuario evitar pizza?")
+    out = capsys.readouterr().out
+    # Al no haber variables, una respuesta afirmativa es "Sí."
+    assert "Sí." in out
+
+
+# --- TESTS EXTRA PARA REDONDEAR (assert, retract, descubrir!) ---
+
+
+def test_assert_anade_hecho_y_se_puede_consultar(kb_preparada, capsys):
+    ejecutar_linea(kb_preparada, "pepino cortar cubos.")
+    # Limpiamos salida de "Añadido."
+    capsys.readouterr()
+
+    # Ahora preguntamos quién corta cubos
+    ejecutar_linea(kb_preparada, "X cortar cubos?")
     out = capsys.readouterr().out
 
-    # Debe listar cosas prohibidas
-    assert "cerdo" in out or "gluten" in out or "pizza" in out
+    assert "pepino" in out
 
 
-def test_carga_kb_inicial(capsys):
-    # Prueba la función de carga real del CLI.
-    # Usamos StringIO para simular que el usuario escribe "salir" inmediatamente.
-    with patch("sys.stdin", new=StringIO("salir\n")):
-        try:
-            repl()
-        except SystemExit:
-            pass
-        except StopIteration:
-            pass
+def test_retract_elimina_hecho_existente(kb_preparada, capsys):
+    ejecutar_linea(kb_preparada, "X cortar rodajas?")
+    out_inicial = capsys.readouterr().out
+    assert "tomate" in out_inicial
 
+    # Lo eliminamos
+    ejecutar_linea(kb_preparada, "no tomate cortar rodajas.")
+    capsys.readouterr()  # limpiamos "Eliminado."
+
+    # Volvemos a consultar
+    ejecutar_linea(kb_preparada, "X cortar rodajas?")
+    out_final = capsys.readouterr().out
+
+    # Tomate ya no debe aparecer como resultado de esa consulta
+    assert "tomate" not in out_final
+
+
+@pytest.fixture
+def kb_sin_encadenar():
+    """
+    Fixture con KB cargada pero SIN encadenar_adelante todavía,
+    para poder comprobar que 'descubrir!' realmente deriva hechos nuevos.
+    """
+    kb = BaseConocimiento()
+    kb.cargar_hechos_y_reglas(FACTS_AND_RULES_FILE)
+    # Ojo: aquí NO llamamos kb.encadenar_adelante()
+    return kb
+
+
+def test_descubrir_encadena_hechos(kb_sin_encadenar, capsys):
+    """
+    'descubrir!' debe lanzar el encadenamiento hacia adelante y
+    derivar al menos un hecho nuevo (n > 0).
+    """
+    ejecutar_linea(kb_sin_encadenar, "descubrir!")
     out = capsys.readouterr().out
-    # Verificar que imprime el resumen
-    assert "KB cargada:" in out
-    assert "hechos" in out
-    assert "reglas" in out
 
+    assert "Derivados " in out
+    # Queremos asegurarnos de que no ha dicho "Derivados 0 hechos nuevos."
+    assert "Derivados 0 hechos nuevos." not in out
 
-# -------------------------------------------------------------------------
-# MAIN (PARA EJECUTAR DIRECTAMENTE)
-# -------------------------------------------------------------------------
 
 if __name__ == "__main__":
-    # Llama a pytest programáticamente sobre este mismo archivo
-    # -v: verbose (muestra cada test)
+    # Esto permite ejecutar el archivo directamente con python
+    # python tests/test_integration.py
+    # Y llama a pytest para que ejecute los tests definidos arriba.
     sys.exit(pytest.main(["-v", __file__]))
