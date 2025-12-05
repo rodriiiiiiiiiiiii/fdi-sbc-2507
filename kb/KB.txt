@@ -8,9 +8,9 @@
 # Restricciones del Usuario
 usuario intolerante gluten
 usuario intolerante lactosa
+usuario intolerante soja
 usuario alergico frutos_secos
 usuario evitar alcohol
-usuario intolerante soja
 usuario evitar picante
 usuario evitar yodo
 usuario es celiaco
@@ -47,6 +47,21 @@ deportista comer carbohidrato
 goloso comer dulce
 infantil comer pasta
 infantil comer dulce
+
+# Personas
+paleo es persona
+infantil es persona
+goloso es persona
+deportista es persona
+cetogenica es persona
+carnivoro es persona
+musulman es persona
+judio es persona
+vegano es persona
+vegetariano es persona
+usuario es persona
+celiaco es persona
+diabetico es persona
 
 
 #-------------------------------------------------------#
@@ -901,97 +916,94 @@ cola es refresco
 #-------------------------------------------------------#
 # -------------- MARIDAJES LÓGICA DIFUSA  ------------- #
 #-------------------------------------------------------#
-# Clasicos
-vino_tinto marida carne_roja
-cava marida ostras
-vino_blanco_seco marida marisco
-manzanilla marida jamon
-vino_dulce marida postre
-
-# Buenas combinaciones
-vino_rosado marida ensalada_cesar
-cerveza_lager marida hamburguesa
-ron marida chocolate
-vino_blanco_seco marida pescado_azul
-vino_tinto_joven marida pizza
-vermut marida aceitunas
-vino_blanco marida pollo
-cerveza marida hamburguesa
-
-# Maridajes por Contraste
-cerveza_ipa marida curry
-tequila marida picante
-vino_blanco_dulce marida queso_azul
-cerveza_negra marida estofado_ternera
-gin_tonic marida pepino
-
-# Maridajes "Aceptables"
-agua marida todo
-cola marida pizza
-
-#-------------------------------------------------------#
-# -------------- MARIDAJES LÓGICA DIFUSA  ------------- #
-#-------------------------------------------------------#
-# Clasicos
+# --- Clásicos y Gourmet (Excelencia 0.95 - 1.0) ---
 vino_tinto marida carne_roja [1.0]
-cava marida ostras [1.0]
-vino_blanco_seco marida marisco [0.95]
-manzanilla marida jamon [0.95]
-vino_dulce marida postre [0.9]
-
-# Maridajes Gourmet / Clásicos de Alto Nivel
 sauternes marida foie [1.0]
-porto marida queso_azul [0.95]
 champagne marida caviar [1.0]
-chardonnay marida langosta [0.9]
+cava marida ostras [1.0]
+manzanilla marida jamon [1.0]
+vino_blanco_seco marida marisco [0.95]
+vino_blanco_seco marida pescado_blanco [0.95]
 rioja marida cordero [0.95]
-
-# Maridajes Modernos y Curiosos
-cava marida pollo_frito [0.9]
-riesling marida comida_picante [0.85]
-pinot_noir marida setas [0.9]
-cerveza_trigo marida ensalada [0.75]
-vermut marida aperitivos [0.9]
-
-# Maridajes Internacionales
-sake marida sushi [0.9]
-te_verde marida sushi [0.8]
-cerveza_clara marida tacos [0.85]
 malbec marida asado [0.95]
-chianti marida pasta [0.85]
 
-# Buenas combinaciones
-vino_rosado marida ensalada_cesar [0.8]
-cerveza_lager marida hamburguesa [0.85]
-ron marida chocolate [0.85]
-vino_blanco_seco marida pescado_azul [0.7]
-vino_tinto_joven marida pizza [0.8]
-vermut marida aceitunas [0.85]
-vino_blanco marida pollo [0.75]
-cerveza marida hamburguesa [0.9]
-
-# Postres y Desayunos (No Alcohólicos y Dulces)
-leche marida galletas [1.0]
-cafe marida tarta_de_queso [0.85]
-sidra marida tarta_manzana [0.9]
-zumo_naranja marida tostada [0.7]
-batido_vainilla marida hamburguesa [0.65]
-
-# Maridajes por Contraste
-cerveza_ipa marida curry [0.9]
-tequila marida picante [0.75]
-vino_blanco_dulce marida queso_azul [0.9]
+# --- Carnes y Aves ---
+cava marida jamon [0.9]
+cava marida pollo_frito [0.9]
+vino_tinto marida chorizo [0.85]
 cerveza_negra marida estofado [0.85]
-gin_tonic marida pepino [0.7]
-
-# Maridajes "Aceptables"
-agua marida todo [0.5]
-cola marida pizza [0.6]
-
-# Maridajes "De Supervivencia"
-agua_con_gas marida marisco [0.4]
+cerveza_negra marida estofado_ternera [0.85]
+vino_blanco marida carne_blanca [0.8]
+vino_blanco marida pollo [0.75]
+cerveza_trigo marida cerdo [0.75]
 limonada marida barbacoa [0.6]
 
+# --- Pescados y Mariscos ---
+chardonnay marida langosta [0.9]
+cava marida salmon [0.9]
+vino_rosado marida salmon [0.85]
+vino_blanco_seco marida pescado_azul [0.8]
+vino_tinto marida atun [0.75]
+agua_con_gas marida marisco [0.4]
+agua_con_gas marida pescado [0.4]
+
+# --- Quesos ---
+porto marida queso_azul [0.95]
+vino_dulce marida queso_azul [0.9]
+vino_blanco_dulce marida queso_azul [0.9]
+vino_blanco_seco marida queso [0.85]
+cerveza_ipa marida queso [0.8]
+vino_tinto marida queso [0.6]
+
+# --- Pasta, Pizza y Comida Rápida ---
+cerveza marida hamburguesa [0.9]
+cerveza_lager marida hamburguesa [0.85]
+chianti marida pasta [0.85]
+cerveza_clara marida tacos [0.85]
+tequila marida tacos [0.85]
+vino_tinto_joven marida pizza [0.8]
+vino_rosado marida pasta [0.8]
+batido_vainilla marida hamburguesa [0.65]
+cola marida pizza [0.6]
+cola marida hamburguesa [0.6]
+
+# --- Vegetales, Ensaladas y Aperitivos ---
+vermut marida aceitunas [0.9]
+vermut marida aperitivos [0.9]
+pinot_noir marida setas [0.9]
+vermut marida alcachofa [0.8]
+vino_rosado marida ensalada_cesar [0.8]
+vino_rosado marida ensalada [0.75]
+cerveza_trigo marida ensalada [0.75]
+gin_tonic marida pepino [0.7]
+vino_blanco_dulce marida esparragos [0.65]
+
+# --- Cocina Internacional y Picante ---
+sake marida sushi [0.9]
+cerveza_ipa marida curry [0.9]
+riesling marida comida_picante [0.85]
+tequila marida picante [0.85]
+te_verde marida sushi [0.8]
+
+# --- Postres y Dulces ---
+leche marida galletas [1.0]
+porto marida chocolate [0.95]
+vino_dulce marida postre [0.9]
+sidra marida tarta_manzana [0.9]
+cava marida fresa [0.9]
+whisky marida cafe [0.9]
+gin marida limon [0.9]
+ron marida chocolate [0.85]
+cafe marida tarta_de_queso [0.85]
+cerveza_negra marida chocolate [0.85]
+vino_blanco_dulce marida fruta [0.8]
+zumo_naranja marida tostada [0.7]
+porto marida nuez [0.6]
+
+# --- Básicos / Neutros ---
+agua marida todo [0.5]
+cerveza_lager marida pan [0.5]
+cola marida arroz [0.3]
 
 #########################################################
 ####################### REGLAS ##########################
@@ -1012,7 +1024,7 @@ I se_usa_en P <- P usa_ingrediente I.
 T se_usa_en P <- P usa_ingrediente I, I es T.
 
 # --------------------------------------------------------------------------#
-# REGLAS DE GESTIÓN DE RESTRICCIONES Y ALERGENOS
+# REGLAS DE GESTIÓN DE RESTRICCIONES Y ALERGENOS, SI NO SE EVITA SE COME
 # --------------------------------------------------------------------------#
 
 # Evitar por restricción directa (hecho base)
@@ -1052,27 +1064,34 @@ despensa tiene_stock TIPO <- INGREDIENTE hay_unidades CANTIDAD, INGREDIENTE es T
 P es_tipo_comida carnivoro <- P contiene carne.
 P es_tipo_comida del_mar <- P contiene pescado.
 P es_tipo_comida del_mar <- P contiene marisco.
+P es_tipo_comida vegetal   <- P contiene verdura.
+P es_tipo_comida vegetal   <- P contiene fruta.
+
 P es_tipo_comida carnivoro <- P es carne.
 P es_tipo_comida del_mar <- P es pescado.
 P es_tipo_comida del_mar <- P es marisco.
+P es_tipo_comida vegetal <- P es verdura.
+P es_tipo_comida vegetal <- P es fruta.
 
 # Clasificacion inferida
-P es_tipo_comida plato_fuerte <- P contiene I, I es carne.
-P es_tipo_comida plato_fuerte <- P contiene I, I es pescado.
+P es_tipo_comida plato_fuerte <- P es_tipo_comida carnivoro.
+P es_tipo_comida plato_fuerte <- P es_tipo_comida del_mar.
+P es_tipo_comida plato_fuerte <- P contiene pasta.
+P es_tipo_comida plato_fuerte <- P contiene arroz.
+P es_tipo_comida plato_fuerte <- P contiene legumbre.
+
 P es_tipo_comida postre <- P contiene I, I es azucar.
 P es_tipo_comida postre <- P contiene I, I es chocolate.
-P es_tipo_comida postre <- P contiene I, I es mantequilla.
-P es_tipo_comida postre <- P contiene I, I es leche.
+P es_tipo_comida postre <- P contiene I, I es fruta.
+P es_tipo_comida postre <- P es dulce.
+
+P es_tipo_comida desayuno <- P contiene cafe.
+P es_tipo_comida desayuno <- P es fruta.
+P es_tipo_comida desayuno <- P es lacteo.
+
 
 # --------------------------------------------------------------------------#
-# (DOCUMENTACIÓN) Regla por defecto implementada en el motor
-# --------------------------------------------------------------------------#
-# U comer A <- not (U evitar A).
-# Esta regla NO se evalúa como regla lógica, sino de forma
-# procedimental en el motor (método _generar_comer_por_defecto).
-
-# --------------------------------------------------------------------------#
-# REGLAS DE PREFERENCIA Y RECOMENDACIÓN (Lógica Positiva 'comer')
+# REGLA DE PODER (Lógica negativa -> no evitar alimento)
 # --------------------------------------------------------------------------#
 
 U preferencia A <- U comer TIPO, A es TIPO.
@@ -1101,10 +1120,11 @@ PLATO sugerencia_maridaje agua <- PLATO contiene I, agua marida todo.
 PLATO marida_bien_con BEBIDA <- BEBIDA es TIPO_BEBIDA, TIPO_BEBIDA marida PLATO.
 PLATO marida_bien_con BEBIDA <- BEBIDA marida PLATO.
 
-# Propagación de maridaje desde tipos a platos concretos
+# Reglas de inferencia difusa de maridaje
 BEBIDA marida PLATO <- BEBIDA marida TIPO, PLATO tiene_presencia_de TIPO.
 BEBIDA marida PLATO <- BEBIDA marida TIPO, PLATO es TIPO.
-
+BEBIDA marida PLATO <- BEBIDA marida INGREDIENTE, PLATO contiene INGREDIENTE.
+BEBIDA marida PLATO <- BEBIDA marida todo
 
 # --------------------------------------------------------------------------#
 # OTRAS REGLAS DE CLASIFICACIÓN
@@ -1112,3 +1132,4 @@ BEBIDA marida PLATO <- BEBIDA marida TIPO, PLATO es TIPO.
 
 # Clasificación recursiva: Si un plato contiene algo que es un tipo de comida, el plato también lo es.
 X es_tipo_comida Y <- X contiene Z, Z es_tipo_comida Y.
+P es TIPO <- P es_tipo_comida TIPO
