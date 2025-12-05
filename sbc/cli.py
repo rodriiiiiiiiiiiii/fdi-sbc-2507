@@ -111,7 +111,7 @@ def parsea_comandos(entrada: str):
             return ("retract", trip) if trip else (None, None)
         trip = partir_tripleta(com_sin_punto)
         return ("assert", trip) if trip else (None, None)
-    
+
     # --- LÓGICA DIFUSA: comando 'grado ... ?' ---
     if comando_low.startswith("grado "):
         resto = comando[len("grado ") :].strip()
@@ -245,6 +245,7 @@ def convierte_consulta_a_patron(trip, kb):
         return lit
 
     return (conv(s, 0), conv(r, 1), conv(o, 2))
+
 
 # ---------- REPL ----------
 
