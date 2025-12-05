@@ -230,5 +230,3 @@ Los tests validan:
 
 **Grupo:** 7
 **Repositorio:** `fdi-sbc-2507`
-
-¿Quieres mejorarlo aún más?
