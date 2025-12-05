@@ -16,21 +16,20 @@ from .unify import aplicar_sustituciones
 KB_DIR = Path("kb")
 FACTS_AND_RULES_FILE = KB_DIR / "KB.txt"
 
-# Umbral para considerar que un maridaje es "bueno"
 FUZZY_UMBRAL_MARIDAJE = 0.5
 
 AYUDA_TEXTO = """
 
 Hechos:
-Para añadir hechos escribe una tripleta seguida de un punto '.'.
-Para eliminar hechos pon “no ” delante para eliminar y un punto al final '.'.   Ej:  no pollo es vegano.
+Para añadir hechos escribe une tripleta seguida de un punto '.'.
+Para eliminar hechos pon “no ” delante para eliminar y un punto al final '.'.
 
 Consultas:
 Termina con “?” para preguntar por una tripleta.
 Si usas mayúsculas al inicio de un token, se interpreta como variable.
 - Mayúscula = variable
 
-Consultas con razonamiento hacia atrás: razona si TRIPLETA?
+Consultas con razonamiento hacia atrás: razona si 'tripleta'?
 
 Lógica difusa:
 grado TRIPLETA?   → devuelve el grado de verdad (0.0 - 1.0) de la tripleta.
@@ -112,7 +111,7 @@ def parsea_comandos(entrada: str):
             return ("retract", trip) if trip else (None, None)
         trip = partir_tripleta(com_sin_punto)
         return ("assert", trip) if trip else (None, None)
-
+    
     # --- LÓGICA DIFUSA: comando 'grado ... ?' ---
     if comando_low.startswith("grado "):
         resto = comando[len("grado ") :].strip()
@@ -172,7 +171,7 @@ def carga_kb():
 # ---------- helpers de impresión / transformación ----------
 
 
-def print_sustituciones(substs):
+def print_sustituciones(substs, vars_interes=None):
     if not substs:  # no hay sustituciones
         print("No.", flush=True)
         return
@@ -182,12 +181,12 @@ def print_sustituciones(substs):
         return
 
     seen_results = set()
-
     for theta in substs:
-        # Resolver cadenas de variables A->B->valor
+        # Función para resolver el valor final (A->B->valor)
         def resolver(k):
             v = theta[k]
             limit = 0
+            # Mientras el valor sea otra variable (Mayúscula)
             while v in theta and v[0].isupper() and limit < 10:
                 v = theta[v]
                 limit += 1
@@ -195,17 +194,22 @@ def print_sustituciones(substs):
 
         linea_partes = []
         for k in theta:
+            if vars_interes is not None and k not in vars_interes:
+                continue
+
             if k[0].isupper():
                 val_final = resolver(k)
                 # Solo imprimimos si el valor final es un literal (minúscula)
                 if not val_final[0].isupper():
-                    linea_partes.append(f"{k} = {val_final}")
+                    pair = f"{k} = {val_final}"
+                    linea_partes.append(pair)
 
         linea_partes.sort()
         if not linea_partes:
             continue
 
         output_str = ", ".join(linea_partes)
+
         if output_str and output_str not in seen_results:
             print(f"{len(seen_results) + 1}) {output_str}", flush=True)
             seen_results.add(output_str)
@@ -242,25 +246,6 @@ def convierte_consulta_a_patron(trip, kb):
 
     return (conv(s, 0), conv(r, 1), conv(o, 2))
 
-
-def filtrar_por_grado_maridaje(kb, patron, sustituciones):
-    """
-    Mantiene solo las sustituciones cuyo hecho instanciado tiene grado >= umbral,
-    pero solo se usa para relaciones de maridaje.
-    """
-    s_pat, r_pat, o_pat = patron
-    if r_pat not in ("marida", "marida_bien_con"):
-        return sustituciones
-
-    filtradas = []
-    for theta in sustituciones:
-        trip_inst = aplicar_sustituciones(theta, patron)
-        grado = kb.obtener_grado(trip_inst)
-        if grado >= FUZZY_UMBRAL_MARIDAJE:
-            filtradas.append(theta)
-    return filtradas
-
-
 # ---------- REPL ----------
 
 
@@ -282,8 +267,7 @@ def repl():
         if cmd is None:
             print("Comando no reconocido.")
             print(
-                "Comandos: HECHO (.), (no) HECHO (.), CONSULTA (Mayúsculas), "
-                "razona si TRIPLETA?, grado TRIPLETA?, descubrir!, cargar!, ayuda, salir"
+                "Comandos: HECHO (.), (no) HECHO (.), CONSULTA (Mayúsculas), razona si TRIPLETA?, descubrir!, cargar!, ayuda, salir"
             )
             continue
 
@@ -292,6 +276,7 @@ def repl():
             continue
 
         if cmd == "exit":
+            print("Gracias por usar el sistema. ¡Hasta luego!")
             break
 
         if cmd == "reload":
@@ -323,7 +308,6 @@ def repl():
             print("Eliminado." if ok else "No existía.")
             continue
 
-        # --- NUEVO COMANDO: GRADO / DIFUSA ---
         if cmd == "fuzzy":
             s_raw, r_raw, o_raw = payload
             s = normalizar_palabra(s_raw)
@@ -331,7 +315,10 @@ def repl():
             o = normalizar_palabra(o_raw)
 
             certeza = kb.obtener_grado((s, r, o))
-            print(f"Grado: {certeza}", flush=True)
+            if certeza >= FUZZY_UMBRAL_MARIDAJE:
+                print(f"Buen maridaje (Grado: {certeza})", flush=True)
+            else:
+                print(f"Mal maridaje (Grado: {certeza})", flush=True)
             continue
 
         if cmd == "query":
@@ -340,6 +327,7 @@ def repl():
                 print("Formato de consulta inválido.")
                 continue
 
+            # ---- Política especial para “consumo”: permitir por defecto salvo evidencia ----
             s_raw, r_raw, o_raw = trip
 
             s_es_var = var_mayuscula(s_raw)
@@ -348,30 +336,19 @@ def repl():
 
             sin_vars = not (s_es_var or r_es_var or o_es_var)
 
-            # CASO SIN VARIABLES (hecho concreto)
+            # CASO SIN VARIABLES (Consulta de Existencia de Hecho Simple)
             if sin_vars:
                 s = normalizar_palabra(s_raw)
                 r = normalizar_relacion(r_raw)
                 o = normalizar_palabra(o_raw)
 
-                # --- política difusa para maridajes ---
-                if r in ("marida", "marida_bien_con"):
-                    grado = kb.obtener_grado((s, r, o))
-                    if grado >= FUZZY_UMBRAL_MARIDAJE:
-                        print(f"Sí. (grado {grado})", flush=True)
-                    else:
-                        print(f"No. (grado {grado})", flush=True)
-                    continue
-
                 sustituciones = kb.consultar((s, r, o))
                 print_sustituciones(sustituciones)
                 continue
 
-            # CASO CON VARIABLES
+            # CASO CON VARIABLES (Transformar consulta general y buscar sustituciones)
             patron = convierte_consulta_a_patron((s_raw, r_raw, o_raw), kb)
             sustituciones = kb.consultar(patron)
-            # para maridajes, filtramos por umbral
-            sustituciones = filtrar_por_grado_maridaje(kb, patron, sustituciones)
             print_sustituciones(sustituciones)
             continue
 
@@ -396,7 +373,6 @@ def repl():
 
             print_sustituciones(soluciones, vars_interes)
             continue
-
 
 
 def main():
