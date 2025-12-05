@@ -166,12 +166,12 @@ def test_logica_difusa_grados(kb_preparada, capsys):
 def test_consultas_compuestas(kb_preparada, capsys):
     # Prueba de la "Lista de la Compra" (Gazpacho: Ingredientes + Cantidad)
     # Esta prueba verifica que el parser de comas y la unificación múltiple funcionan
-    ejecutar_linea(kb_preparada, "razona si gazpacho contiene ?I, ?I necesita ?C?")
+    ejecutar_linea(kb_preparada, "razona si gazpacho contiene I, I necesita C?")
     out = capsys.readouterr().out
     
     # Verificar que salen resultados con las variables instanciadas
-    assert "?I = tomate_gazpacho" in out
-    assert "?C = 500g" in out
+    assert "I = tomate_gazpacho" in out
+    assert "C = 500g" in out
 
 def test_assert_retract(kb_preparada, capsys):
     ejecutar_linea(kb_preparada, "pepino cortar cubos.")
@@ -221,3 +221,4 @@ if __name__ == "__main__":
     # python tests/test_integration.py
     # Y llama a pytest para que ejecute los tests definidos arriba.
     sys.exit(pytest.main(["-v", __file__]))
+
