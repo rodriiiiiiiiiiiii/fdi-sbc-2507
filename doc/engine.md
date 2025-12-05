@@ -105,6 +105,7 @@ class BaseConocimiento:
         self.hechos_base = set()  # Hechos iniciales
         self.hechos = set()       # Hechos inferidos + base
         self.reglas = []          # Lista de reglas (premisas → conclusión)
+        self.grados = {}          # Diccionario {(s,r,o): grado}
 ```
 ## Carga de Datos
 
@@ -137,49 +138,28 @@ Añade un hecho solo si no existe en la base.
 
 Elimina un hecho de la base (y de inferidos si está).
 
-## Consulta (Pattern Matching)`
+## Consulta y Lógica Difusa
+consultar(patron) Busca hechos que unifiquen con un patrón utilizando unificar_tripleta. Devuelve lista de sustituciones.
 
-`consultar(patron)`
-
-Busca hechos que unifiquen con un patrón (usando `unificar_tripleta` del módulo `.unify`).
-
-Devuelve una lista de sustituciones (diccionarios de variables → valores).
-
-Ejemplo: 
-```python
-consultar(("?x", "comer", "manzana"))
-# → [{ "?x": "juan" }, { "?x": "ana" }]
-```
+obtener_grado(tripleta, visited=None) Cálculo Recursivo Bajo Demanda: Calcula el grado de verdad de una tripleta explorando todas las reglas que pueden derivarla (Backward Chaining).
+    - Lógica: Realiza una Media Ponderada de todos los caminos lógicos encontrados.
+    - Usa min() para las premisas de una regla (AND difuso).
+    - Usa avg() (promedio) para combinar diferentes reglas que llevan a la misma conclusión.
 
 ## Inferencia: Encadenamiento hacia Adelante
+encadenar_adelante() Motor principal de inferencia:
+    - Ejecuta reglas repetidamente hasta que no haya cambios.
+    - Llama a _generar_comer_por_defecto() al final.
+_retroceso(indice, premisas, conclusion, sustitucion, grado_acc) Motor recursivo para procesar reglas:
+    - Propagación: Arrastra el grado_acc calculando el mínimo (min) en cada paso.
+    - Agregación: Al llegar a una conclusión, usa MAX para actualizar el grado del hecho si es mayor que el existente (para estabilidad y velocidad).
+    - Negación: Ignora reglas con not en esta fase (solo se evalúan en Backward).
 
-`encadenar_adelante()`
+_generar_comer_por_defecto() Implementa la política: "Si no está prohibido, se puede comer". Genera hechos (U, comer, A) comparando usuarios y alimentos contra la lista de prohibiciones deducidas.
 
-Aplica todas las reglas repetidamente hasta que no se generen nuevos hechos.
-```python
-def encadenar_adelante(self):
-    self.hechos = set(self.hechos_base)
-    hubo_cambio = True
-    while hubo_cambio:
-        hubo_cambio = False
-        for premisas, conclusion in self.reglas:
-            nuevos = self._retroceso(0, premisas, conclusion, {})
-            if nuevos > 0:
-                hubo_cambio = True
-    return len(self.hechos - self.hechos_base)
-```
-Devuelve el número de hechos inferidos.
-
-`_retroceso(indice, premisas, conclusion, sustitucion)`
-
-Implementa backtracking para probar todas las combinaciones de hechos que satisfagan las premisas.
-
-Recorre cada premisa.
-Prueba unificación con todos los hechos actuales.
-
-Al llegar al final, aplica la sustitución a la conclusión.
-Añade el nuevo hecho si no existe.
-
+## Inferencia: Encadenamiento hacia Atrás
+consultar_atras(patron) / _buscar_atras(...) Resuelve consultas complejas en tiempo de ejecución.
+Soporte de Listas: Puede resolver múltiples metas (A, B).
 
 ## Dependencias Externas
 ```python
@@ -195,27 +175,22 @@ Se espera un módulo `unify.py` con:
 
 Ejemplo de Uso
 
-`hechos.txt`
+`KB.txt`
 
 ```text
-juan comer manzana
-ana comer pera
-manzana fruta
-pera fruta
+vino_tinto marida carne_roja [1.0]
+chuleton es carne_roja
+PLATO sugerencia VINO <- PLATO es TIPO, VINO marida TIPO.
 ```
 
-reglas.txt
-
-```text
-(?x comer ?y)(?y fruta) -> (?x comer fruta)
-```
 
 ## Código
 ```python
-bc = BaseConocimiento()
-bc.cargar_por_defecto_si_faltan()
-bc.encadenar_adelante()
+kb = BaseConocimiento()
+kb.cargar_hechos_y_reglas("KB.txt")
+kb.encadenar_adelante()
 
-print(bc.consultar(("?x", "comer", "fruta")))
-# → [{ "?x": "juan" }, { "?x": "ana" }]
+# Consulta Difusa
+print(kb.obtener_grado(("chuleton", "sugerencia", "vino_tinto")))
+# → 1.0 (min(1.0, 1.0))
 ```
