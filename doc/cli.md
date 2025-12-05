@@ -1,22 +1,28 @@
 # SBC-CLI – Sistema Basado en Conocimiento (CLI en español)
 
-Pequeño motor de encadenamiento hacia delante (forward-chaining) escrito en Python con una interfaz interactiva (REPL) 100 % en español. Ideal para responder preguntas sobre alimentación, alergias, dietas, restricciones religiosas, etc.
+Un motor de inferencia avanzado escrito en Python con interfaz de línea de comandos (REPL). Este sistema combina Lógica Clásica (Booleana) con Lógica Difusa (Fuzzy Logic) y Razonamiento por Negación (Negation as Failure).
+
+Está diseñado específicamente para el dominio culinario: gestión de recetas, alérgenos, inventario de despensa y recomendaciones de maridaje ponderadas.
 
 ## Características principales
 
-- Base de conocimiento separada en **hechos** (`kb/Ingredientes.txt`) y **reglas** (`kb/Reglas.txt`)
-- Soporte completo de variables (`Mayúsculas`, `?x`, `*`, `_`)
-- Sinónimos de “comer” tratados automáticamente: *poder, puede, beber, tomar, consumir, ingerir*
-- Política especial de consumo: solo responde “No” si existe evidencia explícita de `evitar` o `prohibido`
+- Arquitectura Híbrida:
+    -Encadenamiento hacia adelante (Forward Chaining): Para derivar todo el conocimiento posible y calcular certezas (descubrir!).
+    -Encadenamiento hacia atrás (Backward Chaining): Para resolver consultas complejas bajo demanda (razona si).
+- Lógica Difusa (Fuzzy): Soporte para grados de certeza en los hechos (ej: [0.8]). Cálculo de grados mediante Media Ponderada o Máximo (según configuración interna). Comando específico grado ...? para consultar la certeza. Filtrado automático de maridajes "malos" (umbral < 0.5).
+- Consultas Avanzadas: Soporte para Consultas Compuestas: Resolver múltiples metas en una sola línea (ej: Ingredientes + Cantidad).
+- Política especial de consumo: solo responde “No” si existe evidencia explícita de `evitar`.
 - Comandos interactivos: añadir/eliminar hechos, consultas, recargar KB, encadenamiento manual, etc.
+- Sintaxis Estricta:
+    - Variables: Deben empezar por Mayúscula (ej: Vino).
+    - Literales: En minúscula o normalizados automáticamente.
 
 ## Estructura del proyecto
 ```
 ├── kb/
-│   ├── Ingredientes.txt    ← hechos (tripletas)
-│   └── Reglas.txt          ← reglas de inferencia
+│   └── KB.txt          ← Archivo unificado de Hechos y Reglas
 └── sbc/
-    └── cli.py              ← código de la interfaz (el que estás leyendo)
+    └── cli.py          ← código de la interfaz (el que estás leyendo)
 ```
 
 ## Ejecución
@@ -49,27 +55,26 @@ No.                 ← existe alergia → evitar
 
 ### Consulta con variables (devuelve todas las respuestas posibles)
 
-Usa mayúsculas, ?x, * o _
+Usa mayúsculas
 
 > Persona puede comer cerdo?          ← Persona es variable
 > 1) Persona = juan
 > 2) Persona = maría
 > 
-> ?quien evitar marisco?
-> 1) quien = juan
-> * evitar _ ?                        ← ¿quién evita algo?
-> 1)  = juan,   _ = marisco
-> 2)  = ana,    _ = cacahuete
+> Quien evitar marisco?
+> 1) Quien = juan
+
 
 ### 4.Comandos especiales
 ```text
+grado           → devuelve el grado de una tripleta [0.0 - 1.0]
 descubrir!      → ejecuta encadenamiento hacia delante (deriva nuevos hechos)
 cargar!         → recarga la base de conocimiento desde archivos y deriva todo
 ayuda / help    → muestra de nuevo la ayuda
 salir           → cierra el programa
 Ejemplo de sesión completa
 text> cargar!
-KB cargada: 42 hechos, 15 reglas (desde fichero).
+KB cargada: 950 hechos, 63 reglas (desde fichero).
 
 Hechos:
 Para añadir hechos escribe una tripleta seguida de un punto '.'.
@@ -85,7 +90,7 @@ Añadido.
 No.
 
 > descubrir!
-Derivados 6 hechos nuevos.
+Derivados 4200 hechos nuevos.
 
 > Quien evitar marisco?
 1) Quien = pedro
@@ -94,21 +99,22 @@ Derivados 6 hechos nuevos.
 > salir
 ```
 
-## Formato de los archivos de la base de conocimiento
-### Ingredientes.txt (hechos)
-Una tripleta por línea. El objeto puede ir entre comillas si contiene espacios.
+## Formato del archivo de la base de conocimiento
+### Parte de hechos
+Una tripleta por línea. El objeto puede ir con "_" si contiene espacios.
 ```text
-juan alergia marisco.
-maria vegetariana true.
-cerdo carne_prohibida musulmán.
-"leche de vaca" contiene lactosa.
+juan alergico marisco.
+maria es vegetariana.
+musulman evitar cerdo.
+tarta_de_chocolate contiene lactosa.
 ```
-### Reglas.txt (reglas)
-Formato: se CONDICION entonces CONCLUSION (una regla por línea)
+### Parte de reglas
+Formato: Sujeto Relación Objeto <- Sujeto Relacion Objeto (puede haber varias tripletas en la condición, separadas por ,)
 
 ```text
-se X alergia Y entonces X evitar Y.
-se X vegetariana true entonces X evitar carne.
-se X evitar Y entonces X prohibido Y.
-se X diabético true entonces X evitar azúcar.
+U evitar P <- U evitar A, P contiene A.
+U evitar S <- U alergico S.
+P es_tipo_comida postre <- P es dulce.
+PLATO sugerencia_maridaje ron <- PLATO contiene I, I es dulce.
+
 ```
