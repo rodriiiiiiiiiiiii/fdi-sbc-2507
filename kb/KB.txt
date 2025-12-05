@@ -19,34 +19,67 @@ usuario es diabetico
 
 # Clasificación de Dietas / Restricciones
 celiaco alergico gluten
+
 diabetico evitar azucar
+
 vegetariano evitar carne
 vegetariano evitar pescado
 vegetariano evitar marisco
+
 vegano evitar carne
 vegano evitar pescado
 vegano evitar marisco
 vegano evitar lacteo
 vegano evitar huevo
 vegano evitar miel
+
 musulman evitar cerdo
 musulman evitar alcohol
+
 judio evitar cerdo
 judio evitar marisco
+
 carnivoro comer carne
 carnivoro comer carne_roja
+carnivoro evitar verdura
+carnivoro evitar fruta
+carnivoro evitar cereal
+
 paleo comer carne
 paleo comer pescado
 paleo comer fruta
 paleo comer verdura
+paleo evitar cereal
+paleo evitar lacteo
+paleo evitar azucar
+paleo evitar legumbre
+
 cetogenica comer grasa
 cetogenica comer carne
 cetogenica comer pescado
+cetogenica evitar azucar
+cetogenica evitar cereal
+cetogenica evitar fruta
+cetogenica evitar legumbre
+cetogenica evitar tuberculo
+
 deportista comer proteina
 deportista comer carbohidrato
+deportista evitar grasa
+deportista evitar alcohol
+deportista evitar azucar
+
 goloso comer dulce
+goloso evitar verdura
+goloso evitar picante
+goloso evitar amargo
+
 infantil comer pasta
 infantil comer dulce
+infantil evitar verdura
+infantil evitar picante
+infantil evitar amargo
+infantil evitar pescado
 
 # Personas
 paleo es persona
@@ -625,6 +658,13 @@ salsa_soja hay_unidades 1u
 vino hay_unidades 1u
 cerveza hay_unidades 6u
 
+lentejas hay_unidades 1000g
+garbanzos hay_unidades 500g
+judias_blancas hay_unidades 400g
+patata hay_unidades 3000g
+batata hay_unidades 2u
+yuca hay_unidades 1u
+
 
 # Tareas de Preparación
 tomate cortar rodajas
@@ -829,7 +869,9 @@ lechuga es verdura
 cebolla es verdura
 pimiento es verdura
 pepino es verdura
+patata es verdura
 zanahoria es verdura
+calabaza es verdura
 calabacin es verdura
 berenjena es verdura
 espinaca es verdura
@@ -852,6 +894,25 @@ mango es fruta
 pera es fruta
 limon es fruta
 coco es fruta
+
+# Legumbres
+lentejas es legumbre
+garbanzos es legumbre
+judias_blancas es legumbre
+judias_pintas es legumbre
+alubias es legumbre
+guisantes es legumbre
+habas es legumbre
+soja es legumbre
+cacahuete es legumbre
+
+# Tubérculos
+patata es tuberculo
+batata es tuberculo
+boniato es tuberculo
+yuca es tuberculo
+ñame es tuberculo
+jengibre es tuberculo
 
 # Lácteos y Derivados
 leche es lacteo
@@ -1124,7 +1185,6 @@ PLATO marida_bien_con BEBIDA <- BEBIDA marida PLATO.
 BEBIDA marida PLATO <- BEBIDA marida TIPO, PLATO tiene_presencia_de TIPO.
 BEBIDA marida PLATO <- BEBIDA marida TIPO, PLATO es TIPO.
 BEBIDA marida PLATO <- BEBIDA marida INGREDIENTE, PLATO contiene INGREDIENTE.
-BEBIDA marida PLATO <- BEBIDA marida todo
 
 # --------------------------------------------------------------------------#
 # OTRAS REGLAS DE CLASIFICACIÓN
@@ -1132,4 +1192,4 @@ BEBIDA marida PLATO <- BEBIDA marida todo
 
 # Clasificación recursiva: Si un plato contiene algo que es un tipo de comida, el plato también lo es.
 X es_tipo_comida Y <- X contiene Z, Z es_tipo_comida Y.
-P es TIPO <- P es_tipo_comida TIPO
+
