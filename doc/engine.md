@@ -49,54 +49,16 @@ def normalizar_palabra(palabra):
 ```
 
 ## Parsing de Tripletas y Reglas
-`partir_tripleta(linea)`
+partir_tripleta(linea) Convierte una línea de texto en una tupla estructurada, detectando grados de certeza.
 
-Convierte una línea como:
-```juan comer manzana ```
-en una tupla normalizada:
-```("juan", "comer", "manzana")```
-
-
-Divide por espacios.
-
-Normaliza sujeto y relación.
-
-Une el objeto (puede tener múltiples palabras).
-
-Devuelve None si no hay al menos 3 partes.
-
-
-`extraer_grupos_parentesis(texto)`
-
-Extrae el contenido dentro de paréntesis en una cadena.
-```python
-extraer_grupos_parentesis("(a b c)(d e f) -> (x y z)")
-```
-
-Útil para separar premisas y conclusión en reglas.
-
-`parsear_regla(linea)`
-
-Parsea una regla del tipo:
-
-`(juan hombre)(hombre mortal) -> (juan mortal)`
-
-Devuelve:
-```python
-(
-  [ ("juan", "es", "hombre"), ("hombre", "es", "mortal") ],
-  ("juan", "es", "mortal")
-)
-```
-Divide por ->.
-
-Extrae grupos entre paréntesis.
-
-Usa partir_tripleta en cada grupo.
-
-Devuelve None si el formato es inválido.
-
-
+-Formato soportado: sujeto relacion objeto [grado]
+-Detecta si hay corchetes [...] al final. Si los hay, extrae el grado (float).
+-Si no hay corchetes, asigna DEFAULT_GRADO (1.0).
+-Devuelve una tupla de 4 elementos: (s, r, o, grado).
+-parsear_regla(linea) Parsea reglas en formato inverso (Prolog-style): Conclusión <- Premisa1, Premisa2...
+-Divide por <-.
+-La parte izquierda es la Conclusión.
+-La parte derecha son las Premisas.
 ## Clase Principal: `BaseConocimiento`
 
 ```python
