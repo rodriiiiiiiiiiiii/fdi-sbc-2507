@@ -7,31 +7,55 @@
 
 ---
 
+# 📄 **Documentación del Proyecto**
+
+Toda la documentación detallada del sistema, sus implementaciones opcionales y la explicación de la KB y del motor está disponible en `/doc`.
+
+### 📑 **Documentación oficial (PDF):**
+
+* 👉 **[Memoria Completa del Proyecto – Sistema Experto Culinario (PDF)](doc/Sistema%20Experto%20Culinario.pdf)**
+
+### 📚 **Documentación técnica por módulos:**
+
+* 🔧 **[engine.md](doc/engine.md)** — Documentación del motor de inferencia
+* 💬 **[cli.md](doc/cli.md)** — Funcionamiento de la interfaz CLI
+* 🧠 **[KB.md](doc/KB.md)** — Explicación completa de la base de conocimiento
+
+---
+
 ## 🧠 **1. Descripción del Proyecto**
 
 Este repositorio contiene:
 
-1. **Un motor de inferencia estándar** (`sbc/`) capaz de procesar:
+### **1. Motor de inferencia estándar (`sbc/`)**
 
-   * Hechos
-   * Reglas de producción
-   * Encadenamiento hacia delante
-   * Encadenamiento hacia atrás
-   * Concatenación de consultas
-   * Lógica difusa
+Capaz de procesar:
 
-2. **Una base de conocimiento culinaria avanzada** (`kb/KB.txt`) que cubre 4 grandes dominios:
+* Hechos
+* Reglas de producción
+* Encadenamiento hacia delante
+* Encadenamiento hacia atrás
+* Concatenación de metas para consultas complejas
+* Lógica difusa
+* Reglas por defecto (comer / clasificación vegetal)
+* Normalización avanzada (acentos, mayúsculas, comillas)
 
-   * 🥗 Gestión de alergias y restricciones dietéticas
-   * 🧅 Composición de ingredientes y recetas
-   * 🍷 Maridajes clásicos y modernos (con lógica difusa)
-   * 🏡 Gestión básica de despensa y cantidades
+### **2. Base de conocimiento culinaria avanzada (`kb/KB.txt`)**
 
-3. **Una CLI interactiva** que permite al usuario consultar, añadir hechos, razonarlos y derivar conocimiento.
+Incluye 4 grandes dominios:
 
-Todo el proyecto funciona con:
+* 🥗 Gestión de alergias y restricciones dietéticas
+* 🧅 Composición de ingredientes y recetas
+* 🍷 Maridajes clásicos y modernos (difusos)
+* 🏡 Gestión básica de despensa
 
-```
+### **3. CLI interactiva**
+
+Permite consultar, añadir hechos, inferir nuevos conocimientos, obtener grados difusos y realizar razonamiento hacia atrás.
+
+### **Ejecución del proyecto**
+
+```bash
 uv run -m sbc.cli
 ```
 
@@ -45,12 +69,12 @@ uv run -m sbc.cli
  ┣ 📂 sbc/                      # Motor de inferencia
  │   ┣ cli.py                   # Interfaz de línea de comandos
  │   ┣ engine.py                # Encadenamiento, lógica difusa, reglas por defecto
- │   ┗ unify.py                 # Unificación de tripletas (variables, patrón)
- ┣ 📂 doc/                      # Documentación del proyecto
- ┣ 📂 test/                     # Tests funcionales
- │   ┣ test_cli_integration.py  # Test de funcionamiento del programa completo
- │   ┣ test_engine.py           # Test de funcionamiento del fichero engine
- │   ┗ test_unify.py            # Test de funcionamiento del fichero unify
+ │   ┗ unify.py                 # Unificación de tripletas
+ ┣ 📂 doc/                      # Documentación del proyecto (PDF + .md)
+ ┣ 📂 test/                     # Tests funcionales y unitarios
+ │   ┣ test_cli_integration.py
+ │   ┣ test_engine.py
+ │   ┗ test_unify.py
  ┣ README.md                    # Este documento
  ┗ pyproject.toml               # Configuración para uv
 ```
@@ -64,41 +88,42 @@ uv run -m sbc.cli
 * `uv`
 * Python 3.10–3.13
 
-### **Ejecutar el sistema experto**
+### **Comando principal**
 
 ```bash
 uv run -m sbc.cli
 ```
 
-### **Comandos principales**
+---
 
-| Acción                                | Ejemplo                                      |
-| ------------------------------------- | -------------------------------------------- |
-| Añadir hecho                          | `pizza contiene queso.`                      |
-| Eliminar hecho                        | `no pizza contiene queso.`                   |
-| Consulta simple                       | `pizza contiene queso?`                      |
-| Consulta con variables                | `X contiene queso?`                          |
-| Consulta con razonamiento hacia atrás | `razona si gazpacho es_tipo_comida vegetal?` |
-| Consultas combinadas                  | `razona si lasaña contiene ING,`             |
-|                                       | `ING es lacteo, usuario evitar ING?`         |         
-| Grado difuso                          | `grado vino_tinto marida estofado_ternera?`  |
-| Encadenamiento hacia delante          | `descubrir!`                                 |
-| Recargar KB                           | `cargar!`                                    |
-| Ayuda                                 | `ayuda`                                      |
-| Salir                                 | `salir`                                      |
+## 🧾 **Comandos de la CLI**
+
+| Acción                       | Ejemplo                                         |
+| ---------------------------- | ----------------------------------------------- |
+| Añadir hecho                 | `pizza contiene queso.`                         |
+| Eliminar hecho               | `no pizza contiene queso.`                      |
+| Consulta simple              | `pizza contiene queso?`                         |
+| Consulta con variables       | `X contiene queso?`                             |
+| Razonamiento hacia atrás     | `razona si gazpacho es_tipo_comida vegetal?`    |
+| Consultas compuestas         | `razona si lasaña contiene ING, ING es gluten?` |
+| Grado difuso                 | `grado vino_tinto marida estofado_ternera?`     |
+| Encadenamiento hacia delante | `descubrir!`                                    |
+| Recargar KB                  | `cargar!`                                       |
+| Ayuda                        | `ayuda`                                         |
+| Salir                        | `salir`                                         |
 
 ---
 
-## 🍽️ **4. Ejemplos visuales de uso**
+## 🍽️ **4. Ejemplos de uso**
 
-### **✔ Consulta básica**
+### ✔ Consulta básica
 
 ```
 > pizza contiene queso?
 Sí.
 ```
 
-### **✔ Uso de variables**
+### ✔ Uso de variables
 
 ```
 > A contiene queso?
@@ -107,107 +132,103 @@ Sí.
 3) A = hamburguesa
 ```
 
-### **✔ Razonamiento hacia atrás**
+### ✔ Backward chaining
 
 ```
 > razona si gazpacho es_tipo_comida vegetal?
 Sí.
 ```
 
-### **✔ Maridaje difuso + Grado exacto**
+### ✔ Maridajes difusos
 
 ```
 > grado vino_tinto marida estofado_ternera?
-Sí. (grado 0.8)
+Grado: 0.8
 ```
 
 ---
 
 ## 📦 **5. Funcionalidades Implementadas**
 
-### 🧩 **Motor de inferencia completo**
+### 🧩 Motor de inferencia
 
-* Encadenamiento hacia adelante con propagación de grados
-* Encadenamiento hacia atrás con unificación
-* Normalización automática de acentos, mayúsculas y comillas
-* Filtro especial para consultas de maridaje
+* Encadenamiento hacia delante con propagación difusa
+* Encadenamiento hacia atrás con múltiples metas
+* Normalización lingüística exhaustiva
+* Reglas por defecto:
 
----
+  * “si no evita → puede comer”
+  * clasificación vegetal automática
+* Filtrado de maridajes por umbral configurable
 
-### 🧪 **Lógica difusa**
+### 🧪 Lógica difusa
 
-Los hechos pueden incluir grados:
+Ejemplo:
 
 ```
 vino_blanco_seco marida marisco [0.95]
 ```
 
-El motor:
+Se aplica:
 
-* Propaga grados con `min()`
-* Combina múltiples reglas usando `max()`
-* Filtra maridajes con un umbral configurable (por defecto 0.5)
+* `min()` para propagar grados en reglas
+* `max()` para combinar conclusiones de varias reglas
 
 ---
 
 ## 📚 **6. Base de Conocimiento Culinaria**
 
-Incluye información sobre:
+Incluye:
 
-### 🧂 **Alergias y restricciones**
+### 🧂 Alergias y restricciones
 
-* celiaco, vegetariano, vegano, diabético…
-* intolerancias, alergias, restricciones culturales
+* intolerancias, alergias, dietas (vegano, vegetariano, celiaco…)
 
-### 🧅 **Ingredientes y recetas**
+### 🧅 Ingredientes y recetas
 
 * cientos de ingredientes
-* 60+ recetas completas
-* relaciones contiene / necesita / es
+* recetas completas con composición
 
-### 🍷 **Maridajes**
+### 🍷 Maridajes
 
-* clásicos (vino tinto ↔ carne roja)
+* clásicos
 * gourmet
 * internacionales
-* contrastes
-* aceptables
-* difusos con grados de 0.3 a 1.0
+* con grados difusos (0.3–1.0)
 
-### 🏡 **Despensa**
+### 🏡 Despensa
 
 * `ingrediente hay_unidades cantidad`
-* reglas que derivan tipos de stock
+* reglas derivadas
 
 ---
 
 ## 🧪 **7. Tests**
 
-Los tests verifican:
+Los tests validan:
 
 * parsing de tripletas
 * unificación
-* consultas básicas
-* consultas con variables
-* encadenamiento hacia adelante
-* encadenamiento hacia atrás
-* propagación de grados en lógica difusa
+* consultas simples y variables
+* forward chaining
+* backward chaining
+* propagación difusa
 * reglas por defecto
 
 ---
 
 ## 👥 **8. Autores**
 
+| Nombre                 | Correo UCM                                | Usuario GitHub     |
+| ---------------------- | ----------------------------------------- | ------------------ |
+| Alberto Diez           | [albdie05@ucm.es](mailto:albdie05@ucm.es) | @Alberto10AI       |
+| Rodrigo Jesús Portanet | [rjesuspo@ucm.es](mailto:rjesuspo@ucm.es) | @RodriGh23         |
+| Rodrigo Mendoza        | [rodrimen@ucm.es](mailto:rodrimen@ucm.es) | @rodriiiiiiiiiiiii |
+| Diego Alonso           | [diegal04@ucm.es](mailto:diegal04@ucm.es) | @diegal04          |
+| Pablo Sánchez          | [pablsa22@ucm.es](mailto:pablsa22@ucm.es) | @pablsa22          |
+| João Pereira           | [joaofras@ucm.es](mailto:joaofras@ucm.es) | @joaofspereira2406 |
 
-| Nombre | Correo UCM | Usuario GitHub |
-|--------|------------|----------------|
-| Alberto Diez | albdie05@ucm.es | @Alberto10AI |
-| Rodrigo Jesús Portanet | rjesuspo@ucm.es | @RodriGh23 |
-| Rodrigo Mendoza | rodrimen@ucm.es | @rodriiiiiiiiiiiii |
-| Diego Alonso | diegal04@ucm.es | @diegal04 |
-| Pablo Sánchez | pablsa22@ucm.es | @pablsa22 |
-| João Pereira | joaofras@ucm.es | @joaofspereira2406|
-
-**Grupo:** 7  
+**Grupo:** 7
 **Repositorio:** `fdi-sbc-2507`
 
+¿Quieres mejorarlo aún más?
