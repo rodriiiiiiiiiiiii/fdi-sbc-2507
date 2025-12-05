@@ -101,14 +101,14 @@ def ejecutar_linea(kb, linea: str):
         return
 
     if cmd == "bquery":
-        lista_tripletas = payload # Ahora es lista
+        lista_tripletas = payload  # Ahora es lista
         if not lista_tripletas:
             print("Formato de consulta invalido")
             return
-        
+
         patrones = []
         vars_interes = set()
-        
+
         for trip in lista_tripletas:
             pat = convierte_consulta_a_patron(trip, kb)
             patrones.append(pat)
@@ -117,7 +117,7 @@ def ejecutar_linea(kb, linea: str):
         soluciones = []
         visited = set()
         kb._buscar_atras(patrones, {}, soluciones, visited)
-        
+
         print_sustituciones(soluciones, vars_interes)
         return
 
@@ -152,44 +152,48 @@ def test_politica_consumo_basica(kb_preparada, capsys, linea, esperado):
     out = capsys.readouterr().out
     assert esperado in out
 
+
 def test_logica_difusa_grados(kb_preparada, capsys):
     # Test de Grado Explícito
     ejecutar_linea(kb_preparada, "grado vino_tinto marida carne_roja?")
     out = capsys.readouterr().out
     assert "Grado: 1.0" in out
-    
+
     # Test de Grado Medio/Bajo
     ejecutar_linea(kb_preparada, "grado agua marida todo?")
     out_b = capsys.readouterr().out
     assert "Grado: 0.5" in out_b
+
 
 def test_consultas_compuestas(kb_preparada, capsys):
     # Prueba de la "Lista de la Compra" (Gazpacho: Ingredientes + Cantidad)
     # Esta prueba verifica que el parser de comas y la unificación múltiple funcionan
     ejecutar_linea(kb_preparada, "razona si gazpacho contiene I, I necesita C?")
     out = capsys.readouterr().out
-    
+
     # Verificar que salen resultados con las variables instanciadas
     assert "I = tomate_gazpacho" in out
     assert "C = 500g" in out
 
+
 def test_assert_retract(kb_preparada, capsys):
     ejecutar_linea(kb_preparada, "pepino cortar cubos.")
     capsys.readouterr()
-    
+
     ejecutar_linea(kb_preparada, "X cortar cubos?")
     out = capsys.readouterr().out
     assert "pepino" in out
-    
+
     ejecutar_linea(kb_preparada, "no pepino cortar cubos.")
     capsys.readouterr()
-    
+
     ejecutar_linea(kb_preparada, "X cortar cubos?")
     out_final = capsys.readouterr().out
     assert "pepino" not in out_final
 
 
 # --- TESTS EXTRA PARA REDONDEAR (assert, retract, descubrir!) ---
+
 
 @pytest.fixture
 def kb_sin_encadenar():

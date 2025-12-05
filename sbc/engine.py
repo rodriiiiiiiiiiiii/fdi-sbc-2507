@@ -5,6 +5,7 @@ from .unify import unificar_tripleta, aplicar_sustituciones
 
 DEFAULT_GRADO = 1.0
 
+
 def quitar_tildes(texto: str) -> str:
     texto_norm = unicodedata.normalize("NFD", texto)
     resultado = ""
@@ -43,7 +44,7 @@ def partir_tripleta(linea: str):
             idx_inicio = linea.rfind("[")
             idx_fin = linea.rfind("]")
             if idx_inicio != -1 and idx_fin != -1 and idx_inicio < idx_fin:
-                contenido = linea[idx_inicio + 1: idx_fin]
+                contenido = linea[idx_inicio + 1 : idx_fin]
                 grado = float(contenido)
                 # nos quedamos solo con la tripleta sin la parte de [grado]
                 linea = linea[:idx_inicio].strip()
@@ -222,7 +223,7 @@ class BaseConocimiento:
             if sustitucion is not None:
                 resultados.append(sustitucion)
         return resultados
-    
+
     def obtener_grado(self, tripleta, visited=None):
         """
         Devuelve el grado de verdad de una tripleta concreta (s,r,o).
@@ -238,7 +239,6 @@ class BaseConocimiento:
         if trip in self.hechos:
             return self.grados.get(trip, 1.0)
         return 0.0
-    
 
     def _generar_comer_por_defecto(self):
         """
@@ -312,7 +312,7 @@ class BaseConocimiento:
         if indice == len(premisas):
             hecho_nuevo = aplicar_sustituciones(sustitucion, conclusion)
             g_old = self.grados.get(hecho_nuevo, 0.0)
-            
+
             if hecho_nuevo not in self.hechos or grado_acc > g_old:
                 self.hechos.add(hecho_nuevo)
                 self.grados[hecho_nuevo] = grado_acc
@@ -321,7 +321,7 @@ class BaseConocimiento:
 
         total_añadidos = 0
         patron = premisas[indice]
-        
+
         for hecho in list(self.hechos):
             nueva_sust = unificar_tripleta(patron, hecho, sustitucion)
             if nueva_sust is not None:
@@ -381,4 +381,3 @@ class BaseConocimiento:
         metas_visitadas = set()
         self._buscar_atras([patron], {}, soluciones, metas_visitadas)
         return soluciones
-    
