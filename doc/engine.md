@@ -52,13 +52,21 @@ def normalizar_palabra(palabra):
 partir_tripleta(linea) Convierte una línea de texto en una tupla estructurada, detectando grados de certeza.
 
 -Formato soportado: sujeto relacion objeto [grado]
+
 -Detecta si hay corchetes [...] al final. Si los hay, extrae el grado (float).
+
 -Si no hay corchetes, asigna DEFAULT_GRADO (1.0).
+
 -Devuelve una tupla de 4 elementos: (s, r, o, grado).
+
 -parsear_regla(linea) Parsea reglas en formato inverso (Prolog-style): Conclusión <- Premisa1, Premisa2...
+
 -Divide por <-.
+
 -La parte izquierda es la Conclusión.
+
 -La parte derecha son las Premisas.
+
 ## Clase Principal: `BaseConocimiento`
 
 ```python
@@ -104,17 +112,24 @@ Elimina un hecho de la base (y de inferidos si está).
 consultar(patron) Busca hechos que unifiquen con un patrón utilizando unificar_tripleta. Devuelve lista de sustituciones.
 
 obtener_grado(tripleta, visited=None) Cálculo Recursivo Bajo Demanda: Calcula el grado de verdad de una tripleta explorando todas las reglas que pueden derivarla (Backward Chaining).
+
     - Lógica: Realiza una Media Ponderada de todos los caminos lógicos encontrados.
+    
     - Usa min() para las premisas de una regla (AND difuso).
+    
     - Usa avg() (promedio) para combinar diferentes reglas que llevan a la misma conclusión.
 
 ## Inferencia: Encadenamiento hacia Adelante
 encadenar_adelante() Motor principal de inferencia:
     - Ejecuta reglas repetidamente hasta que no haya cambios.
+    
     - Llama a _generar_comer_por_defecto() al final.
+    
 _retroceso(indice, premisas, conclusion, sustitucion, grado_acc) Motor recursivo para procesar reglas:
     - Propagación: Arrastra el grado_acc calculando el mínimo (min) en cada paso.
+    
     - Agregación: Al llegar a una conclusión, usa MAX para actualizar el grado del hecho si es mayor que el existente (para estabilidad y velocidad).
+    
     - Negación: Ignora reglas con not en esta fase (solo se evalúan en Backward).
 
 _generar_comer_por_defecto() Implementa la política: "Si no está prohibido, se puede comer". Genera hechos (U, comer, A) comparando usuarios y alimentos contra la lista de prohibiciones deducidas.
