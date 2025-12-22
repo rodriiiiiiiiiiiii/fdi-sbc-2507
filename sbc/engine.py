@@ -1,6 +1,9 @@
 from pathlib import Path
 import unicodedata
 
+from collections import defaultdict
+
+
 from .unify import unificar_tripleta, aplicar_sustituciones
 
 DEFAULT_GRADO = 1.0
@@ -121,6 +124,7 @@ class BaseConocimiento:
         self.reglas = []
         self.vocab = set()
         self.grados = {}
+        self.idx_r = defaultdict(set)
 
     # ----------------- util interno -----------------
     def _reconstruir_vocabulario(self):
@@ -131,6 +135,12 @@ class BaseConocimiento:
             for tok in o.split():
                 v.add(tok)
         self.vocab = v
+
+
+    def _reconstruir_indices(self):
+        self.idx_r.clear()
+        for (s, r, o) in self.hechos:
+            self.idx_r[r].add((s, r, o))
 
     # ----------------- carga ------------------------
     def cargar_hechos_y_reglas(self, ruta: Path):
@@ -196,6 +206,7 @@ class BaseConocimiento:
         self.hechos_base.add(trip)
         self.hechos.add(trip)
         self.grados[trip] = g
+        self.idx_r[trip[1]].add(trip)
         self._reconstruir_vocabulario()
         return True
 
@@ -209,6 +220,8 @@ class BaseConocimiento:
             self.hechos_base.remove(trip)
             if trip in self.hechos:
                 self.hechos.remove(trip)
+                if trip[1] in self.idx_r:
+                    self.idx_r[trip[1]].discard(trip)
             if trip in self.grados:
                 del self.grados[trip]
             self._reconstruir_vocabulario()
@@ -240,60 +253,10 @@ class BaseConocimiento:
             return self.grados.get(trip, 1.0)
         return 0.0
 
-    def _generar_comer_por_defecto(self):
-        """
-        Implementa la política por defecto:
-
-          Para cada usuario U y alimento/plato A:
-          si NO existe hecho (U evitar A) -> añadimos (U comer A).
-
-        Aquí usamos los hechos ya deducidos de 'evitar' (después
-        del encadenamiento positivo) y evitamos llamar a consultar()
-        dentro de los bucles.
-        """
-
-        # 1) Usuarios = sujetos que en la KB base tienen restricciones
-        usuarios = set()
-        for s, r, o in self.hechos_base:
-            if r in ("intolerante", "alergico", "evitar"):
-                usuarios.add(s)
-            if r == "es" and o == "persona":
-                usuarios.add(s)
-
-        if not usuarios:
-            return 0
-
-        # 2) Candidatos a comida = cosas que aparecen como sujeto
-        candidatos = set()
-        for s, r, o in self.hechos_base:
-            if r in ("contiene", "hay_unidades"):
-                candidatos.add(s)
-
-        if not candidatos:
-            return 0
-
-        # 3) Todas las parejas (U, A) que se deben evitar,
-        evitar_pairs = set()
-        for s, r, o in self.hechos:
-            if r == "evitar":
-                evitar_pairs.add((s, o))
-
-        nuevos = 0
-        # 4) Regla por defecto: si no hay (U evitar A) -> (U comer A)
-        for u in usuarios:
-            for a in candidatos:
-                if (u, a) in evitar_pairs:
-                    continue
-                trip = (u, "comer", a)
-                if trip not in self.hechos:
-                    self.hechos.add(trip)
-                    self.grados[trip] = 1.0
-                    nuevos += 1
-
-        return nuevos
 
     def encadenar_adelante(self):
         self.hechos = set(self.hechos_base)
+        self._reconstruir_indices()
         hubo_cambio = True
 
         while hubo_cambio:
@@ -303,10 +266,10 @@ class BaseConocimiento:
                 if añadidos > 0:
                     hubo_cambio = True
 
-        total_nuevos = len(self.hechos) - len(self.hechos_base)
-        total_nuevos += self._generar_comer_por_defecto()
         self._reconstruir_vocabulario()
-        return total_nuevos
+        self._reconstruir_indices()
+        return len(self.hechos) - len(self.hechos_base)
+
 
     def _retroceso(self, indice, premisas, conclusion, sustitucion, grado_acc):
         if indice == len(premisas):
@@ -316,13 +279,22 @@ class BaseConocimiento:
             if hecho_nuevo not in self.hechos or grado_acc > g_old:
                 self.hechos.add(hecho_nuevo)
                 self.grados[hecho_nuevo] = grado_acc
+                self.idx_r[hecho_nuevo[1]].add(hecho_nuevo)
                 return 1
             return 0
 
         total_añadidos = 0
         patron = premisas[indice]
 
-        for hecho in list(self.hechos):
+        rel = patron[1]
+
+        # Si la relación es literal (no variable), usamos el índice
+        if rel.islower():
+            candidatos = self.idx_r.get(rel, [])
+        else:
+            candidatos = self.hechos
+
+        for hecho in list(candidatos):
             nueva_sust = unificar_tripleta(patron, hecho, sustitucion)
             if nueva_sust is not None:
                 g_h = self.grados.get(hecho, DEFAULT_GRADO)
@@ -330,6 +302,7 @@ class BaseConocimiento:
                 total_añadidos += self._retroceso(
                     indice + 1, premisas, conclusion, nueva_sust, g_new
                 )
+
         return total_añadidos
 
     def _buscar_atras(self, metas, sustitucion_actual, soluciones, metas_visitadas):
