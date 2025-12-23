@@ -13,8 +13,6 @@ from .engine import (
 )
 from .unify import aplicar_sustituciones
 
-KB_DIR = Path("kb")
-FACTS_AND_RULES_FILE = KB_DIR / "KB.txt"
 
 FUZZY_UMBRAL_MARIDAJE = 0.5
 
@@ -151,19 +149,19 @@ def parsea_comandos(entrada: str):
 # ---------- carga KB ----------
 
 
-def carga_kb():
+def carga_kb(kb_dir: Path):
     kb = BaseConocimiento()
 
-    hechos, reglas = kb.cargar_hechos_y_reglas(FACTS_AND_RULES_FILE)
-    kb.encadenar_adelante()  # tener deducciones listas
+    facts_file = kb_dir / "KB.txt"
+    hechos, reglas = kb.cargar_hechos_y_reglas(facts_file)
+    # kb.encadenar_adelante()
 
     print(
-        f"KB cargada: {hechos} hechos, {reglas if reglas else 0} reglas "
-        f"({'por defecto' if reglas == 0 else 'desde fichero'}).\n",
+        f"KB cargada desde '{kb_dir}': {hechos} hechos, "
+        f"{reglas if reglas else 0} reglas.\n",
         flush=True,
     )
 
-    # Banner de ayuda al iniciar
     print(AYUDA_TEXTO, flush=True)
     return kb
 
@@ -250,8 +248,8 @@ def convierte_consulta_a_patron(trip, kb):
 # ---------- REPL ----------
 
 
-def repl():
-    kb = carga_kb()
+def repl(kb_dir: Path):
+    kb = carga_kb(kb_dir)
 
     while True:
         try:
@@ -281,8 +279,9 @@ def repl():
             break
 
         if cmd == "reload":
-            kb = carga_kb()
+            kb = carga_kb(kb_dir)
             continue
+
 
         if cmd == "forward":
             n = kb.encadenar_adelante()
@@ -377,12 +376,23 @@ def repl():
 
 
 def main():
-    # Permite: uv run -m sbc.cli
-    if not KB_DIR.exists():
-        print(f"ERROR: No existe el directorio {KB_DIR}/", file=sys.stderr)
+    # Uso:
+    #   python -m sbc.cli              -> usa kb/
+    #   python -m sbc.cli ruta_kb      -> usa ruta_kb/
+
+    if len(sys.argv) > 2:
+        print("Uso: python -m sbc.cli [ruta_kb]", file=sys.stderr)
         sys.exit(1)
-    repl()
 
+    if len(sys.argv) == 2:
+        kb_dir = Path(sys.argv[1])
+    else:
+        kb_dir = Path("kb")
 
+    if not kb_dir.exists() or not kb_dir.is_dir():
+        print(f"ERROR: No existe el directorio de KB: {kb_dir}", file=sys.stderr)
+        sys.exit(1)
+
+    repl(kb_dir)
 if __name__ == "__main__":
     main()
