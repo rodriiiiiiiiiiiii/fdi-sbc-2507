@@ -1,0 +1,65 @@
+# VARIABLES
+
+## A
+
+X e_hermano Y <- Z e_padre X , Z e_padre Y .
+
+X e_tio Y <- X e_hermano Z , Z e_padre Y .
+
+X e_abuelo Y <- X e_padre Z , Z e_padre Y .
+
+X e_primo Y <- Z e_padre X , W e_padre Y , Z e_hermano W .
+
+e_pepe e_padre e_juan .
+
+e_pepe e_padre e_maria .
+
+e_juan e_padre e_ana .
+
+e_juan e_padre e_luis .
+
+e_maria e_padre e_paco .
+
+## B
+
+X e_rel_sim Y <- Y e_rel_sim X .
+
+e_a e_rel_sim e_b .
+
+## C
+
+X Y Z <- Y e_tipo e_trans , X Y A , A Y Z .
+
+e_rel2 e_tipo e_trans .
+
+e_c e_rel2 e_d .
+
+e_d e_rel2 e_e .
+
+# DIFUSA
+
+e_nodo e_tiene e_prop1 . [0.4]
+
+e_nodo e_tiene e_prop2 . [0.5]
+
+X e_tiene e_suma <- X e_tiene e_prop1 . [1.0]
+
+X e_tiene e_suma <- X e_tiene e_prop2 . [0.6]
+
+X e_tiene e_prod <- X e_tiene e_prop1 , X e_tiene e_prop2 . [1.0]
+
+# ARITMETICA
+
+e_uno e_vale 100 .
+
+e_dos e_vale 200 .
+
+X e_numero e_positivo <- X e_vale VX . [ VX >= 0 ]
+
+X e_mayor Y <- X e_vale VX , Y e_vale VY . [ VX >= VY ]
+
+# PRECEDENCIA
+
+X e_cantidad e_poco <- X e_vale 100 . [200]
+
+X e_cantidad e_mucho <- X e_vale 100 . [300]

@@ -1,0 +1,44 @@
+usuario intolerante gluten?
+T
+
+X intolerante gluten?
+!usuario
+
+arroz hay_unidades Cuanto?
+!2000g
+
+arroz Accion olla?
+!cocer
+
+gazpacho contiene Ingrediente?
+!tomate_gazpacho, aceite_gazpacho, pepino_gazpacho, ajo_gazpacho
+
+razona si usuario evitar carne?
+T
+
+razona si arroz es cereal?
+T
+
+razona si usuario evitar Que?
+!alcohol, picante, yodo, azucar, carne, pescado, marisco
+
+razona si gazpacho contiene I?
+!tomate_gazpacho, aceite_gazpacho, pepino_gazpacho, ajo_gazpacho
+
+razona si X es vegetariano?
+!usuario
+
+razona si pizza contiene pan_pizza?
+T
+
+razona si usuario evitar arroz?
+F
+
+razona si usuario comer arroz?
+T
+
+grado vino_tinto marida carne_roja?
+!1.0
+
+grado vino_blanco_seco marida marisco?
+!0.95
