@@ -101,14 +101,23 @@ def parsea_comandos(entrada: str):
     if comando_low in ("ayuda", "help"):
         return "help", None
 
-    # Hecho: "... ."
-    if comando.endswith("."):
-        com_sin_punto = comando[:-1].strip()
-        if com_sin_punto.lower().startswith("no "):
-            trip = partir_tripleta(com_sin_punto[3:].strip())
-            return ("retract", trip) if trip else (None, None)
-        trip = partir_tripleta(com_sin_punto)
-        return ("assert", trip) if trip else (None, None)
+    # Hecho: "... ." (puede tener espacios y [grado] después del punto)
+    # Detectamos si tiene un punto que NO sea parte de una consulta
+    if "." in comando and not comando.endswith("?"):
+        # Si tiene punto, es un hecho (afirmación o retracción)
+        if comando.lower().startswith("no "):
+            # Retracción: quitamos "no " y procesamos el resto
+            resto = comando[3:].strip()
+            resultado = partir_tripleta(resto)
+            if resultado:
+                return ("retract", resultado)
+            return (None, None)
+        else:
+            # Afirmación normal
+            resultado = partir_tripleta(comando.strip())
+            if resultado:
+                return ("assert", resultado)
+            return (None, None)
 
     # --- LÓGICA DIFUSA: comando 'grado ... ?' ---
     if comando_low.startswith("grado "):
@@ -151,14 +160,25 @@ def parsea_comandos(entrada: str):
 
 def carga_kb(kb_dir: Path):
     kb = BaseConocimiento()
-
-    facts_file = kb_dir / "KB.txt"
-    hechos, reglas = kb.cargar_hechos_y_reglas(facts_file)
-    # kb.encadenar_adelante()
-
+    
+    # Buscar TODOS los archivos .txt en el directorio
+    archivos_txt = sorted(kb_dir.glob("*.txt"))
+    
+    total_hechos = 0
+    total_reglas = 0
+    
+    for archivo in archivos_txt:
+        if archivo.name.lower() in ("readme.txt", "kb_info.txt"):
+            continue
+            
+        hechos, reglas = kb.cargar_hechos_y_reglas(archivo)
+        total_hechos += hechos
+        total_reglas += reglas
+    
+    
     print(
-        f"KB cargada desde '{kb_dir}': {hechos} hechos, "
-        f"{reglas if reglas else 0} reglas.\n",
+        f"KB cargada desde '{kb_dir}': {total_hechos} hechos, "
+        f"{total_reglas} reglas.\n",
         flush=True,
     )
 
@@ -294,7 +314,6 @@ def repl(kb_dir: Path):
                 print("Formato de hecho inválido.")
                 continue
             añadido = kb.afirmar_hecho(trip)
-            kb.encadenar_adelante()  # reflejar derivaciones
             print("Añadido." if añadido else "Ya existía.")
             continue
 
@@ -304,7 +323,6 @@ def repl(kb_dir: Path):
                 print("Formato de hecho inválido.")
                 continue
             ok = kb.eliminar_hecho(trip)
-            kb.encadenar_adelante()  # limpiar deducciones dependientes
             print("Eliminado." if ok else "No existía.")
             continue
 

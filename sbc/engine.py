@@ -42,6 +42,8 @@ def partir_tripleta(linea: str):
         return None
 
     grado = DEFAULT_GRADO
+    
+    # PRIMERO: Extraer el grado si existe [grado]
     if "]" in linea and "[" in linea:
         try:
             idx_inicio = linea.rfind("[")
@@ -49,11 +51,15 @@ def partir_tripleta(linea: str):
             if idx_inicio != -1 and idx_fin != -1 and idx_inicio < idx_fin:
                 contenido = linea[idx_inicio + 1 : idx_fin]
                 grado = float(contenido)
-                # nos quedamos solo con la tripleta sin la parte de [grado]
+                # Quitamos la parte de [grado] COMPLETA
                 linea = linea[:idx_inicio].strip()
         except ValueError:
-            # si no se puede convertir a float, ignoramos el grado
+            # Si no se puede convertir a float, ignoramos el grado
             pass
+    
+    # SEGUNDO: Quitar el punto final si existe
+    if linea.endswith("."):
+        linea = linea[:-1].strip()
 
     partes = linea.split()
     if len(partes) < 3:
@@ -144,23 +150,18 @@ class BaseConocimiento:
 
     # ----------------- carga ------------------------
     def cargar_hechos_y_reglas(self, ruta: Path):
-        self.hechos_base = set()
-        self.hechos = set()
-        self.reglas = []
-        self.grados = {}
-
         if not Path(ruta).exists():
             return 0, 0
 
         try:
             texto = Path(ruta).read_text(encoding="utf-8")
-        except Exception as e:
+        except Exception:
             return 0, 0
 
         lineas = texto.splitlines()
         nuevos_hechos = 0
         nuevas_reglas = 0
-
+        
         for linea in lineas:
             linea_strip = linea.strip()
             if not linea_strip or linea_strip.startswith("#"):
@@ -181,14 +182,15 @@ class BaseConocimiento:
                     trip = (s, r, o)
                     if trip not in self.hechos_base:
                         self.hechos_base.add(trip)
+                        self.hechos.add(trip)
                         self.grados[trip] = grado
                         nuevos_hechos += 1
                     else:
                         if grado != 1.0:
                             self.grados[trip] = grado
 
-        self.hechos = set(self.hechos_base)
         self._reconstruir_vocabulario()
+        
         return nuevos_hechos, nuevas_reglas
 
     # ----------------- edición de hechos -------------
