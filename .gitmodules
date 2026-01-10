@@ -1,0 +1,3 @@
+[submodule "kb-optativa-viajes"]
+	path = kb-optativa-viajes
+	url = https://github.com/d-ucm/fdi-sbc-optativo.git
