@@ -4,17 +4,16 @@ from pathlib import Path
 import sys
 import shlex
 
-from .engine import (
+from .engine_aritm_prec import (
     BaseConocimiento,
     partir_tripleta,
     normalizar_palabra,
     normalizar_relacion,
     quitar_tildes,
 )
-from .unify import aplicar_sustituciones
 
 KB_DIR = Path("kb")
-FACTS_AND_RULES_FILE = KB_DIR / "KB.txt"
+FACTS_AND_RULES_FILE = KB_DIR / "KB_especial.txt"
 
 FUZZY_UMBRAL_MARIDAJE = 0.5
 
@@ -104,12 +103,32 @@ def parsea_comandos(entrada: str):
         return "help", None
 
     # Hecho: "... ."
-    if comando.endswith("."):
-        com_sin_punto = comando[:-1].strip()
-        if com_sin_punto.lower().startswith("no "):
-            trip = partir_tripleta(com_sin_punto[3:].strip())
+    es_hecho_difuso = comando.endswith("]") and "[" in comando
+    es_hecho_simple = comando.endswith(".")
+    
+    if es_hecho_simple or es_hecho_difuso:
+        raw = comando
+        
+        # --- CORRECCIÓN: Limpieza del punto ---
+        if es_hecho_difuso:
+            # El input es tipo "t_pinguino t_tipo t_pez . [0.5]"
+            # Eliminamos " . " antes del corchete para que "t_pez" quede limpio.
+            # Reemplazamos " . [" por " ["
+            raw = raw.replace(" . [", " [").replace(". [", " [")
+        elif es_hecho_simple:
+            # Si es simple, quitamos el punto final
+            raw = comando[:-1].strip()
+
+        if raw.lower().startswith("no "):
+            # Retract
+            clean = raw[3:].strip()
+            clean = clean.replace(" . ", " ").replace(".", "") 
+            trip = partir_tripleta(clean)
             return ("retract", trip) if trip else (None, None)
-        trip = partir_tripleta(com_sin_punto)
+        
+        trip = partir_tripleta(raw)
+        # Al estar 'raw' limpio, trip será ('t_pinguino', 't_tipo', 't_pez', 0.5)
+        # engine.py guardará la tripleta en self.hechos y el grado en self.grados
         return ("assert", trip) if trip else (None, None)
 
     # --- LÓGICA DIFUSA: comando 'grado ... ?' ---
@@ -168,51 +187,91 @@ def carga_kb():
     return kb
 
 
-# ---------- helpers de impresión / transformación ----------
+# ------------------ Formateo de Salida -------------------
+def unir_natural(lista: list[str]) -> str:
+    """Une una lista de palabras usando comas y una 'y' final."""
+    if not lista: return ""
+    if len(lista) == 1: return lista[0]
+    # Ejemplo: [A, B] -> A y B
+    # Ejemplo: [A, B, C] -> A, B y C
+    return ", ".join(lista[:-1]) + " y " + lista[-1]
 
 
 def print_sustituciones(substs, vars_interes=None):
     if not substs:  # no hay sustituciones
         print("No.", flush=True)
         return
+    
     only_empty = all(len(d) == 0 for d in substs)
-    if only_empty:  # solo sustituciones vacías
-        print("Sí.", flush=True)
+    if only_empty and len(substs) == 1:  # solo sustituciones vacías
+        print("Si.", flush=True)
         return
 
-    seen_results = set()
+    # Obtener las claves de las variables
+    vars_list = list(vars_interes) if vars_interes else list(substs[0].keys())
+    num_vars = len(vars_list)
+
+    # Pre-procesar todos los datos resolviendo variables y quitando comillas
+    datos = []
     for theta in substs:
-        # Función para resolver el valor final (A->B->valor)
-        def resolver(k):
-            v = theta[k]
+        fila = []
+        for k in vars_list:
+            v = theta.get(k, k)
             limit = 0
-            # Mientras el valor sea otra variable (Mayúscula)
             while v in theta and v[0].isupper() and limit < 10:
                 v = theta[v]
                 limit += 1
-            return v
+            if comillas(v): v = v[1:-1]
+            fila.append(v)
+        datos.append(fila)
 
-        linea_partes = []
-        for k in theta:
-            if vars_interes is not None and k not in vars_interes:
-                continue
+    # --- CASO 1 VARIABLE ---
+    # Salida: val1, val2, val3
+    if num_vars == 1:
+        valores = []
+        seen = set()
+        for fila in datos:
+            val = fila[0]
+            if val not in seen:
+                seen.add(val)
+                valores.append(val)
+        
+        # CAMBIO: Quitamos sorted(), usamos la lista 'valores' tal cual
+        print(", ".join(valores), flush=True)
+        return
 
-            if k[0].isupper():
-                val_final = resolver(k)
-                # Solo imprimimos si el valor final es un literal (minúscula)
-                if not val_final[0].isupper():
-                    pair = f"{k} = {val_final}"
-                    linea_partes.append(pair)
+    # --- CASO 2 VARIABLES (Agrupación) ---
+    # Salida: valA1 y valA2 valB1, valC1 valD1
+    if num_vars == 2:
+        grupos = {}
+        for fila in datos:
+            sujeto = fila[0]
+            objeto = fila[1]
+            if objeto not in grupos: grupos[objeto] = []
+            if sujeto not in grupos[objeto]: grupos[objeto].append(sujeto)
+        
+        salidas = []
+        
+        for obj in grupos:
+            sujetos = grupos[obj]
+            parte_izq = unir_natural(sujetos)
+            frase = f"{parte_izq} {obj}"
+            salidas.append(frase)
+            
+        print(", ".join(salidas), flush=True)
+        return
 
-        linea_partes.sort()
-        if not linea_partes:
-            continue
+    # --- CASO 3+ VARIABLES (Fallback) ---
+    filas_str = []
+    seen = set()
+    for fila in datos:
+        s = " ".join(fila)
+        if s not in seen:
+            seen.add(s)
+            filas_str.append(s)
 
-        output_str = ", ".join(linea_partes)
-
-        if output_str and output_str not in seen_results:
-            print(f"{len(seen_results) + 1}) {output_str}", flush=True)
-            seen_results.add(output_str)
+            
+    print(", ".join(filas_str), flush=True)
 
 
 def quitar_comillas(token: str) -> str:
@@ -233,15 +292,13 @@ def convierte_consulta_a_patron(trip, kb):
         token = token.strip()
 
         if var_mayuscula(token):
-            return quitar_tildes(quitar_comillas(token)).upper()
+            return quitar_tildes(token).upper()
 
         if comillas(token):
-            return quitar_tildes(quitar_comillas(token))
+            return quitar_tildes(token[1:-1]).lower()
 
         lit = quitar_tildes(token).lower()
 
-        if idx == 2 and lit not in kb.vocab:
-            return quitar_tildes(token).upper()
         return lit
 
     return (conv(s, 0), conv(r, 1), conv(o, 2))
@@ -315,6 +372,7 @@ def repl():
             r = normalizar_relacion(r_raw)
             o = normalizar_palabra(o_raw)
 
+            patron = convierte_consulta_a_patron((s, r, o), kb)
             certeza = kb.obtener_grado((s, r, o))
             if certeza >= FUZZY_UMBRAL_MARIDAJE:
                 print(f"Buen maridaje (Grado: {certeza})", flush=True)
@@ -342,9 +400,18 @@ def repl():
                 s = normalizar_palabra(s_raw)
                 r = normalizar_relacion(r_raw)
                 o = normalizar_palabra(o_raw)
-
                 sustituciones = kb.consultar((s, r, o))
-                print_sustituciones(sustituciones)
+
+                if sustituciones:
+                    grado = kb.obtener_grado((s, r, o))
+                    # Si es difuso puro (entre 0 y 1 exclusivo), mostramos !grado
+                    if 0.0 < grado < 1.0:
+                        print(f"!{grado}", flush=True)
+                    else:
+                        # Si es 1.0 (verdad absoluta), imprimimos Si.
+                        print("Si.", flush=True)
+                else:
+                    print("No.", flush=True)
                 continue
 
             # CASO CON VARIABLES (Transformar consulta general y buscar sustituciones)
