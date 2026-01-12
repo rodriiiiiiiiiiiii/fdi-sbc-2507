@@ -4,17 +4,16 @@ from pathlib import Path
 import sys
 import shlex
 
-from .engine_aritmetica import (
+from .engine_aritm_prec import (
     BaseConocimiento,
     partir_tripleta,
     normalizar_palabra,
     normalizar_relacion,
     quitar_tildes,
 )
-from .unify import aplicar_sustituciones
 
 KB_DIR = Path("kb")
-FACTS_AND_RULES_FILE = KB_DIR / "KB.txt"
+FACTS_AND_RULES_FILE = KB_DIR / "KB_especial.txt"
 
 FUZZY_UMBRAL_MARIDAJE = 0.5
 
@@ -401,9 +400,18 @@ def repl():
                 s = normalizar_palabra(s_raw)
                 r = normalizar_relacion(r_raw)
                 o = normalizar_palabra(o_raw)
-
                 sustituciones = kb.consultar((s, r, o))
-                print_sustituciones(sustituciones)
+
+                if sustituciones:
+                    grado = kb.obtener_grado((s, r, o))
+                    # Si es difuso puro (entre 0 y 1 exclusivo), mostramos !grado
+                    if 0.0 < grado < 1.0:
+                        print(f"!{grado}", flush=True)
+                    else:
+                        # Si es 1.0 (verdad absoluta), imprimimos Si.
+                        print("Si.", flush=True)
+                else:
+                    print("No.", flush=True)
                 continue
 
             # CASO CON VARIABLES (Transformar consulta general y buscar sustituciones)
