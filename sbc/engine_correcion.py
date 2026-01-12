@@ -395,7 +395,11 @@ class BaseConocimiento:
             nueva_sust = unificar_tripleta(patron, hecho, sustitucion)
             if nueva_sust is not None:
                 g_h = self.grados.get(hecho, DEFAULT_GRADO)
-                g_new = min(grado_acc, g_h)
+                if grado_acc > 1.0:
+                    g_new = grado_acc
+                else:
+                    g_new = min(grado_acc, g_h)
+                    
                 total_añadidos += self._retroceso(
                     indice + 1, premisas, conclusion, condicion, nueva_sust, g_new
                 )
