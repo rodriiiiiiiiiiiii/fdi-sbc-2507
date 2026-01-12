@@ -1,5 +1,6 @@
 from pathlib import Path
 import unicodedata
+import re
 
 from .unify import unificar_tripleta, aplicar_sustituciones
 
@@ -27,7 +28,13 @@ def normalizar_palabra(palabra: str) -> str:
 
 
 def normalizar_relacion(relacion: str) -> str:
-    return quitar_tildes(relacion).strip().lower()
+    token = quitar_tildes(relacion).strip()
+    if not token:
+        return ""
+
+    if token[0].isupper():
+        return token.upper()
+    return token.lower()
 
 
 def partir_tripleta(linea: str):
@@ -44,13 +51,19 @@ def partir_tripleta(linea: str):
             idx_inicio = linea.rfind("[")
             idx_fin = linea.rfind("]")
             if idx_inicio != -1 and idx_fin != -1 and idx_inicio < idx_fin:
-                contenido = linea[idx_inicio + 1 : idx_fin]
-                grado = float(contenido)
-                # nos quedamos solo con la tripleta sin la parte de [grado]
-                linea = linea[:idx_inicio].strip()
+                contenido = linea[idx_inicio + 1 : idx_fin].strip()
+                try:
+                    grado = float(contenido)
+                    linea = linea[:idx_inicio].strip()
+
+                except ValueError:
+                    linea = linea[:idx_fin].strip()
         except ValueError:
             # si no se puede convertir a float, ignoramos el grado
             pass
+
+    if linea.endswith("."):
+        linea = linea[:-1].strip()
 
     partes = linea.split()
     if len(partes) < 3:
@@ -70,8 +83,23 @@ def parsear_regla(linea: str):
     if linea == "":
         return None
 
-    if "[" in linea:
-        linea = linea.split("[", 1)[0].strip()
+    condicion = None
+    grado = DEFAULT_GRADO
+
+    # Puede ser Grado: [0.5], Prioridad: [200] o Condición: [VX >= 0]
+    if linea.endswith("]"):
+        idx_inicio = linea.rfind("[")
+        if idx_inicio != -1:
+            contenido = linea[idx_inicio+1:-1].strip()
+            # Intentamos convertir a float
+            try:
+                val = float(contenido)
+                grado = val
+                linea = linea[:idx_inicio].strip()
+            except ValueError:
+                # Si falla, asumimos que es una condición lógica aritmética
+                condicion = contenido
+                linea = linea[:idx_inicio].strip()
 
     if linea.endswith("."):
         linea = linea[:-1].strip()
@@ -102,7 +130,7 @@ def parsear_regla(linea: str):
     if not premisas:
         return None
 
-    return (premisas, conclusion)
+    return (premisas, conclusion, condicion, grado)
 
 
 class BaseConocimiento:
@@ -216,14 +244,6 @@ class BaseConocimiento:
         return False
 
     # ----------------- consulta / inferencia ---------
-    def consultar(self, patron):
-        resultados = []
-        for hecho in self.hechos:
-            sustitucion = unificar_tripleta(patron, hecho)
-            if sustitucion is not None:
-                resultados.append(sustitucion)
-        return resultados
-
     def obtener_grado(self, tripleta, visited=None):
         """
         Devuelve el grado de verdad de una tripleta concreta (s,r,o).
@@ -291,6 +311,25 @@ class BaseConocimiento:
                     nuevos += 1
 
         return nuevos
+    
+    # --- EVALUADOR ARITMÉTICO ---
+    def _check_condition(self, condicion_str, sustitucion):
+        """Evalúa expresiones como 'VX >= 0'."""
+        if not condicion_str: return True
+        try:
+            env = {}
+            for k, v in sustitucion.items():
+                if k[0].isupper(): # Es variable
+                    try:
+                        # Convertir a float si es número para que >= funcione matemáticamente
+                        env[k] = float(v)
+                    except ValueError:
+                        # Si es texto, se queda texto
+                        env[k] = v
+            # Ejecutar de forma segura
+            return eval(condicion_str, {"__builtins__": {}}, env)
+        except Exception:
+            return False
 
     def encadenar_adelante(self):
         self.hechos = set(self.hechos_base)
@@ -298,18 +337,48 @@ class BaseConocimiento:
 
         while hubo_cambio:
             hubo_cambio = False
-            for premisas, conclusion in self.reglas:
-                añadidos = self._retroceso(0, premisas, conclusion, {}, 1.0)
-                if añadidos > 0:
+            for r in self.reglas:
+                # Manejo de reglas con 3 o 4 elementos (compatibilidad)
+                if len(r) == 4:
+                    premisas, conclusion, condicion, grado = r
+                else:
+                    premisas, conclusion = r
+                    condicion = None
+                    grado = DEFAULT_GRADO
+
+                if self._retroceso(0, premisas, conclusion, condicion, {}, grado) > 0:
                     hubo_cambio = True
-
-        total_nuevos = len(self.hechos) - len(self.hechos_base)
-        total_nuevos += self._generar_comer_por_defecto()
+        
+        self._aplicar_prioridades()
+        self._generar_comer_por_defecto()
         self._reconstruir_vocabulario()
-        return total_nuevos
+        return len(self.hechos) - len(self.hechos_base)
+    
+    def _aplicar_prioridades(self):
+        """Si para un par (S, R) hay hechos con prioridad > 1.0, se eliminan los de menor prioridad."""
+        grupos = {}
+        # Agrupar
+        for (s, r, o) in self.hechos:
+            g = self.grados.get((s, r, o), 1.0)
+            if (s, r) not in grupos:
+                grupos[(s, r)] = []
+            grupos[(s, r)].append((o, g))
+            
+        # Filtrar
+        for (s, r), opciones in grupos.items():
+            max_g = max(op[1] for op in opciones)
+            if max_g > 1.0: # Solo si hay prioridad explícita
+                for o, g in opciones:
+                    if g < max_g:
+                        trip = (s, r, o)
+                        if trip in self.hechos:
+                            self.hechos.remove(trip)
 
-    def _retroceso(self, indice, premisas, conclusion, sustitucion, grado_acc):
+    def _retroceso(self, indice, premisas, conclusion, condicion, sustitucion, grado_acc):
         if indice == len(premisas):
+            if condicion and not self._check_condition(condicion, sustitucion):
+                return 0
+            
             hecho_nuevo = aplicar_sustituciones(sustitucion, conclusion)
             g_old = self.grados.get(hecho_nuevo, 0.0)
 
@@ -326,13 +395,26 @@ class BaseConocimiento:
             nueva_sust = unificar_tripleta(patron, hecho, sustitucion)
             if nueva_sust is not None:
                 g_h = self.grados.get(hecho, DEFAULT_GRADO)
-                g_new = min(grado_acc, g_h)
+                if grado_acc > 1.0:
+                    g_new = grado_acc
+                else:
+                    g_new = min(grado_acc, g_h)
+                    
                 total_añadidos += self._retroceso(
-                    indice + 1, premisas, conclusion, nueva_sust, g_new
+                    indice + 1, premisas, conclusion, condicion, nueva_sust, g_new
                 )
         return total_añadidos
+    
+    # --- UTILIDADES BACKWARD CHAINING ---
+    def _renombrar_vars(self, trip, sufijo):
+        """Renombra variables (X -> X_1) para evitar colisiones en recursión."""
+        s, r, o = trip
+        ns = s + sufijo if s[0].isupper() else s
+        nr = r + sufijo if r[0].isupper() else r
+        no = o + sufijo if o[0].isupper() else o
+        return (ns, nr, no)
 
-    def _buscar_atras(self, metas, sustitucion_actual, soluciones, metas_visitadas):
+    def _buscar_atras(self, metas, sustitucion_actual, soluciones, metas_visitadas, profundidad=0):
         if not metas:
             soluciones.append(sustitucion_actual)
             return
@@ -358,23 +440,46 @@ class BaseConocimiento:
 
         metas_visitadas.add(objetivo_hash)
 
-        for premisas, conclusion in self.reglas:
-            nueva_sustitucion_cabecera = unificar_tripleta(
-                objetivo_inst, conclusion, sustitucion_actual
-            )
-            if nueva_sustitucion_cabecera is not None:
-                nuevas_metas = [
-                    aplicar_sustituciones(nueva_sustitucion_cabecera, p)
-                    for p in premisas
-                ] + resto_metas
-                self._buscar_atras(
-                    nuevas_metas,
-                    nueva_sustitucion_cabecera,
-                    soluciones,
-                    metas_visitadas,
-                )
+        for r in self.reglas:
+            if len(r) == 4: premisas, conclusion, condicion, grado = r
+            else: premisas, conclusion, condicion, grado = r[0], r[1], None, DEFAULT_GRADO
+            
+            # Renombrar variables de la regla con profundidad actual
+            sufijo = f"_{profundidad}"
+            conclusion_ren = self._renombrar_vars(conclusion, sufijo)
+            premisas_ren = [self._renombrar_vars(p, sufijo) for p in premisas]
+            
+            # Renombrar variables dentro de la cadena de condición
+            condicion_ren = condicion
+            if condicion:
+                 condicion_ren = re.sub(r'\b([A-Z][A-Za-z0-9_]*)\b', r'\1' + sufijo, condicion)
+
+            nueva_sust_cab = unificar_tripleta(objetivo_inst, conclusion_ren, sustitucion_actual)
+            
+            if nueva_sust_cab is not None:
+                nuevas_metas = [aplicar_sustituciones(nueva_sust_cab, p) for p in premisas_ren] + resto_metas
+                
+                len_antes = len(soluciones)
+                self._buscar_atras(nuevas_metas, nueva_sust_cab, soluciones, metas_visitadas, profundidad + 1)
+                
+                # Filtrar soluciones a posteriori si hay condición aritmética
+                if condicion_ren:
+                    validas = []
+                    for i in range(len_antes, len(soluciones)):
+                        if self._check_condition(condicion_ren, soluciones[i]):
+                            validas.append(soluciones[i])
+                    # Reemplazar por las válidas
+                    soluciones[len_antes:] = validas
 
         metas_visitadas.remove(objetivo_hash)
+
+    def consultar(self, patron):
+        resultados = []
+        for hecho in self.hechos:
+            sustitucion = unificar_tripleta(patron, hecho)
+            if sustitucion is not None:
+                resultados.append(sustitucion)
+        return resultados
 
     def consultar_atras(self, patron):
         soluciones = []
