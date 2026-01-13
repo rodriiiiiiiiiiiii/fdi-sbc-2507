@@ -1,10 +1,11 @@
-#########################################################
-####################### HECHOS ##########################
-#########################################################
+# ===========================================
+# HECHOS
+# ===========================================
 
 #-------------------------------------------------------#
 # -- GESTIÓN DE ALÉRGENOS Y RESTRICCIONES DIETÉTICAS -- #
 #-------------------------------------------------------#
+
 # Restricciones del Usuario
 usuario intolerante gluten
 usuario intolerante lactosa
@@ -19,7 +20,6 @@ usuario es diabetico
 
 # Clasificación de Dietas / Restricciones
 celiaco alergico gluten
-
 diabetico evitar azucar
 
 vegetariano evitar carne
@@ -81,7 +81,7 @@ infantil evitar picante
 infantil evitar amargo
 infantil evitar pescado
 
-# Personas
+# Marcadores de Persona
 paleo es persona
 infantil es persona
 goloso es persona
@@ -96,11 +96,11 @@ usuario es persona
 celiaco es persona
 diabetico es persona
 
-
 #-------------------------------------------------------#
 # ------ COMPOSICIÓN DE INGREDIENTES Y RECETAS  ------- #
 #-------------------------------------------------------#
-# Composición de Ingredientes
+
+# Composición de Ingredientes Base
 pan contiene harina
 queso contiene leche
 salchicha contiene cerdo
@@ -593,6 +593,7 @@ azucar_pastel es azucar
 #-------------------------------------------------------#
 # --- GESTIÓN DE DESPENSA Y PLANIFICACIÓN DE MENÚS  --- #
 #-------------------------------------------------------#
+
 # Gestión de despensa
 harina hay_unidades 3000g
 azucar hay_unidades 1500g
@@ -605,7 +606,7 @@ pimienta hay_unidades 1u
 
 tomate hay_unidades 5u
 cebolla hay_unidades 3u
-patata hay_unidades 2000g
+patata hay_unidades 5000g
 ajo hay_unidades 3u
 pepino hay_unidades 2u
 pimiento hay_unidades 2u
@@ -661,10 +662,7 @@ cerveza hay_unidades 6u
 lentejas hay_unidades 1000g
 garbanzos hay_unidades 500g
 judias_blancas hay_unidades 400g
-patata hay_unidades 3000g
-batata hay_unidades 2u
 yuca hay_unidades 1u
-
 
 # Tareas de Preparación
 tomate cortar rodajas
@@ -829,8 +827,9 @@ cerveza marinar carne
 vino reducir sarten
 
 #-------------------------------------------------------#
-# ------------- CLASIFIACIÓN DE ALIMENTOS  ------------ #
+# ------------- CLASIFIACIACIÓN DE ALIMENTOS  ------------ #
 #-------------------------------------------------------#
+
 # Carnes
 hamburguesa es carne
 jamon es carne
@@ -844,22 +843,19 @@ carne_blanca es carne
 carne_roja es carne
 
 # Pescados y Mariscos
-salmon es pescado
-atun es pescado
-merluza es pescado
-bacalao es pescado
-anchoa es pescado
 salmon es pescado_azul
 atun es pescado_azul
 merluza es pescado_blanco
 bacalao es pescado_blanco
+anchoa es pescado
+pescado_azul es pescado
+pescado_blanco es pescado
+
 gamba es marisco
 mejillones es marisco
 almejas es marisco
 cigala es marisco
 langosta es marisco
-pescado_azul es pescado
-pescado_blanco es pescado
 
 # Vegetales y Verduras
 alcachofa es verdura
@@ -1066,13 +1062,11 @@ agua marida todo [0.5]
 cerveza_lager marida pan [0.5]
 cola marida arroz [0.3]
 
-#########################################################
-####################### REGLAS ##########################
-#########################################################
+# ===========================================
+# REGLAS
+# ===========================================
 
-# --------------------------------------------------------------------------#
 # REGLA DE TRANSITIVIDAD
-# --------------------------------------------------------------------------#
 
 A contiene C <- A contiene B, B contiene C.
 A contiene C <- A es B, B contiene C.
@@ -1084,42 +1078,23 @@ PLATO usa_ingrediente I <- PLATO contiene I, I necesita C.
 I se_usa_en P <- P usa_ingrediente I.
 T se_usa_en P <- P usa_ingrediente I, I es T.
 
-# --------------------------------------------------------------------------#
-# REGLAS DE GESTIÓN DE RESTRICCIONES Y ALERGENOS, SI NO SE EVITA SE COME
-# --------------------------------------------------------------------------#
-
-# Evitar por restricción directa (hecho base)
-U evitar S <- U alergico S.
-U evitar S <- U intolerante S.
+# RESTRICCIONES Y ALÉRGENOS
 
 # Evitar por clasificación de dieta
 U evitar SUSTANCIA <- U es TIPO, TIPO evitar SUSTANCIA.
 
 # Evitar por contenido de ingrediente prohibido
-U evitar A <- U alergico S, A contiene S.
-U evitar A <- U intolerante S, A contiene S.
 U evitar A <- U prohibido S, A contiene S.
 
-# Evitar por clasificación + ingrediente
-U evitar A <- U es C, C alergico S, A contiene S.
-U evitar A <- U es C, C evitar S, A contiene S.
-
 # Propagación de evitación
-U evitar P <- U evitar A, P contiene A.
 A evitar S <- A contiene B, B evitar S.
-U evitar SUBTIPO <- U evitar CATEGORIA, SUBTIPO es CATEGORIA.
-U evitar SUBTIPO <- U es CATEGORIA_USUARIO, CATEGORIA_USUARIO evitar GENERAL, SUBTIPO es GENERAL.
 
-# --------------------------------------------------------------------------#
 # REGLAS DE GESTIÓN DE DESPENSA Y CANTIDADES
-# --------------------------------------------------------------------------#
 
 PLATO necesita CANTIDAD <- PLATO contiene INGREDIENTE, INGREDIENTE necesita CANTIDAD.
 despensa tiene_stock TIPO <- INGREDIENTE hay_unidades CANTIDAD, INGREDIENTE es TIPO.
 
-# --------------------------------------------------------------------------#
 # REGLAS DE CLASIFICACIÓN Y TIPOLOGÍA
-# --------------------------------------------------------------------------#
 
 # Basado en Dietas
 P es_tipo_comida carnivoro <- P contiene carne.
@@ -1151,18 +1126,14 @@ P es_tipo_comida desayuno <- P es fruta.
 P es_tipo_comida desayuno <- P es lacteo.
 
 
-# --------------------------------------------------------------------------#
 # REGLA DE PODER (Lógica negativa -> no evitar alimento)
-# --------------------------------------------------------------------------#
 
 U preferencia A <- U comer TIPO, A es TIPO.
 U preferencia P <- U comer INGREDIENTE, P contiene INGREDIENTE.
 U preferencia P <- U comer INGREDIENTE, P contiene I, I es INGREDIENTE.
 U preferencia P <- U comer TIPO, P es_tipo_comida TIPO.
 
-# --------------------------------------------------------------------------#
 # REGLAS DE MARIDAJES Y COMBINACIONES GASTRONÓMICAS
-# --------------------------------------------------------------------------#
 
 PLATO sugerencia_maridaje vino_tinto <- PLATO contiene I, I es carne_roja.
 PLATO sugerencia_maridaje vino_blanco <- PLATO contiene I, I es carne_blanca.
@@ -1186,10 +1157,7 @@ BEBIDA marida PLATO <- BEBIDA marida TIPO, PLATO tiene_presencia_de TIPO.
 BEBIDA marida PLATO <- BEBIDA marida TIPO, PLATO es TIPO.
 BEBIDA marida PLATO <- BEBIDA marida INGREDIENTE, PLATO contiene INGREDIENTE.
 
-# --------------------------------------------------------------------------#
 # OTRAS REGLAS DE CLASIFICACIÓN
-# --------------------------------------------------------------------------#
 
 # Clasificación recursiva: Si un plato contiene algo que es un tipo de comida, el plato también lo es.
 X es_tipo_comida Y <- X contiene Z, Z es_tipo_comida Y.
-

@@ -1,56 +1,83 @@
 from typing import Dict, Optional, Tuple
 
 Tripleta = Tuple[str, str, str]
-Sust = Dict[str, str]
+Sustitucion = Dict[str, str]
 
 
-def es_variable(x: str) -> bool:
-    """Una variable es cualquier token que sea todo mayúsculas y letras."""
-    if not isinstance(x, str) or not x:
-        return False
-    return x[0].isupper()
+# -------------------------------------------------
+# Utilidades
+# -------------------------------------------------
 
-
-def unificar_termino(pat: str, val: str, theta: Sust) -> Optional[Sust]:
+def es_variable(token: str) -> bool:
     """
-    Unifica un término del patrón con un valor concreto bajo sustituciones theta.
-
-    - Si pat es variable:
-        * si ya estaba ligada y el valor es distinto → fallo (None)
-        * si no, extendemos la sustitución
-    - Si pat no es variable: debe coincidir exactamente con val.
+    Una variable es cualquier string no vacío que empieza por mayúscula.
+    El motor ya normaliza variables antes de llegar aquí.
     """
-    if es_variable(pat):
-        if pat in theta and theta[pat] != val:
+    return isinstance(token, str) and bool(token) and token[0].isupper()
+
+
+# -------------------------------------------------
+# Unificación
+# -------------------------------------------------
+
+def unificar_termino(
+    patron: str,
+    valor: str,
+    theta: Sustitucion
+) -> Optional[Sustitucion]:
+    """
+    Unifica un término del patrón con un valor bajo la sustitución actual.
+
+    Reglas:
+    - Si el patrón es una variable:
+        - Si ya está ligada y no coincide → fallo
+        - Si no está ligada → se liga
+    - Si no es variable:
+        - Debe coincidir exactamente con el valor
+    """
+    if es_variable(patron):
+        ligado = theta.get(patron)
+        if ligado is not None and ligado != valor:
             return None
-        nuevo = dict(theta)
-        nuevo[pat] = val
-        return nuevo
 
-    # si no es variable: comparación directa
-    return theta if pat == val else None
+        nueva = dict(theta)
+        nueva[patron] = valor
+        return nueva
+
+    return theta if patron == valor else None
 
 
 def unificar_tripleta(
-    pat: Tripleta, hecho: Tripleta, theta: Optional[Sust] = None
-) -> Optional[Sust]:
+    patron: Tripleta,
+    hecho: Tripleta,
+    theta: Optional[Sustitucion] = None
+) -> Optional[Sustitucion]:
     """
-    Unificación de una tripleta patrón (con posibles variables)
-    con una tripleta hecho (todos literales).
+    Unifica una tripleta patrón (con variables) con una tripleta hecho (literal).
     """
-    theta = {} if theta is None else dict(theta)
-    for p, v in zip(pat, hecho):
-        theta = unificar_termino(p, v, theta)
-        if theta is None:
+    sustitucion = {} if theta is None else dict(theta)
+
+    for p, v in zip(patron, hecho):
+        sustitucion = unificar_termino(p, v, sustitucion)
+        if sustitucion is None:
             return None
-    return theta
+
+    return sustitucion
 
 
-def aplicar_sustituciones(theta: Sust, trip: Tripleta) -> Tripleta:
+# -------------------------------------------------
+# Aplicación de sustituciones
+# -------------------------------------------------
+
+def aplicar_sustituciones(
+    theta: Sustitucion,
+    tripleta: Tripleta
+) -> Tripleta:
     """
-    Aplica una sustitución a una tripleta (solo reemplaza variables presentes en theta).
+    Aplica una sustitución a una tripleta.
+    Solo reemplaza los tokens presentes en theta.
     """
-    s, r, o = trip
+    s, r, o = tripleta
     return (
         theta.get(s, s),
         theta.get(r, r),
