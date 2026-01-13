@@ -4,18 +4,19 @@ from pathlib import Path
 import sys
 import shlex
 
-from .engine_aritm_prec import (
+from .engine import (
     BaseConocimiento,
     partir_tripleta,
     normalizar_palabra,
     normalizar_relacion,
     quitar_tildes,
 )
+from .unify import aplicar_sustituciones
 
 KB_DIR = Path("kb")
-FACTS_AND_RULES_FILE = KB_DIR / "KB_especial.txt"
+FACTS_AND_RULES_FILE = KB_DIR / "KB.txt"
 
-FUZZY_UMBRAL_MARIDAJE = 0.5
+FUZZY_UMBRAL = 0.5
 
 AYUDA_TEXTO = """
 
@@ -197,14 +198,24 @@ def unir_natural(lista: list[str]) -> str:
     return ", ".join(lista[:-1]) + " y " + lista[-1]
 
 
-def print_sustituciones(substs, vars_interes=None):
+def print_sustituciones(substs, vars_interes=None, kb=None, query_original=None):
     if not substs:  # no hay sustituciones
         print("No.", flush=True)
         return
     
-    only_empty = all(len(d) == 0 for d in substs)
-    if only_empty and len(substs) == 1:  # solo sustituciones vacías
-        print("Si.", flush=True)
+    # --- CASO VERDAD SIMPLE (Sin variables en la respuesta) ---
+    if all(len(d) == 0 for d in substs):
+        salida = "Si."
+        
+        if kb and query_original:
+             trip = query_original
+             # Solo mostramos el grado si el hecho está marcado como graduado (derivado < 1.0)
+             if trip in kb.hechos_graduados:
+                 grado = kb.obtener_grado(trip)
+                 # Formato simple numérico para consultas de existencia
+                 salida = f"!{grado}"
+
+        print(salida, flush=True)
         return
 
     # Obtener las claves de las variables
@@ -214,16 +225,24 @@ def print_sustituciones(substs, vars_interes=None):
     # Pre-procesar todos los datos resolviendo variables y quitando comillas
     datos = []
     for theta in substs:
-        fila = []
+        fila_visual = []
         for k in vars_list:
             v = theta.get(k, k)
+            # Resolución de variables encadenadas
             limit = 0
             while v in theta and v[0].isupper() and limit < 10:
                 v = theta[v]
                 limit += 1
             if comillas(v): v = v[1:-1]
-            fila.append(v)
-        datos.append(fila)
+            fila_visual.append(v)
+
+        if kb and query_original:
+            fact_concreto = aplicar_sustituciones(theta, query_original)
+            if fact_concreto in kb.hechos_graduados:
+                grado = kb.obtener_grado(fact_concreto)
+                fila_visual[0] = f"!{grado} {fila_visual[0]}"
+
+        datos.append(fila_visual)
 
     # --- CASO 1 VARIABLE ---
     # Salida: val1, val2, val3
@@ -236,7 +255,6 @@ def print_sustituciones(substs, vars_interes=None):
                 seen.add(val)
                 valores.append(val)
         
-        # CAMBIO: Quitamos sorted(), usamos la lista 'valores' tal cual
         print(", ".join(valores), flush=True)
         return
 
@@ -251,7 +269,6 @@ def print_sustituciones(substs, vars_interes=None):
             if sujeto not in grupos[objeto]: grupos[objeto].append(sujeto)
         
         salidas = []
-        
         for obj in grupos:
             sujetos = grupos[obj]
             parte_izq = unir_natural(sujetos)
@@ -269,8 +286,6 @@ def print_sustituciones(substs, vars_interes=None):
         if s not in seen:
             seen.add(s)
             filas_str.append(s)
-
-            
     print(", ".join(filas_str), flush=True)
 
 
@@ -374,7 +389,7 @@ def repl():
 
             patron = convierte_consulta_a_patron((s, r, o), kb)
             certeza = kb.obtener_grado((s, r, o))
-            if certeza >= FUZZY_UMBRAL_MARIDAJE:
+            if certeza >= FUZZY_UMBRAL:
                 print(f"Buen maridaje (Grado: {certeza})", flush=True)
             else:
                 print(f"Mal maridaje (Grado: {certeza})", flush=True)
@@ -397,21 +412,21 @@ def repl():
 
             # CASO SIN VARIABLES (Consulta de Existencia de Hecho Simple)
             if sin_vars:
+                vars_en_orden = []
                 s = normalizar_palabra(s_raw)
                 r = normalizar_relacion(r_raw)
                 o = normalizar_palabra(o_raw)
+                vars_en_orden.append(s)
+                vars_en_orden.append(r)
+                vars_en_orden.append(o)
+                
                 sustituciones = kb.consultar((s, r, o))
-
-                if sustituciones:
-                    grado = kb.obtener_grado((s, r, o))
-                    # Si es difuso puro (entre 0 y 1 exclusivo), mostramos !grado
-                    if 0.0 < grado < 1.0:
-                        print(f"!{grado}", flush=True)
-                    else:
-                        # Si es 1.0 (verdad absoluta), imprimimos Si.
-                        print("Si.", flush=True)
-                else:
-                    print("No.", flush=True)
+                print_sustituciones(
+                    sustituciones,
+                    vars_interes=vars_en_orden if vars_en_orden else None,
+                    kb=kb,
+                    query_original=(s, r, o)
+                )
                 continue
 
             # CASO CON VARIABLES (Transformar consulta general y buscar sustituciones)
