@@ -85,21 +85,29 @@ def parsear_regla(linea: str):
 
     condicion = None
     grado = DEFAULT_GRADO
+    es_difusa = False
 
     # Puede ser Grado: [0.5], Prioridad: [200] o Condición: [VX >= 0]
-    if linea.endswith("]"):
+    while linea.endswith("]"):
         idx_inicio = linea.rfind("[")
-        if idx_inicio != -1:
-            contenido = linea[idx_inicio+1:-1].strip()
-            # Intentamos convertir a float
-            try:
-                val = float(contenido)
-                grado = val
-                linea = linea[:idx_inicio].strip()
-            except ValueError:
-                # Si falla, asumimos que es una condición lógica aritmética
-                condicion = contenido
-                linea = linea[:idx_inicio].strip()
+        if idx_inicio == -1:
+            break
+        
+        contenido = linea[idx_inicio+1:-1].strip()
+        # Recortamos la línea para la siguiente vuelta
+        linea = linea[:idx_inicio].strip()
+
+        # Intentamos interpretar el contenido
+        try:
+            val = float(contenido)
+            grado = val
+            # Detectamos si es regla difusa (0 < grado < 1)
+            # Prioridades (>1) o certezas (1.0) no son "difusas" para visualización
+            if 0.0 < val < 1.0:
+                es_difusa = True
+        except ValueError:
+            # Si no es número, es condición lógica (ej: V > 1000)
+            condicion = contenido
 
     if linea.endswith("."):
         linea = linea[:-1].strip()
@@ -130,7 +138,7 @@ def parsear_regla(linea: str):
     if not premisas:
         return None
 
-    return (premisas, conclusion, condicion, grado)
+    return (premisas, conclusion, condicion, grado, es_difusa)
 
 
 class BaseConocimiento:
@@ -149,6 +157,7 @@ class BaseConocimiento:
         self.reglas = []
         self.vocab = set()
         self.grados = {}
+        self.hechos_graduados = set()
 
     # ----------------- util interno -----------------
     def _reconstruir_vocabulario(self):
@@ -166,6 +175,7 @@ class BaseConocimiento:
         self.hechos = set()
         self.reglas = []
         self.grados = {}
+        self.hechos_graduados = set()
 
         if not Path(ruta).exists():
             return 0, 0
@@ -197,6 +207,7 @@ class BaseConocimiento:
                 if t is not None:
                     s, r, o, grado = t
                     trip = (s, r, o)
+
                     if trip not in self.hechos_base:
                         self.hechos_base.add(trip)
                         self.grados[trip] = grado
@@ -239,6 +250,8 @@ class BaseConocimiento:
                 self.hechos.remove(trip)
             if trip in self.grados:
                 del self.grados[trip]
+            if trip in self.hechos_graduados:
+                self.hechos_graduados.remove(trip)
             self._reconstruir_vocabulario()
             return True
         return False
@@ -333,13 +346,17 @@ class BaseConocimiento:
 
     def encadenar_adelante(self):
         self.hechos = set(self.hechos_base)
+        self.hechos_graduados = set()
         hubo_cambio = True
 
         while hubo_cambio:
             hubo_cambio = False
             for r in self.reglas:
-                # Manejo de reglas con 3 o 4 elementos (compatibilidad)
-                if len(r) == 4:
+                
+                # Desempaquetado compatible (por si acaso)
+                if len(r) == 5:
+                    premisas, conclusion, condicion, grado, es_difusa = r
+                elif len(r) == 4:
                     premisas, conclusion, condicion, grado = r
                 else:
                     premisas, conclusion = r
@@ -373,6 +390,8 @@ class BaseConocimiento:
                         trip = (s, r, o)
                         if trip in self.hechos:
                             self.hechos.remove(trip)
+                            if trip in self.hechos_graduados:
+                                self.hechos_graduados.remove(trip)
 
     def _retroceso(self, indice, premisas, conclusion, condicion, sustitucion, grado_acc):
         if indice == len(premisas):
@@ -385,6 +404,13 @@ class BaseConocimiento:
             if hecho_nuevo not in self.hechos or grado_acc > g_old:
                 self.hechos.add(hecho_nuevo)
                 self.grados[hecho_nuevo] = grado_acc
+
+                if grado_acc < 1.0:
+                    self.hechos_graduados.add(hecho_nuevo)
+                else:
+                    if hecho_nuevo in self.hechos_graduados:
+                        self.hechos_graduados.remove(hecho_nuevo)
+
                 return 1
             return 0
 
@@ -441,6 +467,7 @@ class BaseConocimiento:
         metas_visitadas.add(objetivo_hash)
 
         for r in self.reglas:
+            if len(r) == 5: premisas, conclusion, condicion, grado, es_difusa = r
             if len(r) == 4: premisas, conclusion, condicion, grado = r
             else: premisas, conclusion, condicion, grado = r[0], r[1], None, DEFAULT_GRADO
             
