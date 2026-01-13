@@ -213,7 +213,17 @@ def print_sustituciones(substs, vars_interes=None, kb=None, query_original=None)
              if trip in kb.hechos_graduados:
                  grado = kb.obtener_grado(trip)
                  # Formato simple numérico para consultas de existencia
-                 salida = f"!{grado}"
+                 salida = f"!{grado}."
+                 if 0.0 <= grado <= 0.2:
+                    salida += " Muy poco fiable."
+                 elif 0.2 < grado <= 0.4:
+                    salida += " Poco fiable."
+                 elif 0.4 < grado <= 0.6:   
+                    salida += " Medianamente fiable."
+                 elif 0.6 < grado <= 0.8:
+                    salida += " Bastante fiable."
+                 elif 0.8 < grado <= 1.0:
+                    salida += " Muy fiable."
 
         print(salida, flush=True)
         return
@@ -468,3 +478,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
